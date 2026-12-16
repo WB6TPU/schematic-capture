@@ -458,10 +458,40 @@ sym("coupler", "Directional coupler", "RF", "DC",
      prop("z0", "Impedance", "50", "Ω", numeric=True, required=True)],
     None, label_at=(0, -28), desc="For the custom solver (no SPICE line).")
 
-sym("sparam2", "S-parameter 2-port", "RF", "SP", block("S2P"), TWO_PORT,
-    [prop("file", "Touchstone file (.s2p)", "", required=True, show=True),
-     prop("z0", "Reference impedance", "50", "Ω", numeric=True, required=True)],
-    None, label_at=(0, -22), desc="Data-defined 2-port. For the custom solver.")
+# -- S-parameter blocks ---------------------------------------------------------------
+def sparam_block(n: int) -> None:
+    """N-port Touchstone block. Odd ports down the left, even ports down the
+    right (1 and 2 on the top row), common reference pin at the bottom.
+    The 2-port keeps its original compact shape and pin numbers."""
+    rows = (n + 1) // 2
+    half_h = (rows - 1) * 10 + 14
+    gnd_y = -(-(half_h + 10) // 10) * 10  # next grid line below the box, with a lead
+    half_w = 20 if n <= 2 else 30
+    pin_x = half_w + 20
+    g = [R(-half_w, -half_h, 2 * half_w, 2 * half_h), T(0, 0 if n <= 2 else -half_h + 10, f"S{n}P", 9),
+         L((0, half_h), (0, gnd_y))]
+    pins = []
+    for k in range(1, n + 1):
+        row = (k - 1) // 2
+        y = int((row - (rows - 1) / 2) * 20)
+        left = k % 2 == 1
+        x = -pin_x if left else pin_x
+        edge = -half_w if left else half_w
+        g.append(L((x, y), (edge, y)))
+        if n > 2:
+            g.append(T(edge + (4 if left else -4), y, str(k), 7, "l" if left else "r"))
+        pins.append(pin(k, str(k), x, y))
+    pins.append(pin(n + 1, "gnd", 0, gnd_y))
+    sym(f"sparam{n}", f"S-parameter {n}-port", "S-Parameters", "SP", g, pins,
+        [prop("file", f"Touchstone file (.s{n}p)", "", required=True, show=True),
+         prop("z0", "Reference impedance", "50", "Ω", numeric=True, required=True)],
+        None, label_at=(0, -22),
+        desc=f"Data-defined {n}-port from a Touchstone .s{n}p file; pin {n + 1} is the common "
+             "reference. For the custom solver (no SPICE line).")
+
+
+for _n in range(1, 9):
+    sparam_block(_n)
 
 
 def main() -> None:

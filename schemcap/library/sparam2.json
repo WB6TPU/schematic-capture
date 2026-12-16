@@ -1,9 +1,9 @@
 {
   "id": "sparam2",
   "name": "S-parameter 2-port",
-  "category": "RF",
+  "category": "S-Parameters",
   "refPrefix": "SP",
-  "description": "Data-defined 2-port. For the custom solver.",
+  "description": "Data-defined 2-port from a Touchstone .s2p file; pin 3 is the common reference. For the custom solver (no SPICE line).",
   "labelAt": [
     0,
     -22
@@ -35,6 +35,19 @@
       "type": "line",
       "points": [
         [
+          0,
+          14
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
           -40,
           0
         ],
@@ -48,25 +61,12 @@
       "type": "line",
       "points": [
         [
-          20,
-          0
-        ],
-        [
           40,
           0
-        ]
-      ]
-    },
-    {
-      "type": "line",
-      "points": [
-        [
-          0,
-          14
         ],
         [
-          0,
-          30
+          20,
+          0
         ]
       ]
     }

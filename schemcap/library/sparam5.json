@@ -1,0 +1,231 @@
+{
+  "id": "sparam5",
+  "name": "S-parameter 5-port",
+  "category": "S-Parameters",
+  "refPrefix": "SP",
+  "description": "Data-defined 5-port from a Touchstone .s5p file; pin 6 is the common reference. For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -22
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -30,
+        -34
+      ],
+      "size": [
+        60,
+        68
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        -24
+      ],
+      "text": "S5P",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          34
+        ],
+        [
+          0,
+          50
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -50,
+          -20
+        ],
+        [
+          -30,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -26,
+        -20
+      ],
+      "text": "1",
+      "size": 7,
+      "anchor": "l"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          50,
+          -20
+        ],
+        [
+          30,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        26,
+        -20
+      ],
+      "text": "2",
+      "size": 7,
+      "anchor": "r"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -50,
+          0
+        ],
+        [
+          -30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -26,
+        0
+      ],
+      "text": "3",
+      "size": 7,
+      "anchor": "l"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          50,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        26,
+        0
+      ],
+      "text": "4",
+      "size": 7,
+      "anchor": "r"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -50,
+          20
+        ],
+        [
+          -30,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -26,
+        20
+      ],
+      "text": "5",
+      "size": 7,
+      "anchor": "l"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -50,
+        -20
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        50,
+        -20
+      ]
+    },
+    {
+      "number": 3,
+      "name": "3",
+      "at": [
+        -50,
+        0
+      ]
+    },
+    {
+      "number": 4,
+      "name": "4",
+      "at": [
+        50,
+        0
+      ]
+    },
+    {
+      "number": 5,
+      "name": "5",
+      "at": [
+        -50,
+        20
+      ]
+    },
+    {
+      "number": 6,
+      "name": "gnd",
+      "at": [
+        0,
+        50
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "file",
+      "label": "Touchstone file (.s5p)",
+      "default": "",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "z0",
+      "label": "Reference impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

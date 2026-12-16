@@ -61,7 +61,7 @@ Two writers are built in; more can be added in `schemcap/core/writers.py`.
 - **JSON circuit** (`.json`): the neutral description the custom Python solver
   reads. Every part is included, including RF parts that have no SPICE
   equivalent (microstrip, coupled lines, couplers, S-parameter blocks,
-  attenuators, ideal transformers and baluns). See
+  attenuators, ideal transformers, baluns and S1P to S8P blocks). See
   [docs/circuit-format.md](docs/circuit-format.md).
 
 From the command line, or from the solver's Python code:
@@ -84,9 +84,10 @@ circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 
 ## Symbol library
 
-43 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+50 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors, an ideal op-amp, switch, ground,
-power and net labels, and 14 RF parts. To add a symbol, drop a JSON file in
+power and net labels, 13 RF parts, and S-parameter blocks for 1 to 8 ports
+(S1P to S8P, under their own S-Parameters heading). To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
 `tools/make_symbols.py` generated the starter set and can rebuild it.
 
@@ -102,7 +103,7 @@ tests/             core, UI (pytest-qt) and ngspice tests
 ## Development
 
 ```bash
-pytest -q          # 104 tests; ngspice tests are skipped if ngspice is missing
+pytest -q          # 113 tests; ngspice tests are skipped if ngspice is missing
 ruff check .
 ```
 

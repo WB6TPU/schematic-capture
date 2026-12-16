@@ -61,7 +61,7 @@ def test_parse_value_rejects(text):
 # -- library --------------------------------------------------------------------
 def test_library_loads_all_symbols(lib):
     assert len(lib) >= 40
-    assert {"Passives", "Sources", "Semiconductors", "RF", "Other", "Controlled sources"} <= set(lib.categories())
+    assert {"Passives", "Sources", "Semiconductors", "RF", "S-Parameters", "Other", "Controlled sources"} <= set(lib.categories())
 
 
 def test_every_spice_template_renders(lib):
@@ -314,3 +314,19 @@ def test_load_rejects_other_files(lib):
         fileio.loads('{"hello": 1}', lib)
     with pytest.raises(fileio.FileFormatError):
         fileio.loads('{"format": "schemcap-schematic", "version": 99}', lib)
+
+
+@pytest.mark.parametrize("n", range(1, 9))
+def test_sparameter_blocks(lib, n):
+    sym = lib.get(f"sparam{n}")
+    assert sym.category == "S-Parameters"
+    assert [p.number for p in sym.pins] == list(range(1, n + 2))
+    assert sym.pins[-1].name == "gnd"
+    sch = Schematic()
+    c = edits.place_component(sch, lib, sym.id, 0, 0)
+    c.props["file"] = f"amp.s{n}p"
+    data = json.loads(get_writer("json").write(build_circuit(sch, lib)))
+    (el,) = data["elements"]
+    assert el["type"] == f"sparam{n}" and len(el["pins"]) == n + 1
+    assert el["props"]["file"] == f"amp.s{n}p"
+    assert "has no SPICE model" in get_writer("spice").write(build_circuit(sch, lib))

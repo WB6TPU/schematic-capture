@@ -117,7 +117,20 @@ def draw_symbol(painter: QPainter, sym: SymbolDef, rotation: int = 0, mirror: bo
         x, y = orient(g["at"][0], g["at"][1], rotation, mirror)
         font = QFont(TEXT_FONT)
         font.setPixelSize(int(g.get("size", 9)))
-        draw_text(painter, x, y, g["text"], g.get("anchor", "c"), color, font)
+        anchor = g.get("anchor", "c")
+        if anchor in ("l", "r"):
+            # "l" means the text runs towards +x in the symbol's own frame;
+            # keep it running the same way after rotation and mirroring.
+            sign = 1 if anchor == "l" else -1
+            dx, dy = orient(sign, 0, rotation, mirror)
+            if dx > 0.5:
+                anchor = "l"
+            elif dx < -0.5:
+                anchor = "r"
+            else:
+                anchor = "c"
+                y += dy * font.pixelSize() * 0.6
+        draw_text(painter, x, y, g["text"], anchor, color, font)
 
 
 def draw_text(painter: QPainter, x: float, y: float, text: str, anchor: str = "l",

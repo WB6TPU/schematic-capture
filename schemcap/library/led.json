@@ -1,0 +1,161 @@
+{
+  "id": "led",
+  "name": "LED",
+  "category": "Semiconductors",
+  "refPrefix": "D",
+  "labelAt": [
+    26,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -8
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -10,
+          -8
+        ],
+        [
+          10,
+          -8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          8
+        ],
+        [
+          10,
+          8
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          12,
+          -2
+        ],
+        [
+          20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          23,
+          -13
+        ],
+        [
+          20.88,
+          -6.64
+        ],
+        [
+          16.64,
+          -10.88
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          12,
+          6
+        ],
+        [
+          20,
+          -2
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          23,
+          -5
+        ],
+        [
+          20.88,
+          1.36
+        ],
+        [
+          16.64,
+          -2.88
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "K",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "model",
+      "label": "Model name",
+      "default": "LED_RED",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {model}"
+  }
+}

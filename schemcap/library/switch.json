@@ -1,0 +1,123 @@
+{
+  "id": "switch",
+  "name": "Switch",
+  "category": "Other",
+  "refPrefix": "S",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        0,
+        -10
+      ],
+      "r": 2,
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -10
+        ],
+        [
+          12,
+          8
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        0,
+        10
+      ],
+      "r": 2,
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "state",
+      "label": "State",
+      "default": "closed",
+      "required": true,
+      "show": true,
+      "choices": [
+        "closed",
+        "open"
+      ]
+    },
+    {
+      "key": "ron",
+      "label": "On resistance",
+      "default": "1m",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "roff",
+      "label": "Off resistance",
+      "default": "1G",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": {
+      "by": "state",
+      "closed": "R{refdes} {n1} {n2} {ron}",
+      "open": "R{refdes} {n1} {n2} {roff}"
+    }
+  }
+}

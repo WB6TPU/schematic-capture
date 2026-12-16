@@ -1,0 +1,118 @@
+{
+  "id": "idc",
+  "name": "Current source, DC",
+  "category": "Sources",
+  "refPrefix": "I",
+  "description": "Current flows through the source from pin 1 to pin 2 (arrow direction).",
+  "labelAt": [
+    24,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 20,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -12
+        ],
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          0,
+          13
+        ],
+        [
+          -3,
+          7
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        40
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "value",
+      "label": "Current",
+      "default": "1m",
+      "unit": "A",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ac",
+      "label": "AC magnitude",
+      "default": "",
+      "unit": "A",
+      "numeric": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} DC {value}[ AC {ac}]"
+  }
+}

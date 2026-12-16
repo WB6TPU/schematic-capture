@@ -1,0 +1,128 @@
+{
+  "id": "njf",
+  "name": "N-channel JFET",
+  "category": "Semiconductors",
+  "refPrefix": "J",
+  "labelAt": [
+    18,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -6,
+          -14
+        ],
+        [
+          -6,
+          14
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -6,
+          -10
+        ],
+        [
+          10,
+          -10
+        ],
+        [
+          10,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -6,
+          10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -12,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -6,
+          0
+        ],
+        [
+          -12,
+          3
+        ],
+        [
+          -12,
+          -3
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "D",
+      "at": [
+        10,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "G",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "S",
+      "at": [
+        10,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "model",
+      "label": "Model name",
+      "default": "2N5457",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {n3} {model}"
+  }
+}

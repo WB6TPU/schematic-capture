@@ -1,0 +1,140 @@
+{
+  "id": "crystal",
+  "name": "Quartz crystal",
+  "category": "RF",
+  "refPrefix": "Y",
+  "description": "Butterworth-Van Dyke model: series R-L-C with a shunt C.",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          -10
+        ],
+        [
+          12,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "rect",
+      "at": [
+        -8,
+        -6
+      ],
+      "size": [
+        16,
+        12
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          10
+        ],
+        [
+          12,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "rm",
+      "label": "Motional resistance",
+      "default": "10",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "lm",
+      "label": "Motional inductance",
+      "default": "10m",
+      "unit": "H",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "cm",
+      "label": "Motional capacitance",
+      "default": "25f",
+      "unit": "F",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "cp",
+      "label": "Shunt capacitance",
+      "default": "5p",
+      "unit": "F",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "freq",
+      "label": "Nominal frequency (label only)",
+      "default": "10Meg",
+      "unit": "Hz",
+      "numeric": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "R{refdes}_m {n1} {refdes}_a {rm}\nL{refdes}_m {refdes}_a {refdes}_b {lm}\nC{refdes}_m {refdes}_b {n2} {cm}\nC{refdes}_p {n1} {n2} {cp}"
+  }
+}

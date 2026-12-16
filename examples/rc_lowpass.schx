@@ -1,0 +1,705 @@
+{
+  "format": "schemcap-schematic",
+  "version": 1,
+  "title": "RC low-pass",
+  "components": [
+    {
+      "id": "bf4129042aa0",
+      "symbol": "vsin",
+      "at": [
+        0,
+        0
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "V1",
+      "props": {
+        "offset": "0",
+        "amplitude": "1",
+        "freq": "1k",
+        "ac": "1"
+      }
+    },
+    {
+      "id": "c972ec0ab5ec",
+      "symbol": "resistor",
+      "at": [
+        60,
+        -40
+      ],
+      "rotation": 90,
+      "mirror": false,
+      "refdes": "R1",
+      "props": {
+        "value": "1k"
+      }
+    },
+    {
+      "id": "143139e285f0",
+      "symbol": "capacitor",
+      "at": [
+        120,
+        0
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "C1",
+      "props": {
+        "value": "100n",
+        "ic": ""
+      }
+    },
+    {
+      "id": "92f860125b6b",
+      "symbol": "ground",
+      "at": [
+        0,
+        60
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "",
+      "props": {}
+    },
+    {
+      "id": "1441363efddd",
+      "symbol": "ground",
+      "at": [
+        120,
+        60
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "",
+      "props": {}
+    },
+    {
+      "id": "8ad38377fccb",
+      "symbol": "netlabel",
+      "at": [
+        120,
+        -40
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "",
+      "props": {
+        "net": "OUT"
+      }
+    },
+    {
+      "id": "b03915d07aaa",
+      "symbol": "netlabel",
+      "at": [
+        0,
+        -60
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "",
+      "props": {
+        "net": "IN"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "aba624f68575",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          30,
+          -40
+        ]
+      ]
+    },
+    {
+      "id": "fcb2c94f92fa",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -60
+        ]
+      ]
+    },
+    {
+      "id": "e1dcb8015d2f",
+      "points": [
+        [
+          90,
+          -40
+        ],
+        [
+          120,
+          -40
+        ]
+      ]
+    },
+    {
+      "id": "15588604c3cc",
+      "points": [
+        [
+          120,
+          -40
+        ],
+        [
+          120,
+          -30
+        ]
+      ]
+    },
+    {
+      "id": "395d7b59b6ac",
+      "points": [
+        [
+          0,
+          40
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "4cbc0d15eebc",
+      "points": [
+        [
+          120,
+          30
+        ],
+        [
+          120,
+          60
+        ]
+      ]
+    }
+  ],
+  "directives": ".ac dec 20 10 1Meg",
+  "modelFiles": [],
+  "symbols": {
+    "capacitor": {
+      "id": "capacitor",
+      "name": "Capacitor",
+      "category": "Passives",
+      "refPrefix": "C",
+      "labelAt": [
+        14,
+        -10
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              -30
+            ],
+            [
+              0,
+              -4
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -12,
+              -4
+            ],
+            [
+              12,
+              -4
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -12,
+              4
+            ],
+            [
+              12,
+              4
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              30
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "1",
+          "at": [
+            0,
+            -30
+          ]
+        },
+        {
+          "number": 2,
+          "name": "2",
+          "at": [
+            0,
+            30
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "value",
+          "label": "Capacitance",
+          "default": "100n",
+          "unit": "F",
+          "numeric": true,
+          "required": true,
+          "show": true
+        },
+        {
+          "key": "ic",
+          "label": "Initial voltage",
+          "default": "",
+          "unit": "V",
+          "numeric": true
+        }
+      ],
+      "netlist": {
+        "spice": "{refdes} {n1} {n2} {value}[ IC={ic}]"
+      }
+    },
+    "ground": {
+      "id": "ground",
+      "name": "Ground",
+      "category": "Other",
+      "refPrefix": "#GND",
+      "kind": "ground",
+      "labelAt": [
+        14,
+        -10
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -12,
+              10
+            ],
+            [
+              12,
+              10
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -7,
+              15
+            ],
+            [
+              7,
+              15
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -2,
+              20
+            ],
+            [
+              2,
+              20
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "GND",
+          "at": [
+            0,
+            0
+          ]
+        }
+      ],
+      "props": [],
+      "netlist": {}
+    },
+    "netlabel": {
+      "id": "netlabel",
+      "name": "Net label",
+      "category": "Other",
+      "refPrefix": "#LBL",
+      "kind": "label",
+      "description": "Gives a net a name; same-named labels are connected.",
+      "labelAt": [
+        4,
+        -5
+      ],
+      "graphics": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0
+          ],
+          "r": 2,
+          "fill": true
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "1",
+          "at": [
+            0,
+            0
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "net",
+          "label": "Net name",
+          "default": "OUT",
+          "required": true,
+          "show": true
+        }
+      ],
+      "netlist": {}
+    },
+    "resistor": {
+      "id": "resistor",
+      "name": "Resistor",
+      "category": "Passives",
+      "refPrefix": "R",
+      "labelAt": [
+        14,
+        -10
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              -30
+            ],
+            [
+              0,
+              -20
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              -20
+            ],
+            [
+              6,
+              -16.67
+            ],
+            [
+              -6,
+              -10
+            ],
+            [
+              6,
+              -3.33
+            ],
+            [
+              -6,
+              3.33
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              -6,
+              16.67
+            ],
+            [
+              0,
+              20
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              20
+            ],
+            [
+              0,
+              30
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "1",
+          "at": [
+            0,
+            -30
+          ]
+        },
+        {
+          "number": 2,
+          "name": "2",
+          "at": [
+            0,
+            30
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "value",
+          "label": "Resistance",
+          "default": "1k",
+          "unit": "Ω",
+          "numeric": true,
+          "required": true,
+          "show": true
+        }
+      ],
+      "netlist": {
+        "spice": "{refdes} {n1} {n2} {value}"
+      }
+    },
+    "vsin": {
+      "id": "vsin",
+      "name": "Voltage source, sine",
+      "category": "Sources",
+      "refPrefix": "V",
+      "labelAt": [
+        24,
+        -10
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              -40
+            ],
+            [
+              0,
+              -20
+            ]
+          ]
+        },
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0
+          ],
+          "r": 20,
+          "fill": false
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              20
+            ],
+            [
+              0,
+              40
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -12,
+              0
+            ],
+            [
+              -10,
+              3.5
+            ],
+            [
+              -8,
+              6.06
+            ],
+            [
+              -6,
+              7
+            ],
+            [
+              -4,
+              6.06
+            ],
+            [
+              -2,
+              3.5
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              -3.5
+            ],
+            [
+              4,
+              -6.06
+            ],
+            [
+              6,
+              -7
+            ],
+            [
+              8,
+              -6.06
+            ],
+            [
+              10,
+              -3.5
+            ],
+            [
+              12,
+              0
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              6,
+              -30
+            ],
+            [
+              12,
+              -30
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              9,
+              -33
+            ],
+            [
+              9,
+              -27
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "+",
+          "at": [
+            0,
+            -40
+          ]
+        },
+        {
+          "number": 2,
+          "name": "-",
+          "at": [
+            0,
+            40
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "offset",
+          "label": "DC offset",
+          "default": "0",
+          "unit": "V",
+          "numeric": true,
+          "required": true
+        },
+        {
+          "key": "amplitude",
+          "label": "Amplitude",
+          "default": "1",
+          "unit": "V",
+          "numeric": true,
+          "required": true,
+          "show": true
+        },
+        {
+          "key": "freq",
+          "label": "Frequency",
+          "default": "1k",
+          "unit": "Hz",
+          "numeric": true,
+          "required": true,
+          "show": true
+        },
+        {
+          "key": "ac",
+          "label": "AC magnitude",
+          "default": "1",
+          "unit": "V",
+          "numeric": true
+        }
+      ],
+      "netlist": {
+        "spice": "{refdes} {n1} {n2} SIN({offset} {amplitude} {freq})[ AC {ac}]"
+      }
+    }
+  }
+}

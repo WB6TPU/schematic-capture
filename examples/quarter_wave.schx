@@ -1,0 +1,807 @@
+{
+  "format": "schemcap-schematic",
+  "version": 1,
+  "title": "Quarter-wave transformer, 50 to 100 ohm",
+  "components": [
+    {
+      "id": "d93070694b98",
+      "symbol": "rfport",
+      "at": [
+        0,
+        0
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "P1",
+      "props": {
+        "num": "1",
+        "z0": "50",
+        "ac": "1"
+      }
+    },
+    {
+      "id": "021327551934",
+      "symbol": "tline",
+      "at": [
+        100,
+        -30
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "TL1",
+      "props": {
+        "z0": "70.7",
+        "td": "0.25n"
+      }
+    },
+    {
+      "id": "6aa6450cffd1",
+      "symbol": "resistor",
+      "at": [
+        200,
+        0
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "R1",
+      "props": {
+        "value": "100"
+      }
+    },
+    {
+      "id": "ff16c06ccb86",
+      "symbol": "ground",
+      "at": [
+        0,
+        60
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "",
+      "props": {}
+    },
+    {
+      "id": "f797a68096b3",
+      "symbol": "ground",
+      "at": [
+        200,
+        60
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "",
+      "props": {}
+    },
+    {
+      "id": "31acdc60349b",
+      "symbol": "netlabel",
+      "at": [
+        200,
+        -40
+      ],
+      "rotation": 0,
+      "mirror": false,
+      "refdes": "",
+      "props": {
+        "net": "LOAD"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "ce63c65e76b9",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          60,
+          -40
+        ]
+      ]
+    },
+    {
+      "id": "640a6183e281",
+      "points": [
+        [
+          60,
+          -20
+        ],
+        [
+          60,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "578af2e96517",
+      "points": [
+        [
+          60,
+          40
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "719158e0a618",
+      "points": [
+        [
+          140,
+          -40
+        ],
+        [
+          200,
+          -40
+        ]
+      ]
+    },
+    {
+      "id": "c16646d6c786",
+      "points": [
+        [
+          200,
+          -40
+        ],
+        [
+          200,
+          -30
+        ]
+      ]
+    },
+    {
+      "id": "536622f4be09",
+      "points": [
+        [
+          140,
+          -20
+        ],
+        [
+          140,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "00e4d3b97a10",
+      "points": [
+        [
+          140,
+          40
+        ],
+        [
+          200,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "366f3608f659",
+      "points": [
+        [
+          200,
+          30
+        ],
+        [
+          200,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "7afb15aac79c",
+      "points": [
+        [
+          0,
+          40
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    }
+  ],
+  "directives": ".ac lin 101 0.5G 1.5G",
+  "modelFiles": [],
+  "symbols": {
+    "ground": {
+      "id": "ground",
+      "name": "Ground",
+      "category": "Other",
+      "refPrefix": "#GND",
+      "kind": "ground",
+      "labelAt": [
+        14,
+        -10
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -12,
+              10
+            ],
+            [
+              12,
+              10
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -7,
+              15
+            ],
+            [
+              7,
+              15
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -2,
+              20
+            ],
+            [
+              2,
+              20
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "GND",
+          "at": [
+            0,
+            0
+          ]
+        }
+      ],
+      "props": [],
+      "netlist": {}
+    },
+    "netlabel": {
+      "id": "netlabel",
+      "name": "Net label",
+      "category": "Other",
+      "refPrefix": "#LBL",
+      "kind": "label",
+      "description": "Gives a net a name; same-named labels are connected.",
+      "labelAt": [
+        4,
+        -5
+      ],
+      "graphics": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0
+          ],
+          "r": 2,
+          "fill": true
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "1",
+          "at": [
+            0,
+            0
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "net",
+          "label": "Net name",
+          "default": "OUT",
+          "required": true,
+          "show": true
+        }
+      ],
+      "netlist": {}
+    },
+    "resistor": {
+      "id": "resistor",
+      "name": "Resistor",
+      "category": "Passives",
+      "refPrefix": "R",
+      "labelAt": [
+        14,
+        -10
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              -30
+            ],
+            [
+              0,
+              -20
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              -20
+            ],
+            [
+              6,
+              -16.67
+            ],
+            [
+              -6,
+              -10
+            ],
+            [
+              6,
+              -3.33
+            ],
+            [
+              -6,
+              3.33
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              -6,
+              16.67
+            ],
+            [
+              0,
+              20
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              20
+            ],
+            [
+              0,
+              30
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "1",
+          "at": [
+            0,
+            -30
+          ]
+        },
+        {
+          "number": 2,
+          "name": "2",
+          "at": [
+            0,
+            30
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "value",
+          "label": "Resistance",
+          "default": "1k",
+          "unit": "Ω",
+          "numeric": true,
+          "required": true,
+          "show": true
+        }
+      ],
+      "netlist": {
+        "spice": "{refdes} {n1} {n2} {value}"
+      }
+    },
+    "rfport": {
+      "id": "rfport",
+      "name": "RF port",
+      "category": "RF",
+      "refPrefix": "P",
+      "description": "Source and termination with reference impedance Z0, for S-parameter analysis.",
+      "labelAt": [
+        24,
+        -10
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              -40
+            ],
+            [
+              0,
+              -20
+            ]
+          ]
+        },
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0
+          ],
+          "r": 20,
+          "fill": false
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              20
+            ],
+            [
+              0,
+              40
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -12,
+              0
+            ],
+            [
+              -10,
+              3.5
+            ],
+            [
+              -8,
+              6.06
+            ],
+            [
+              -6,
+              7
+            ],
+            [
+              -4,
+              6.06
+            ],
+            [
+              -2,
+              3.5
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              -3.5
+            ],
+            [
+              4,
+              -6.06
+            ],
+            [
+              6,
+              -7
+            ],
+            [
+              8,
+              -6.06
+            ],
+            [
+              10,
+              -3.5
+            ],
+            [
+              12,
+              0
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              6,
+              -30
+            ],
+            [
+              12,
+              -30
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              9,
+              -33
+            ],
+            [
+              9,
+              -27
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "RF",
+          "at": [
+            0,
+            -40
+          ]
+        },
+        {
+          "number": 2,
+          "name": "ref",
+          "at": [
+            0,
+            40
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "num",
+          "label": "Port number",
+          "default": "1",
+          "required": true,
+          "show": true
+        },
+        {
+          "key": "z0",
+          "label": "Reference impedance",
+          "default": "50",
+          "unit": "Ω",
+          "numeric": true,
+          "required": true,
+          "show": true
+        },
+        {
+          "key": "ac",
+          "label": "AC magnitude",
+          "default": "1",
+          "unit": "V",
+          "numeric": true
+        }
+      ],
+      "netlist": {
+        "spice": "R{refdes} {n1} {refdes}_s {z0}\nV{refdes} {refdes}_s {n2}[ AC {ac}]"
+      }
+    },
+    "tline": {
+      "id": "tline",
+      "name": "Transmission line (ideal)",
+      "category": "RF",
+      "refPrefix": "TL",
+      "labelAt": [
+        0,
+        -22
+      ],
+      "graphics": [
+        {
+          "type": "line",
+          "points": [
+            [
+              -20,
+              -6
+            ],
+            [
+              20,
+              -6
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -20,
+              6
+            ],
+            [
+              20,
+              6
+            ]
+          ]
+        },
+        {
+          "type": "circle",
+          "center": [
+            -20,
+            0
+          ],
+          "r": 6,
+          "fill": false
+        },
+        {
+          "type": "arc",
+          "center": [
+            20,
+            0
+          ],
+          "r": 6,
+          "start": 90,
+          "span": -180
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -40,
+              -10
+            ],
+            [
+              -30,
+              -10
+            ],
+            [
+              -30,
+              0
+            ],
+            [
+              -20,
+              0
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              -40,
+              10
+            ],
+            [
+              -20,
+              10
+            ],
+            [
+              -20,
+              6
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              40,
+              -10
+            ],
+            [
+              32,
+              -10
+            ],
+            [
+              32,
+              0
+            ],
+            [
+              26,
+              0
+            ]
+          ]
+        },
+        {
+          "type": "line",
+          "points": [
+            [
+              40,
+              10
+            ],
+            [
+              20,
+              10
+            ],
+            [
+              20,
+              6
+            ]
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "number": 1,
+          "name": "in",
+          "at": [
+            -40,
+            -10
+          ]
+        },
+        {
+          "number": 2,
+          "name": "in_ref",
+          "at": [
+            -40,
+            10
+          ]
+        },
+        {
+          "number": 3,
+          "name": "out",
+          "at": [
+            40,
+            -10
+          ]
+        },
+        {
+          "number": 4,
+          "name": "out_ref",
+          "at": [
+            40,
+            10
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "z0",
+          "label": "Characteristic impedance",
+          "default": "50",
+          "unit": "Ω",
+          "numeric": true,
+          "required": true,
+          "show": true
+        },
+        {
+          "key": "td",
+          "label": "Delay",
+          "default": "1n",
+          "unit": "s",
+          "numeric": true,
+          "required": true,
+          "show": true
+        }
+      ],
+      "netlist": {
+        "spice": "{refdes} {n1} {n2} {n3} {n4} Z0={z0} TD={td}"
+      }
+    }
+  }
+}

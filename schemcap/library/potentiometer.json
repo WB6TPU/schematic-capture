@@ -1,0 +1,155 @@
+{
+  "id": "potentiometer",
+  "name": "Potentiometer",
+  "category": "Passives",
+  "refPrefix": "R",
+  "labelAt": [
+    -14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -20
+        ],
+        [
+          6,
+          -16.67
+        ],
+        [
+          -6,
+          -10
+        ],
+        [
+          6,
+          -3.33
+        ],
+        [
+          -6,
+          3.33
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          -6,
+          16.67
+        ],
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          0
+        ],
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          8,
+          0
+        ],
+        [
+          14,
+          -3
+        ],
+        [
+          14,
+          3
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        30
+      ]
+    },
+    {
+      "number": 3,
+      "name": "wiper",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "r_top",
+      "label": "Resistance pin 1 to wiper",
+      "default": "5k",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "r_bottom",
+      "label": "Resistance wiper to pin 2",
+      "default": "5k",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes}a {n1} {n3} {r_top}\n{refdes}b {n3} {n2} {r_bottom}"
+  }
+}

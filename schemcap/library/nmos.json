@@ -1,0 +1,194 @@
+{
+  "id": "nmos",
+  "name": "N-channel MOSFET",
+  "category": "Semiconductors",
+  "refPrefix": "M",
+  "description": "Body is tied to the source.",
+  "labelAt": [
+    18,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -10,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          -12
+        ],
+        [
+          -10,
+          12
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          -14
+        ],
+        [
+          -5,
+          -6
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          -4
+        ],
+        [
+          -5,
+          4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          6
+        ],
+        [
+          -5,
+          14
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          -10
+        ],
+        [
+          10,
+          -10
+        ],
+        [
+          10,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          0
+        ],
+        [
+          10,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -4,
+          0
+        ],
+        [
+          2,
+          -3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "D",
+      "at": [
+        10,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "G",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "S",
+      "at": [
+        10,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "model",
+      "label": "Model name",
+      "default": "2N7000",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {n3} {n3} {model}"
+  }
+}

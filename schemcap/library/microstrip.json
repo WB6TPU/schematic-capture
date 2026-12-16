@@ -1,0 +1,105 @@
+{
+  "id": "microstrip",
+  "name": "Microstrip line",
+  "category": "RF",
+  "refPrefix": "TL",
+  "description": "Physical microstrip; for the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -22
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -5
+      ],
+      "size": [
+        40,
+        10
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "w",
+      "label": "Width",
+      "default": "3m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "l",
+      "label": "Length",
+      "default": "10m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "er",
+      "label": "Substrate permittivity",
+      "default": "4.4",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "h",
+      "label": "Substrate height",
+      "default": "1.6m",
+      "unit": "m",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

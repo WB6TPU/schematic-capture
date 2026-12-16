@@ -1,0 +1,118 @@
+{
+  "id": "sparam2",
+  "name": "S-parameter 2-port",
+  "category": "RF",
+  "refPrefix": "SP",
+  "description": "Data-defined 2-port. For the custom solver.",
+  "labelAt": [
+    0,
+    -22
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -14
+      ],
+      "size": [
+        40,
+        28
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        0
+      ],
+      "text": "S2P",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          14
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        40,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "gnd",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "file",
+      "label": "Touchstone file (.s2p)",
+      "default": "",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "z0",
+      "label": "Reference impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

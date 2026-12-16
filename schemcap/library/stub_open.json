@@ -1,0 +1,71 @@
+{
+  "id": "stub_open",
+  "name": "Stub, open",
+  "category": "RF",
+  "refPrefix": "TL",
+  "description": "Ideal open-circuited stub, referenced to ground.",
+  "labelAt": [
+    0,
+    -22
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -6
+      ],
+      "size": [
+        40,
+        12
+      ],
+      "fill": false
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "z0",
+      "label": "Characteristic impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "td",
+      "label": "Delay",
+      "default": "1n",
+      "unit": "s",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} 0 {refdes}_o 0 Z0={z0} TD={td}\nR{refdes}_o {refdes}_o 0 1G"
+  }
+}

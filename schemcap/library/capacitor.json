@@ -1,0 +1,103 @@
+{
+  "id": "capacitor",
+  "name": "Capacitor",
+  "category": "Passives",
+  "refPrefix": "C",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          -4
+        ],
+        [
+          12,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          4
+        ],
+        [
+          12,
+          4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "value",
+      "label": "Capacitance",
+      "default": "100n",
+      "unit": "F",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ic",
+      "label": "Initial voltage",
+      "default": "",
+      "unit": "V",
+      "numeric": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {value}[ IC={ic}]"
+  }
+}

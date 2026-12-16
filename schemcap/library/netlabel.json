@@ -1,0 +1,43 @@
+{
+  "id": "netlabel",
+  "name": "Net label",
+  "category": "Other",
+  "refPrefix": "#LBL",
+  "kind": "label",
+  "description": "Gives a net a name; same-named labels are connected.",
+  "labelAt": [
+    4,
+    -5
+  ],
+  "graphics": [
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 2,
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "net",
+      "label": "Net name",
+      "default": "OUT",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

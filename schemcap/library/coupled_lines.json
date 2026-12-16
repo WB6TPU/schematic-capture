@@ -1,0 +1,160 @@
+{
+  "id": "coupled_lines",
+  "name": "Coupled line pair",
+  "category": "RF",
+  "refPrefix": "TL",
+  "description": "For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -22
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -14
+      ],
+      "size": [
+        40,
+        8
+      ],
+      "fill": true
+    },
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        6
+      ],
+      "size": [
+        40,
+        8
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          -10
+        ],
+        [
+          40,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          10
+        ],
+        [
+          40,
+          10
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        40,
+        -10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "3",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 4,
+      "name": "4",
+      "at": [
+        40,
+        10
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "z0e",
+      "label": "Even-mode impedance",
+      "default": "60",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "z0o",
+      "label": "Odd-mode impedance",
+      "default": "40",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "length",
+      "label": "Electrical length",
+      "default": "90",
+      "unit": "deg",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "freq",
+      "label": "At frequency",
+      "default": "1G",
+      "unit": "Hz",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

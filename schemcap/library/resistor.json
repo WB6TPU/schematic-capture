@@ -1,0 +1,107 @@
+{
+  "id": "resistor",
+  "name": "Resistor",
+  "category": "Passives",
+  "refPrefix": "R",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -20
+        ],
+        [
+          6,
+          -16.67
+        ],
+        [
+          -6,
+          -10
+        ],
+        [
+          6,
+          -3.33
+        ],
+        [
+          -6,
+          3.33
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          -6,
+          16.67
+        ],
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "value",
+      "label": "Resistance",
+      "default": "1k",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {value}"
+  }
+}

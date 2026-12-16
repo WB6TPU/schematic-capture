@@ -1,0 +1,177 @@
+{
+  "id": "rfport",
+  "name": "RF port",
+  "category": "RF",
+  "refPrefix": "P",
+  "description": "Source and termination with reference impedance Z0, for S-parameter analysis.",
+  "labelAt": [
+    24,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 20,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          0
+        ],
+        [
+          -10,
+          3.5
+        ],
+        [
+          -8,
+          6.06
+        ],
+        [
+          -6,
+          7
+        ],
+        [
+          -4,
+          6.06
+        ],
+        [
+          -2,
+          3.5
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          -3.5
+        ],
+        [
+          4,
+          -6.06
+        ],
+        [
+          6,
+          -7
+        ],
+        [
+          8,
+          -6.06
+        ],
+        [
+          10,
+          -3.5
+        ],
+        [
+          12,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          6,
+          -30
+        ],
+        [
+          12,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          9,
+          -33
+        ],
+        [
+          9,
+          -27
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "RF",
+      "at": [
+        0,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "name": "ref",
+      "at": [
+        0,
+        40
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "num",
+      "label": "Port number",
+      "default": "1",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "z0",
+      "label": "Reference impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ac",
+      "label": "AC magnitude",
+      "default": "1",
+      "unit": "V",
+      "numeric": true
+    }
+  ],
+  "netlist": {
+    "spice": "R{refdes} {n1} {refdes}_s {z0}\nV{refdes} {refdes}_s {n2}[ AC {ac}]"
+  }
+}

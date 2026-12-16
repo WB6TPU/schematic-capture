@@ -1,0 +1,125 @@
+{
+  "id": "vdc",
+  "name": "Voltage source, DC",
+  "category": "Sources",
+  "refPrefix": "V",
+  "labelAt": [
+    24,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 20,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          -10
+        ],
+        [
+          5,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -15
+        ],
+        [
+          0,
+          -5
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          10
+        ],
+        [
+          5,
+          10
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "+",
+      "at": [
+        0,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "name": "-",
+      "at": [
+        0,
+        40
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "value",
+      "label": "Voltage",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ac",
+      "label": "AC magnitude",
+      "default": "",
+      "unit": "V",
+      "numeric": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} DC {value}[ AC {ac}]"
+  }
+}

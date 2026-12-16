@@ -1,0 +1,60 @@
+{
+  "id": "power",
+  "name": "Power rail",
+  "category": "Other",
+  "refPrefix": "#PWR",
+  "kind": "label",
+  "description": "Connects to every other point with the same net name.",
+  "labelAt": [
+    0,
+    -16
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          -10
+        ],
+        [
+          10,
+          -10
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "net",
+      "label": "Net name",
+      "default": "VCC",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

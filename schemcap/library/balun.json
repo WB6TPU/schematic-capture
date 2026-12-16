@@ -1,0 +1,260 @@
+{
+  "id": "balun",
+  "name": "Balun",
+  "category": "RF",
+  "refPrefix": "T",
+  "description": "Unbalanced (P1/P2) to balanced (S1/S2). For the custom solver.",
+  "labelAt": [
+    34,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          -30
+        ],
+        [
+          -10,
+          -30
+        ],
+        [
+          -10,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        -15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        -5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          20
+        ],
+        [
+          -10,
+          30
+        ],
+        [
+          -30,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          -30
+        ],
+        [
+          10,
+          -30
+        ],
+        [
+          10,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        -15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        -5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          10,
+          20
+        ],
+        [
+          10,
+          30
+        ],
+        [
+          30,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        -18,
+        -24
+      ],
+      "r": 2,
+      "fill": true
+    },
+    {
+      "type": "circle",
+      "center": [
+        18,
+        -24
+      ],
+      "r": 2,
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -2,
+          -20
+        ],
+        [
+          -2,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          2,
+          -20
+        ],
+        [
+          2,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        -38
+      ],
+      "text": "BALUN",
+      "size": 8,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "at": [
+        -30,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "at": [
+        -30,
+        30
+      ]
+    },
+    {
+      "number": 3,
+      "name": "S1",
+      "at": [
+        30,
+        -30
+      ]
+    },
+    {
+      "number": 4,
+      "name": "S2",
+      "at": [
+        30,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "n",
+      "label": "Impedance ratio",
+      "default": "1",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

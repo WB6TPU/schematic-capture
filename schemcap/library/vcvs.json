@@ -1,0 +1,193 @@
+{
+  "id": "vcvs",
+  "name": "Voltage-controlled voltage source",
+  "category": "Controlled sources",
+  "refPrefix": "E",
+  "labelAt": [
+    24,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          0,
+          -20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          -20,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -4,
+          -8
+        ],
+        [
+          4,
+          -8
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -12
+        ],
+        [
+          0,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -20
+        ],
+        [
+          -30,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          20
+        ],
+        [
+          -30,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -34,
+        -10
+      ],
+      "text": "+",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -34,
+        12
+      ],
+      "text": "−",
+      "size": 9,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "out+",
+      "at": [
+        0,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out-",
+      "at": [
+        0,
+        40
+      ]
+    },
+    {
+      "number": 3,
+      "name": "ctrl+",
+      "at": [
+        -40,
+        -20
+      ]
+    },
+    {
+      "number": 4,
+      "name": "ctrl-",
+      "at": [
+        -40,
+        20
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "gain",
+      "label": "Voltage gain",
+      "default": "1",
+      "unit": "V/V",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {n3} {n4} {gain}"
+  }
+}

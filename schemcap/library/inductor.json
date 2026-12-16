@@ -1,0 +1,117 @@
+{
+  "id": "inductor",
+  "name": "Inductor",
+  "category": "Passives",
+  "refPrefix": "L",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "arc",
+      "center": [
+        0,
+        -15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        0,
+        -5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        0,
+        5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        0,
+        15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "value",
+      "label": "Inductance",
+      "default": "10u",
+      "unit": "H",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ic",
+      "label": "Initial current",
+      "default": "",
+      "unit": "A",
+      "numeric": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {value}[ IC={ic}]"
+  }
+}

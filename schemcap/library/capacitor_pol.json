@@ -1,0 +1,126 @@
+{
+  "id": "capacitor_pol",
+  "name": "Capacitor, polarized",
+  "category": "Passives",
+  "refPrefix": "C",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          -4
+        ],
+        [
+          12,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "arc",
+      "center": [
+        0,
+        20
+      ],
+      "r": 16,
+      "start": 55,
+      "span": 70
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          -12
+        ],
+        [
+          -6,
+          -12
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -9,
+          -15
+        ],
+        [
+          -9,
+          -9
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "+",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "-",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "value",
+      "label": "Capacitance",
+      "default": "10u",
+      "unit": "F",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ic",
+      "label": "Initial voltage",
+      "default": "",
+      "unit": "V",
+      "numeric": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {value}[ IC={ic}]"
+  }
+}

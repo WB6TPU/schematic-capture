@@ -1,0 +1,250 @@
+{
+  "id": "ideal_xfmr",
+  "name": "Ideal transformer",
+  "category": "RF",
+  "refPrefix": "T",
+  "description": "For the custom solver (no SPICE line).",
+  "labelAt": [
+    34,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          -30
+        ],
+        [
+          -10,
+          -30
+        ],
+        [
+          -10,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        -15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        -5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "arc",
+      "center": [
+        -10,
+        15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          20
+        ],
+        [
+          -10,
+          30
+        ],
+        [
+          -30,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          -30
+        ],
+        [
+          10,
+          -30
+        ],
+        [
+          10,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        -15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        -5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        5.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "arc",
+      "center": [
+        10,
+        15.0
+      ],
+      "r": 5.0,
+      "start": 90,
+      "span": 180
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          10,
+          20
+        ],
+        [
+          10,
+          30
+        ],
+        [
+          30,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        -18,
+        -24
+      ],
+      "r": 2,
+      "fill": true
+    },
+    {
+      "type": "circle",
+      "center": [
+        18,
+        -24
+      ],
+      "r": 2,
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -2,
+          -20
+        ],
+        [
+          -2,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          2,
+          -20
+        ],
+        [
+          2,
+          20
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "at": [
+        -30,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "at": [
+        -30,
+        30
+      ]
+    },
+    {
+      "number": 3,
+      "name": "S1",
+      "at": [
+        30,
+        -30
+      ]
+    },
+    {
+      "number": 4,
+      "name": "S2",
+      "at": [
+        30,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "n",
+      "label": "Turns ratio (secondary/primary)",
+      "default": "1",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

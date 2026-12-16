@@ -1,0 +1,137 @@
+{
+  "id": "npn",
+  "name": "NPN transistor",
+  "category": "Semiconductors",
+  "refPrefix": "Q",
+  "labelAt": [
+    26,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -6,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -6,
+          -12
+        ],
+        [
+          -6,
+          12
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        2,
+        0
+      ],
+      "r": 19,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -6,
+          -5
+        ],
+        [
+          10,
+          -15
+        ],
+        [
+          10,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -6,
+          5
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          10,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          7.6,
+          13.5
+        ],
+        [
+          0.92,
+          12.86
+        ],
+        [
+          4.1,
+          7.78
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "C",
+      "at": [
+        10,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "E",
+      "at": [
+        10,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "model",
+      "label": "Model name",
+      "default": "2N3904",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {n3} {model}"
+  }
+}

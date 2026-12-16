@@ -1,0 +1,190 @@
+{
+  "id": "tline",
+  "name": "Transmission line (ideal)",
+  "category": "RF",
+  "refPrefix": "TL",
+  "labelAt": [
+    0,
+    -22
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -20,
+          -6
+        ],
+        [
+          20,
+          -6
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -20,
+          6
+        ],
+        [
+          20,
+          6
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        -20,
+        0
+      ],
+      "r": 6,
+      "fill": false
+    },
+    {
+      "type": "arc",
+      "center": [
+        20,
+        0
+      ],
+      "r": 6,
+      "start": 90,
+      "span": -180
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -30,
+          -10
+        ],
+        [
+          -30,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ],
+        [
+          -20,
+          6
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          40,
+          -10
+        ],
+        [
+          32,
+          -10
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          26,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          40,
+          10
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          20,
+          6
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in_ref",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        40,
+        -10
+      ]
+    },
+    {
+      "number": 4,
+      "name": "out_ref",
+      "at": [
+        40,
+        10
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "z0",
+      "label": "Characteristic impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "td",
+      "label": "Delay",
+      "default": "1n",
+      "unit": "s",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} {n3} {n4} Z0={z0} TD={td}"
+  }
+}

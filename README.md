@@ -1,0 +1,109 @@
+# Schematic Capture
+
+A desktop schematic editor for drawing circuits and exporting netlists for
+simulation. Pick parts from a symbol list, drop them on the canvas, wire them by
+clicking pin to pin, edit values and reference designators, then export a SPICE
+netlist or a JSON circuit description for a custom Python solver.
+
+Written in Python with Qt (PySide6). Licensed under the GNU GPL v3 or later.
+
+## Install and run
+
+Python 3.11 or later is required.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+schemcap                         # or: python -m schemcap [file.schx]
+```
+
+Try `examples/rc_lowpass.schx` and `examples/quarter_wave.schx`.
+
+## Using the editor
+
+| Task | How |
+| --- | --- |
+| Place a part | Click it in the Symbols list (or drag it onto the canvas), then click to drop. Keeps placing until Esc. |
+| Rotate / mirror | R / X, while placing or with parts selected |
+| Draw a wire | W, or click on a pin end. Click to add bends, finish on a pin or wire. Space flips the corner. |
+| Move | Drag parts or a box-selection; attached wires stretch to follow |
+| Select | Click, Shift-click, or drag a box on empty canvas |
+| Delete | Del or Backspace |
+| Undo / redo | Ctrl+Z / Ctrl+Y |
+| Copy / paste / duplicate | Ctrl+C / Ctrl+V / Ctrl+D (pasted parts get new designators) |
+| Edit properties | Double-click a part, or use the Properties panel |
+| Renumber parts | Edit > Annotate (top to bottom, left to right) |
+| Zoom / pan | Mouse wheel, middle-drag; F fits everything |
+| Check the circuit | F7 (Netlist > Run Checks) |
+| Preview netlists | F8 |
+| Export | File > Export SPICE netlist / JSON circuit / SVG / PDF |
+
+Shortcuts for common parts: G ground, L net label, Shift+R resistor, C capacitor.
+
+### Connection rules
+
+- Wires connect at their end points. A wire ending on the middle of another wire
+  makes a T-junction (a dot is drawn).
+- A pin connects when a wire ends on it, or when it touches another pin.
+- Wires that only cross, or pass over a pin, do not connect. Unconnected pins
+  show a small red circle.
+- Ground symbols are net `0`. Net labels and power symbols with the same name
+  are connected.
+
+## Netlist output
+
+Two writers are built in; more can be added in `schemcap/core/writers.py`.
+
+- **SPICE** (`.cir`): readable by ngspice, LTspice and Xyce. Each symbol carries
+  its own SPICE template. Simulation directives typed in the Simulation panel
+  are copied in. Model files listed there become `.include` lines.
+- **JSON circuit** (`.json`): the neutral description the custom Python solver
+  reads. Every part is included, including RF parts that have no SPICE
+  equivalent (microstrip, coupled lines, couplers, S-parameter blocks,
+  attenuators, ideal transformers and baluns). See
+  [docs/circuit-format.md](docs/circuit-format.md).
+
+From the command line, or from the solver's Python code:
+
+```bash
+schemcap-netlist circuit.schx                    # SPICE to stdout
+schemcap-netlist circuit.schx -f json -o out.json
+schemcap-netlist circuit.schx --check            # exit code 1 on errors
+```
+
+```python
+from schemcap.core import fileio
+from schemcap.core.netlist import build_circuit
+from schemcap.core.symbols import load_builtin_library
+
+lib = load_builtin_library()
+sch, _ = fileio.load("circuit.schx", lib)
+circuit = build_circuit(sch, lib)        # elements, nets, props, directives
+```
+
+## Symbol library
+
+43 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+sources, controlled sources, semiconductors, an ideal op-amp, switch, ground,
+power and net labels, and 14 RF parts. To add a symbol, drop a JSON file in
+that folder; see [docs/symbol-format.md](docs/symbol-format.md).
+`tools/make_symbols.py` generated the starter set and can rebuild it.
+
+## Project layout
+
+```
+schemcap/core/     model, geometry, symbols, netlist extraction, writers, files (no Qt)
+schemcap/ui/       Qt editor: canvas, palette, property panel, main window
+schemcap/library/  symbol files
+tests/             core, UI (pytest-qt) and ngspice tests
+```
+
+## Development
+
+```bash
+pytest -q          # 104 tests; ngspice tests are skipped if ngspice is missing
+ruff check .
+```
+
+On Linux without a display, set `QT_QPA_PLATFORM=offscreen`.

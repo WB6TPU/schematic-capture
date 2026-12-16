@@ -1,0 +1,183 @@
+{
+  "id": "vpulse",
+  "name": "Voltage source, pulse",
+  "category": "Sources",
+  "refPrefix": "V",
+  "labelAt": [
+    24,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 20,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          6
+        ],
+        [
+          -6,
+          6
+        ],
+        [
+          -6,
+          -6
+        ],
+        [
+          4,
+          -6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          12,
+          6
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          6,
+          -30
+        ],
+        [
+          12,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          9,
+          -33
+        ],
+        [
+          9,
+          -27
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "+",
+      "at": [
+        0,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "name": "-",
+      "at": [
+        0,
+        40
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "v1",
+      "label": "Initial value",
+      "default": "0",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "v2",
+      "label": "Pulsed value",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "td",
+      "label": "Delay",
+      "default": "0",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tr",
+      "label": "Rise time",
+      "default": "1n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tf",
+      "label": "Fall time",
+      "default": "1n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "pw",
+      "label": "Pulse width",
+      "default": "0.5m",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "per",
+      "label": "Period",
+      "default": "1m",
+      "unit": "s",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} PULSE({v1} {v2} {td} {tr} {tf} {pw} {per})"
+  }
+}

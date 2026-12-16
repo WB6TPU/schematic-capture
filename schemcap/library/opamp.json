@@ -1,0 +1,129 @@
+{
+  "id": "opamp",
+  "name": "Op-amp (ideal)",
+  "category": "Other",
+  "refPrefix": "U",
+  "description": "Ideal voltage-controlled amplifier; output is referenced to ground.",
+  "labelAt": [
+    10,
+    -30
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -25,
+          -35
+        ],
+        [
+          -25,
+          35
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -20
+        ],
+        [
+          -25,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          20
+        ],
+        [
+          -25,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -18,
+        -20
+      ],
+      "text": "−",
+      "size": 11,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -18,
+        20
+      ],
+      "text": "+",
+      "size": 11,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "+",
+      "at": [
+        -40,
+        20
+      ]
+    },
+    {
+      "number": 2,
+      "name": "-",
+      "at": [
+        -40,
+        -20
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "gain",
+      "label": "Open-loop gain",
+      "default": "1e6",
+      "unit": "V/V",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "E{refdes} {n3} 0 {n1} {n2} {gain}"
+  }
+}

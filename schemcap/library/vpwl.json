@@ -1,0 +1,128 @@
+{
+  "id": "vpwl",
+  "name": "Voltage source, piecewise linear",
+  "category": "Sources",
+  "refPrefix": "V",
+  "labelAt": [
+    24,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 20,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          8
+        ],
+        [
+          -6,
+          -6
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          6,
+          -8
+        ],
+        [
+          12,
+          8
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          6,
+          -30
+        ],
+        [
+          12,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          9,
+          -33
+        ],
+        [
+          9,
+          -27
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "+",
+      "at": [
+        0,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "name": "-",
+      "at": [
+        0,
+        40
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "points",
+      "label": "Time-value pairs",
+      "default": "0 0 1m 1",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "{refdes} {n1} {n2} PWL({points})"
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "coupler",
+  "name": "Directional coupler",
+  "category": "RF",
+  "refPrefix": "DC",
+  "description": "For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -20,
+          -10
+        ],
+        [
+          20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          8
+        ],
+        [
+          12,
+          8
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          -10
+        ],
+        [
+          40,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          10
+        ],
+        [
+          40,
+          10
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "thru",
+      "at": [
+        40,
+        -10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "cpl",
+      "at": [
+        40,
+        10
+      ]
+    },
+    {
+      "number": 4,
+      "name": "iso",
+      "at": [
+        -40,
+        10
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "coupling",
+      "label": "Coupling",
+      "default": "20",
+      "unit": "dB",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "directivity",
+      "label": "Directivity",
+      "default": "30",
+      "unit": "dB",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "z0",
+      "label": "Impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

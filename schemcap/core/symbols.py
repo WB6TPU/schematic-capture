@@ -53,6 +53,7 @@ class SymbolDef:
     netlist: dict[str, Any]
     label_at: tuple[int, int]
     description: str = ""
+    tag: str = ""  # short type marker shown with the labels, e.g. "PIN"
     raw: dict[str, Any] = field(default_factory=dict, repr=False)
 
     def pin(self, number: int) -> PinDef:
@@ -134,6 +135,7 @@ class SymbolDef:
             netlist=dict(d.get("netlist", {})),
             label_at=(int(label_at[0]), int(label_at[1])),
             description=d.get("description", ""),
+            tag=d.get("tag", ""),
             raw=d,
         )
 

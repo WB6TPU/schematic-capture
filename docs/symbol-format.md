@@ -42,7 +42,8 @@ with `--library`). The file name does not matter; `id` must be unique.
 | `name`, `category`, `description` | Shown in the palette and property panel |
 | `refPrefix` | Reference designator prefix (R → R1, R2…) |
 | `kind` | `element` (default), `ground` (net 0) or `label` (joins nets by the `net` property) |
-| `labelAt` | Where refdes and shown properties are drawn, relative to the origin |
+| `labelAt` | Which side of the drawing the refdes and shown properties go: right `[14, -10]`, left `[-14, -10]`, above `[0, -20]` or below `[0, 20]`. The editor rotates this with the part and keeps the text clear of the artwork; a side label on a part turned horizontal goes above it. |
+| `tag` | Optional short type marker shown with the labels (for example `PIN`, `BALUN`) |
 | `graphics` | Drawing primitives, below |
 | `pins` | `number` (used in templates as `{n1}`…), `name`, `at` |
 | `props` | Editable properties, below |

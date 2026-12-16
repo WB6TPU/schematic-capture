@@ -3,6 +3,7 @@
   "name": "PIN diode",
   "category": "RF",
   "refPrefix": "D",
+  "tag": "PIN",
   "labelAt": [
     14,
     -10
@@ -64,16 +65,6 @@
           8
         ]
       ]
-    },
-    {
-      "type": "text",
-      "at": [
-        -13,
-        0
-      ],
-      "text": "PIN",
-      "size": 8,
-      "anchor": "r"
     }
   ],
   "pins": [

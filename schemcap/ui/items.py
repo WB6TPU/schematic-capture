@@ -33,6 +33,8 @@ def label_lines(comp: Component, sym: SymbolDef) -> list[str]:
         return [comp.props.get("net", "")]
     if sym.is_element and comp.refdes:
         lines.append(comp.refdes)
+    if sym.tag:
+        lines.append(sym.tag)
     for p in sym.props:
         if not p.show:
             continue
@@ -80,30 +82,63 @@ class ComponentItem(QGraphicsItem):
         self._bounds = self._body.boundingRect().adjusted(-4, -4, 4, 4).united(pins).united(self._label_rect)
         self.update()
 
-    def _label_anchor(self) -> tuple[float, float, str]:
+    LABEL_GAP = 4.0
+
+    def _label_layout(self) -> list[tuple[float, float, str, str]]:
+        """Place label lines beside the drawn symbol, never on it.
+
+        The symbol file's ``labelAt`` only says which side the labels go
+        (after rotation and mirroring); the distance comes from the rotated
+        drawing's bounding box, so labels clear the artwork in every
+        orientation. Returns (x, centre y, anchor, text) per line.
+        """
+        if not self._lines:
+            return []
+        fm = QFontMetricsF(TEXT_FONT)
+        step = fm.height()
+        n = len(self._lines)
+        box = self._body.boundingRect()
+        for g in self.sym.graphics:  # upright symbol text counts as artwork too
+            if g["type"] == "text":
+                x, y = orient(g["at"][0], g["at"][1], self.comp.rotation, self.comp.mirror)
+                w = fm.horizontalAdvance(g["text"]) * g.get("size", 9) / 9
+                left = x - w / 2 if g.get("anchor", "c") == "c" else (x - w if g.get("anchor") == "r" else x)
+                box = box.united(QRectF(left, y - 6, w, 12))
         lx, ly = self.sym.label_at
-        if self.sym.kind == "label":
-            x, y = lx, ly  # net names stay where the symbol puts them
-            if self.comp.rotation in (90, 270) or self.comp.mirror:
-                x, y = orient(lx, ly, self.comp.rotation, self.comp.mirror)
-            anchor = "c" if lx == 0 else ("r" if x < 0 else "l")
-            return x, y, anchor
-        x, y = orient(lx, ly, self.comp.rotation, self.comp.mirror)
-        anchor = "c" if abs(x) < 2 else ("r" if x < 0 else "l")
-        return x, y, anchor
+        ax, ay = orient(lx, ly, self.comp.rotation, self.comp.mirror)
+        if abs(lx) >= abs(ly) and abs(ay) > abs(ax):
+            ay = -abs(ay)  # a side label turned vertical goes above, by convention
+        gap = self.LABEL_GAP
+        out = []
+        if abs(ax) >= abs(ay) and abs(ax) > 0:
+            # beside: vertically centred on the drawing
+            x = box.right() + gap if ax > 0 else box.left() - gap
+            anchor = "l" if ax > 0 else "r"
+            top = box.center().y() - step * n / 2
+        else:
+            # above or below: centred horizontally
+            x = box.center().x()
+            anchor = "c"
+            top = box.top() - gap - step * n if ay <= 0 else box.bottom() + gap
+        for i, text in enumerate(self._lines):
+            out.append((x, top + step * (i + 0.5), anchor, text))
+        return out
+
+    def label_rects(self) -> list[QRectF]:
+        """Rectangles of each label line, in item coordinates."""
+        fm = QFontMetricsF(TEXT_FONT)
+        rects = []
+        for x, cy, anchor, text in self._label_layout():
+            w = fm.horizontalAdvance(text)
+            left = x - w / 2 if anchor == "c" else (x - w if anchor == "r" else x)
+            rects.append(QRectF(left, cy - fm.ascent() / 2 - 1, w, fm.ascent()))
+        return rects
 
     def _compute_label_rect(self) -> QRectF:
-        if not self._lines:
-            return QRectF()
-        fm = QFontMetricsF(TEXT_FONT)
-        x, y, anchor = self._label_anchor()
-        w = max(fm.horizontalAdvance(t) for t in self._lines)
-        h = fm.height() * len(self._lines)
-        left = x - w / 2 if anchor == "c" else (x - w if anchor == "r" else x)
-        top = y - fm.height() / 2
-        if anchor == "c" and y < 0:
-            top = y - h + fm.height() / 2  # stack upwards when above the symbol
-        return QRectF(left, top, w, h).adjusted(-2, -2, 2, 2)
+        rect = QRectF()
+        for r in self.label_rects():
+            rect = rect.united(r)
+        return rect.adjusted(-2, -2, 2, 2) if not rect.isNull() else rect
 
     def boundingRect(self) -> QRectF:
         return self._bounds
@@ -121,15 +156,8 @@ class ComponentItem(QGraphicsItem):
             painter.setOpacity(0.55)
         draw_symbol(painter, self.sym, self.comp.rotation, self.comp.mirror, color, LINE_WIDTH)
         # labels
-        if self._lines:
-            fm = QFontMetricsF(TEXT_FONT)
-            x, y, anchor = self._label_anchor()
-            step = fm.height()
-            start = y
-            if anchor == "c" and y < 0:
-                start = y - step * (len(self._lines) - 1)
-            for i, text in enumerate(self._lines):
-                draw_text(painter, x, start + i * step, text, anchor, SELECT_COLOR if selected else TEXT_COLOR)
+        for x, cy, anchor, text in self._label_layout():
+            draw_text(painter, x, cy, text, anchor, SELECT_COLOR if selected else TEXT_COLOR)
         # unconnected pin markers
         if self.open_pins and not self.ghost:
             painter.setPen(QPen(PIN_OPEN_COLOR, 1.0))

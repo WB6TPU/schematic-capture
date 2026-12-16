@@ -81,12 +81,14 @@ def prop(key, label, default="", unit="", numeric=False, required=False, show=Fa
 SYMBOLS: list[dict] = []
 
 
-def sym(id, name, category, ref, graphics, pins, props=(), spice=None, label_at=(14, -10), kind=None, desc=""):
+def sym(id, name, category, ref, graphics, pins, props=(), spice=None, label_at=(14, -10), kind=None, desc="", tag=""):
     d = {"id": id, "name": name, "category": category, "refPrefix": ref}
     if kind:
         d["kind"] = kind
     if desc:
         d["description"] = desc
+    if tag:
+        d["tag"] = tag
     d["labelAt"] = list(label_at)
     d["graphics"] = graphics
     d["pins"] = pins
@@ -348,7 +350,7 @@ sym("power", "Power rail", "Other", "#PWR",
 sym("netlabel", "Net label", "Other", "#LBL",
     [C(0, 0, 2, True)],
     [pin(1, "1", 0, 0)], [prop("net", "Net name", "OUT", required=True, show=True)],
-    kind="label", label_at=(4, -5), desc="Gives a net a name; same-named labels are connected.")
+    kind="label", label_at=(4, 0), desc="Gives a net a name; same-named labels are connected.")
 
 # -- RF ---------------------------------------------------------------------------------------
 sym("rfport", "RF port", "RF", "P", [*src_body(), sine, *small_plus()],
@@ -423,16 +425,16 @@ sym("varactor", "Varactor diode", "RF", "D",
     D_PINS, [model_prop("BB131")], "{refdes} {n1} {n2} {model}")
 
 sym("pin_diode", "PIN diode", "RF", "D",
-    diode_body([L((-10, 8), (10, 8)), T(-13, 0, "PIN", 8, "r")]), D_PINS,
-    [model_prop("BAP64")], "{refdes} {n1} {n2} {model}")
+    diode_body([L((-10, 8), (10, 8))]), D_PINS,
+    [model_prop("BAP64")], "{refdes} {n1} {n2} {model}", tag="PIN")
 
 sym("ideal_xfmr", "Ideal transformer", "RF", "T", xfmr_body(core=True), XFMR_PINS,
     [prop("n", "Turns ratio (secondary/primary)", "1", "", numeric=True, required=True, show=True)],
     None, label_at=(34, -10), desc="For the custom solver (no SPICE line).")
 
-sym("balun", "Balun", "RF", "T", [*xfmr_body(core=True), T(0, -38, "BALUN", 8)], XFMR_PINS,
+sym("balun", "Balun", "RF", "T", xfmr_body(core=True), XFMR_PINS,
     [prop("n", "Impedance ratio", "1", "", numeric=True, required=True, show=True)],
-    None, label_at=(34, -10), desc="Unbalanced (P1/P2) to balanced (S1/S2). For the custom solver.")
+    None, label_at=(34, -10), desc="Unbalanced (P1/P2) to balanced (S1/S2). For the custom solver.", tag="BALUN")
 
 
 def block(text):

@@ -4,6 +4,7 @@
   "category": "RF",
   "refPrefix": "T",
   "description": "Unbalanced (P1/P2) to balanced (S1/S2). For the custom solver.",
+  "tag": "BALUN",
   "labelAt": [
     34,
     -10
@@ -200,16 +201,6 @@
           20
         ]
       ]
-    },
-    {
-      "type": "text",
-      "at": [
-        0,
-        -38
-      ],
-      "text": "BALUN",
-      "size": 8,
-      "anchor": "c"
     }
   ],
   "pins": [

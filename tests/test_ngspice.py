@@ -20,7 +20,7 @@ NGSPICE = shutil.which("ngspice")
 pytestmark = pytest.mark.skipif(NGSPICE is None, reason="ngspice not installed")
 
 MODEL_TYPES = {
-    "diode": "D", "zener": "D(BV=5.1)", "led": "D(N=2)", "varactor": "D(CJO=20p)", "pin_diode": "D",
+    "diode": "D", "diode_bridge": "D", "zener": "D(BV=5.1)", "led": "D(N=2)", "varactor": "D(CJO=20p)", "pin_diode": "D",
     "npn": "NPN", "pnp": "PNP", "nmos": "NMOS", "pmos": "PMOS", "njf": "NJF", "pjf": "PJF",
 }
 
@@ -54,7 +54,7 @@ def test_rc_lowpass_corner(lib, tmp_path):
 @pytest.mark.parametrize("sid", sorted([
     "resistor", "capacitor", "capacitor_pol", "inductor", "potentiometer", "transformer",
     "vdc", "idc", "vsin", "vpulse", "vpwl", "vcvs", "vccs", "cccs", "ccvs",
-    "diode", "zener", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf",
+    "diode", "diode_bridge", "zener", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf",
     "opamp", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode",
     "inverter", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
     *[f"{g}{n}" for g in ("and", "nand", "or", "nor", "xor", "xnor") for n in (2, 3, 4)],
@@ -131,3 +131,16 @@ def test_buffer_and_inverter(lib, sid, inverted, tmp_path):
                              "meas tran lo find v(P2) at=8u\n.endc"), tmp_path)
     vals = {k: float(v) for k, v in re.findall(r"^(hi|lo)\s*=\s*([-+0-9.e]+)", out, re.M)}
     assert (vals["hi"] > 2.5) != inverted and (vals["lo"] > 2.5) == inverted
+
+
+def test_diode_bridge_rectifies(lib, tmp_path):
+    """Either polarity on the AC pins gives a positive DC+ to DC- voltage."""
+    text = _logic_netlist(lib, "diode_bridge", {1: "SIN(0 10 1k)"}, "")
+    text = text.replace(".end\n", "") + "\n".join([
+        "Rac P3 0 1", "Rload P2 P4 1k", "Rref P4 0 1Meg", ".model 1N4007 D",
+        ".tran 1u 2m", ".control", "run", "let vdc = v(P2) - v(P4)",
+        "meas tran pos find vdc at=0.25m", "meas tran neg find vdc at=0.75m",
+        ".endc", ".end"]) + "\n"
+    out = run(text, tmp_path)
+    vals = {k: float(v) for k, v in re.findall(r"^(pos|neg)\s*=\s*([-+0-9.e]+)", out, re.M)}
+    assert vals["pos"] > 8 and vals["neg"] > 8

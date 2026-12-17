@@ -270,6 +270,34 @@ sym("led", "LED", "Semiconductors", "D",
     [model_prop("LED_RED")], "{refdes} {n1} {n2} {model}", label_at=(26, -10))
 
 
+def bridge_diode(anode, cathode, half_len=5.0, half_w=6.0):
+    """Filled diode triangle plus bar centred on the edge from anode to cathode."""
+    mx, my = (anode[0] + cathode[0]) / 2, (anode[1] + cathode[1]) / 2
+    dx, dy = cathode[0] - anode[0], cathode[1] - anode[1]
+    n = math.hypot(dx, dy)
+    ux, uy, vx, vy = dx / n, dy / n, -dy / n, dx / n
+    bx, by = mx - ux * half_len, my - uy * half_len
+    tx, ty = mx + ux * half_len, my + uy * half_len
+    return [P((bx + vx * half_w, by + vy * half_w), (bx - vx * half_w, by - vy * half_w), (tx, ty)),
+            L((tx + vx * half_w, ty + vy * half_w), (tx - vx * half_w, ty - vy * half_w))]
+
+
+# Diamond: AC on the top and bottom corners, DC+ on the right, DC- on the left.
+_TOP, _RIGHT, _BOT, _LEFT = (0, -30), (30, 0), (0, 30), (-30, 0)
+sym("diode_bridge", "Diode bridge", "Semiconductors", "BR",
+    [L(_LEFT, _TOP, _RIGHT, _BOT, _LEFT),
+     L((0, -40), _TOP), L((40, 0), _RIGHT), L((0, 40), _BOT), L((-40, 0), _LEFT),
+     *bridge_diode(_TOP, _RIGHT), *bridge_diode(_LEFT, _TOP),
+     *bridge_diode(_LEFT, _BOT), *bridge_diode(_BOT, _RIGHT),
+     T(36, -8, "+", 9), T(-36, -8, "\u2212", 9)],
+    [pin(1, "AC1", 0, -40), pin(2, "+", 40, 0), pin(3, "AC2", 0, 40), pin(4, "-", -40, 0)],
+    [model_prop("1N4007")],
+    "D{refdes}_1 {n1} {n2} {model}\nD{refdes}_2 {n4} {n3} {model}\n"
+    "D{refdes}_3 {n4} {n1} {model}\nD{refdes}_4 {n3} {n2} {model}",
+    label_at=(14, -10), desc="Full-wave bridge of four diodes sharing one model. AC on pins 1 and 3 "
+                             "(top and bottom), DC+ on pin 2 (right), DC- on pin 4 (left).")
+
+
 def bjt(id, name, npn):
     g = [L((-30, 0), (-6, 0)), L((-6, -12), (-6, 12)), C(2, 0, 19)]
     if npn:

@@ -68,7 +68,7 @@ class _BundleImporter(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
     def exec_module(self, module):
         _is_pkg, rel, source = _MODULES[module.__name__]
-        filename = os.path.join(_HERE, "schemcap_app.py:" + rel)
+        filename = os.path.join(_HERE, "schemcap_app.py", *rel.split("/"))
         linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
         module.__file__ = filename
         exec(compile(source, filename, "exec"), module.__dict__)

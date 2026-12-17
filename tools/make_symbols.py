@@ -493,6 +493,173 @@ def sparam_block(n: int) -> None:
 for _n in range(1, 9):
     sparam_block(_n)
 
+# -- logic (ngspice XSPICE digital models) --------------------------------------
+# Each part converts its analog inputs to digital with an adc_bridge, runs an
+# XSPICE gate or flip-flop, and drives its outputs back through a dac_bridge.
+# "[[" and "]]" are literal brackets in templates (XSPICE vector ports).
+def logic_props(delay_label="Propagation delay"):
+    return [prop("vth", "Input threshold", "2.5", "V", numeric=True, required=True),
+            prop("vdd", "Output high level", "5", "V", numeric=True, required=True),
+            prop("tpd", delay_label, "10n", "s", numeric=True, required=True)]
+
+
+def bridges(ins, outs, core):
+    """SPICE lines around an XSPICE core. ``ins``/``outs`` are (net, digital node) pairs."""
+    a_in = " ".join(n for n, _ in ins)
+    d_in = " ".join(d for _, d in ins)
+    d_out = " ".join(d for _, d in outs)
+    a_out = " ".join(n for n, _ in outs)
+    return "\n".join([
+        f"A{{refdes}}_in [[{a_in}]] [[{d_in}]] {{refdes}}_adc",
+        ".model {refdes}_adc adc_bridge(in_low={vth} in_high={vth})",
+        *core,
+        f"A{{refdes}}_out [[{d_out}]] [[{a_out}]] {{refdes}}_dac",
+        ".model {refdes}_dac dac_bridge(out_low=0 out_high={vdd})",
+    ])
+
+
+def bezier(p0, p1, p2, steps=10):
+    return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+             (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])
+            for t in (i / steps for i in range(steps + 1))]
+
+
+GATES = {  # id: (name, shape, inverted output, XSPICE model)
+    "and": ("AND", "and", False, "d_and"),
+    "nand": ("NAND", "and", True, "d_nand"),
+    "or": ("OR", "or", False, "d_or"),
+    "nor": ("NOR", "or", True, "d_nor"),
+    "xor": ("XOR", "xor", False, "d_xor"),
+    "xnor": ("XNOR", "xor", True, "d_xnor"),
+}
+
+
+def gate(gid: str, n: int) -> None:
+    """US distinctive-shape gate with ``n`` inputs on a 20-unit pitch.
+    Pins 1..n are the inputs (top to bottom), pin n+1 is the output."""
+    name, shape, bubble, model = GATES[gid]
+    H = max(40, 20 * n)
+    h = H / 2
+    wb = 40 + (H - 40) / 4          # body length grows a little with height
+    x0, x1 = -20, -20 + wb          # back and tip of the body
+    out_x = -(-(x1 + 14) // 10) * 10
+    ys = [int((k - (n - 1) / 2) * 20) for k in range(n)]
+    g = []
+    if shape == "and":
+        rx = wb / 2
+        xf = x1 - rx
+        arc = [(xf + rx * math.cos(a), h * math.sin(a))
+               for a in (math.radians(-90 + 180 * i / 16) for i in range(17))]
+        g.append(P((x0, h), (x0, -h), *arc, fill=False))
+        back = {y: x0 for y in ys}
+    else:
+        b = 0.2 * wb
+
+        def back_x(y):
+            return x0 + b * (1 - (y / h) ** 2)
+
+        top = bezier((x0, -h), (x0 + 0.55 * wb, -h), (x1, 0))
+        bot = bezier((x1, 0), (x0 + 0.55 * wb, h), (x0, h))
+        rear = [(back_x(h - H * i / 10), h - H * i / 10) for i in range(1, 10)]
+        g.append(P(*top, *bot[1:], *rear, fill=False))
+        back = {y: back_x(y) for y in ys}
+        if shape == "xor":
+            g.append(L(*[(back_x(h - H * i / 10) - 6, h - H * i / 10) for i in range(11)]))
+            back = {y: back_x(y) - 6 for y in ys}
+    for y in ys:
+        g.append(L((-40, y), (back[y], y)))
+    end = x1
+    if bubble:
+        g.append(C(r(x1 + 3), 0, 3))
+        end = x1 + 6
+    g.append(L((end, 0), (out_x, 0)))
+    pins = [pin(k + 1, f"in{k + 1}", -40, y) for k, y in enumerate(ys)]
+    pins.append(pin(n + 1, "out", out_x, 0))
+    ins = [(f"{{n{k + 1}}}", f"{{refdes}}_i{k + 1}") for k in range(n)]
+    core = [f"A{{refdes}} [[{' '.join(d for _, d in ins)}]] {{refdes}}_o {{refdes}}_g",
+            f".model {{refdes}}_g {model}(rise_delay={{tpd}} fall_delay={{tpd}})"]
+    sym(f"{gid}{n}", f"{name} gate, {n}-input", "Logic", "U", g, pins, logic_props(),
+        bridges(ins, [(f"{{n{n + 1}}}", "{refdes}_o")], core), label_at=(0, -20),
+        desc=f"{n}-input {name}. Simulates in ngspice (XSPICE {model}); "
+             "inputs switch at the threshold, the output swings 0 to the high level.")
+
+
+for _gid in GATES:
+    for _n in (2, 3, 4):
+        gate(_gid, _n)
+
+
+def triangle(bubble: bool, schmitt: bool):
+    g = [L((-40, 0), (-20, 0)), P((-20, -15), (-20, 15), (16, 0), fill=False)]
+    if schmitt:  # hysteresis loop glyph
+        g += [L((-17, 4), (-9, 4), (-9, -4)), L((-13, 4), (-13, -4), (-5, -4))]
+    if bubble:
+        g += [C(19, 0, 3), L((22, 0), (40, 0))]
+    else:
+        g.append(L((16, 0), (40, 0)))
+    return g
+
+
+BUF_PINS = [pin(1, "in", -40, 0), pin(2, "out", 40, 0)]
+
+sym("inverter", "Inverter", "Logic", "U", triangle(True, False), BUF_PINS, logic_props(),
+    bridges([("{n1}", "{refdes}_i")], [("{n2}", "{refdes}_o")],
+            ["A{refdes} {refdes}_i {refdes}_o {refdes}_g",
+             ".model {refdes}_g d_inverter(rise_delay={tpd} fall_delay={tpd})"]),
+    label_at=(0, -20), desc="NOT gate. Simulates in ngspice (XSPICE d_inverter).")
+
+
+def schmitt_props():
+    return [prop("vlo", "Input low (hyst in_low)", "2.2", "V", numeric=True, required=True),
+            prop("vhi", "Input high (hyst in_high)", "2.6", "V", numeric=True, required=True),
+            prop("hyst", "Hysteresis", "0.5", "V", numeric=True, required=True),
+            prop("vdd", "Output high level", "5", "V", numeric=True, required=True)]
+
+
+def schmitt_spice(lo, hi):
+    return ("A{refdes} {n1} {n2} {refdes}_h\n"
+            ".model {refdes}_h hyst(in_low={vlo} in_high={vhi} hyst={hyst} "
+            f"out_lower_limit={lo} out_upper_limit={hi} input_domain=0.01 fraction=TRUE)")
+
+
+SCHMITT_DESC = ("Simulates in ngspice (XSPICE hyst): the output switches as the input rises past about "
+                "in_high + hysteresis and falls back below about in_low - hysteresis.")
+sym("schmitt_buffer", "Schmitt buffer", "Logic", "U", triangle(False, True), BUF_PINS, schmitt_props(),
+    schmitt_spice("0", "{vdd}"), label_at=(0, -20), desc="Non-inverting Schmitt trigger. " + SCHMITT_DESC)
+sym("schmitt_inverter", "Schmitt inverter", "Logic", "U", triangle(True, True), BUF_PINS, schmitt_props(),
+    schmitt_spice("{vdd}", "0"), label_at=(0, -20), desc="Inverting Schmitt trigger. " + SCHMITT_DESC)
+
+
+def flipflop(fid, name, model, inputs, desc):
+    """Rising-edge flip-flop in a 60x60 box. ``inputs`` maps pin name to y on
+    the left edge; "CLK" gets the clock triangle. Q and Q-bar are on the right."""
+    g = [R(-30, -30, 60, 60)]
+    pins = []
+    for k, (label, y) in enumerate(inputs, start=1):
+        g.append(L((-50, y), (-30, y)))
+        if label == "CLK":
+            g.append(L((-30, y - 6), (-22, y), (-30, y + 6)))
+        else:
+            g.append(T(-26, y, label, 9, "l"))
+        pins.append(pin(k, label, -50, y))
+    nq = len(inputs) + 1
+    g += [L((30, -20), (50, -20)), T(26, -20, "Q", 9, "r"),
+          L((30, 20), (50, 20)), T(26, 20, "Q", 9, "r"), L((19, 13), (26, 13))]
+    pins += [pin(nq, "Q", 50, -20), pin(nq + 1, "~Q", 50, 20)]
+    ins = [(f"{{n{k}}}", f"{{refdes}}_{label.lower()}") for k, (label, _y) in enumerate(inputs, start=1)]
+    core = [f"A{{refdes}} {' '.join(d for _, d in ins)} NULL NULL {{refdes}}_q {{refdes}}_qb {{refdes}}_g",
+            f".model {{refdes}}_g {model}(clk_delay={{tpd}})"]
+    sym(fid, name, "Logic", "U", g, pins, logic_props("Clock-to-output delay"),
+        bridges(ins, [(f"{{n{nq}}}", "{refdes}_q"), (f"{{n{nq + 1}}}", "{refdes}_qb")], core),
+        label_at=(0, -20), desc=f"{desc} Rising-edge clocked. Simulates in ngspice (XSPICE {model}).")
+
+
+flipflop("dff", "D flip-flop", "d_dff", [("D", -20), ("CLK", 20)], "Q takes D on each clock edge.")
+flipflop("srff", "SR flip-flop", "d_srff", [("S", -20), ("CLK", 0), ("R", 20)],
+         "Clocked set/reset; S and R both high is not allowed.")
+flipflop("jkff", "JK flip-flop", "d_jkff", [("J", -20), ("CLK", 0), ("K", 20)],
+         "Clocked JK; J and K both high toggles Q.")
+
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)

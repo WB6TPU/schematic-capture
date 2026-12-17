@@ -87,6 +87,7 @@ def test_every_spice_template_renders(lib):
 def test_template_optional_parts():
     assert render_template("C1 a b {v}[ IC={ic}]", {"v": "1u", "ic": ""}) == "C1 a b 1u"
     assert render_template("C1 a b {v}[ IC={ic}]", {"v": "1u", "ic": "2"}) == "C1 a b 1u IC=2"
+    assert render_template("A1 [[{a} {b}]] y[ X={x}]", {"a": "n1", "b": "n2", "x": ""}) == "A1 [n1 n2] y"
 
 
 # -- nets and SPICE ---------------------------------------------------------------
@@ -330,3 +331,23 @@ def test_sparameter_blocks(lib, n):
     assert el["type"] == f"sparam{n}" and len(el["pins"]) == n + 1
     assert el["props"]["file"] == f"amp.s{n}p"
     assert "has no SPICE model" in get_writer("spice").write(build_circuit(sch, lib))
+
+
+@pytest.mark.parametrize("gid", ["and", "nand", "or", "nor", "xor", "xnor"])
+@pytest.mark.parametrize("n", [2, 3, 4])
+def test_logic_gates(lib, gid, n):
+    sym = lib.get(f"{gid}{n}")
+    assert sym.category == "Logic"
+    assert [p.name for p in sym.pins] == [f"in{k}" for k in range(1, n + 1)] + ["out"]
+    assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
+    sch = Schematic()
+    edits.place_component(sch, lib, sym.id, 0, 0)
+    text = get_writer("spice").write(build_circuit(sch, lib))
+    assert f"d_{gid}(" in text and "[" in text
+
+
+@pytest.mark.parametrize("sid", ["inverter", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff"])
+def test_other_logic_symbols(lib, sid):
+    sym = lib.get(sid)
+    assert sym.category == "Logic"
+    assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)

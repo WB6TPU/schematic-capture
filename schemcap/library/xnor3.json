@@ -1,0 +1,312 @@
+{
+  "id": "xnor3",
+  "name": "XNOR gate, 3-input",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "3-input XNOR. Simulates in ngspice (XSPICE d_xnor); inputs switch at the threshold, the output swings 0 to the high level.",
+  "labelAt": [
+    0,
+    -20
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -30
+        ],
+        [
+          -15.1,
+          -29.7
+        ],
+        [
+          -10.28,
+          -28.8
+        ],
+        [
+          -5.55,
+          -27.3
+        ],
+        [
+          -0.92,
+          -25.2
+        ],
+        [
+          3.63,
+          -22.5
+        ],
+        [
+          8.08,
+          -19.2
+        ],
+        [
+          12.45,
+          -15.3
+        ],
+        [
+          16.72,
+          -10.8
+        ],
+        [
+          20.91,
+          -5.7
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          20.91,
+          5.7
+        ],
+        [
+          16.72,
+          10.8
+        ],
+        [
+          12.45,
+          15.3
+        ],
+        [
+          8.08,
+          19.2
+        ],
+        [
+          3.63,
+          22.5
+        ],
+        [
+          -0.92,
+          25.2
+        ],
+        [
+          -5.55,
+          27.3
+        ],
+        [
+          -10.28,
+          28.8
+        ],
+        [
+          -15.1,
+          29.7
+        ],
+        [
+          -20,
+          30
+        ],
+        [
+          -16.76,
+          24
+        ],
+        [
+          -14.24,
+          18
+        ],
+        [
+          -12.44,
+          12
+        ],
+        [
+          -11.36,
+          6
+        ],
+        [
+          -11,
+          0
+        ],
+        [
+          -11.36,
+          -6
+        ],
+        [
+          -12.44,
+          -12
+        ],
+        [
+          -14.24,
+          -18
+        ],
+        [
+          -16.76,
+          -24
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -26,
+          30
+        ],
+        [
+          -22.76,
+          24
+        ],
+        [
+          -20.24,
+          18
+        ],
+        [
+          -18.44,
+          12
+        ],
+        [
+          -17.36,
+          6
+        ],
+        [
+          -17,
+          0
+        ],
+        [
+          -17.36,
+          -6
+        ],
+        [
+          -18.44,
+          -12
+        ],
+        [
+          -20.24,
+          -18
+        ],
+        [
+          -22.76,
+          -24
+        ],
+        [
+          -26,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -20
+        ],
+        [
+          -21,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -17,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          20
+        ],
+        [
+          -21,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        28,
+        0
+      ],
+      "r": 3,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          31,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in1",
+      "at": [
+        -40,
+        -20
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in2",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "in3",
+      "at": [
+        -40,
+        20
+      ]
+    },
+    {
+      "number": 4,
+      "name": "out",
+      "at": [
+        40.0,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vth",
+      "label": "Input threshold",
+      "default": "2.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tpd",
+      "label": "Propagation delay",
+      "default": "10n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes}_in [[{n1} {n2} {n3}]] [[{refdes}_i1 {refdes}_i2 {refdes}_i3]] {refdes}_adc\n.model {refdes}_adc adc_bridge(in_low={vth} in_high={vth})\nA{refdes} [[{refdes}_i1 {refdes}_i2 {refdes}_i3]] {refdes}_o {refdes}_g\n.model {refdes}_g d_xnor(rise_delay={tpd} fall_delay={tpd})\nA{refdes}_out [[{refdes}_o]] [[{n4}]] {refdes}_dac\n.model {refdes}_dac dac_bridge(out_low=0 out_high={vdd})"
+  }
+}

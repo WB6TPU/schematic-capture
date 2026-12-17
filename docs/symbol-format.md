@@ -77,6 +77,8 @@ with `--library`). The file name does not matter; `id` must be unique.
 - `{refdes}`, `{n1}`, `{n2}`… (net on pin 1, 2…), `{<prop key>}`.
 - `[ … ]` marks an optional part, dropped if any placeholder inside is empty:
   `"{refdes} {n1} {n2} {value}[ IC={ic}]"`.
+- `[[` and `]]` write a literal `[` and `]`, for XSPICE vector ports:
+  `"A{refdes} [[{n1} {n2}]] ..."`.
 - Several lines are allowed (`\n`). Name internal nodes after the part, e.g.
   `{refdes}_a`, so they stay unique.
 - To pick a line from a property: `{"by": "state", "closed": "…", "open": "…"}`.

@@ -10,6 +10,7 @@ SPICE templates (``netlist.spice`` in a symbol file) use placeholders:
 * ``{n1}``, ``{n2}``, ... - the net on pin number 1, 2, ...
 * ``{<prop key>}`` - any property value
 * ``[ ... ]`` - an optional part, dropped when a placeholder inside is empty
+* ``[[`` / ``]]`` - a literal ``[`` / ``]`` (XSPICE vector ports)
 
 A template may also be ``{"by": "<prop key>", "<choice>": "<template>", ...}``
 to pick a line based on a property (used by the switch).
@@ -42,6 +43,7 @@ class TemplateError(ValueError):
 
 _PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 _OPTIONAL = re.compile(r"\[([^\[\]]*)\]")
+_LB, _RB = "\ue000", "\ue001"  # stand-ins for escaped [[ and ]]
 
 
 def render_template(template: str, values: dict[str, str]) -> str:
@@ -58,11 +60,12 @@ def render_template(template: str, values: dict[str, str]) -> str:
             return ""
         return inner
 
+    template = template.replace("[[", _LB).replace("]]", _RB)
     prev = None
     while prev != template:  # innermost optional groups first
         prev = template
         template = _OPTIONAL.sub(optional, template)
-    return _PLACEHOLDER.sub(sub, template)
+    return _PLACEHOLDER.sub(sub, template).replace(_LB, "[").replace(_RB, "]")
 
 
 def element_values(el: Element) -> dict[str, str]:

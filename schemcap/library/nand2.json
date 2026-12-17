@@ -1,0 +1,198 @@
+{
+  "id": "nand2",
+  "name": "NAND gate, 2-input",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "2-input NAND. Simulates in ngspice (XSPICE d_nand); inputs switch at the threshold, the output swings 0 to the high level.",
+  "labelAt": [
+    0,
+    -20
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          20
+        ],
+        [
+          -20,
+          -20
+        ],
+        [
+          0,
+          -20
+        ],
+        [
+          3.9,
+          -19.62
+        ],
+        [
+          7.65,
+          -18.48
+        ],
+        [
+          11.11,
+          -16.63
+        ],
+        [
+          14.14,
+          -14.14
+        ],
+        [
+          16.63,
+          -11.11
+        ],
+        [
+          18.48,
+          -7.65
+        ],
+        [
+          19.62,
+          -3.9
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          19.62,
+          3.9
+        ],
+        [
+          18.48,
+          7.65
+        ],
+        [
+          16.63,
+          11.11
+        ],
+        [
+          14.14,
+          14.14
+        ],
+        [
+          11.11,
+          16.63
+        ],
+        [
+          7.65,
+          18.48
+        ],
+        [
+          3.9,
+          19.62
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        23,
+        0
+      ],
+      "r": 3,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          26,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in1",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in2",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        40.0,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vth",
+      "label": "Input threshold",
+      "default": "2.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tpd",
+      "label": "Propagation delay",
+      "default": "10n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes}_in [[{n1} {n2}]] [[{refdes}_i1 {refdes}_i2]] {refdes}_adc\n.model {refdes}_adc adc_bridge(in_low={vth} in_high={vth})\nA{refdes} [[{refdes}_i1 {refdes}_i2]] {refdes}_o {refdes}_g\n.model {refdes}_g d_nand(rise_delay={tpd} fall_delay={tpd})\nA{refdes}_out [[{refdes}_o]] [[{n3}]] {refdes}_dac\n.model {refdes}_dac dac_bridge(out_low=0 out_high={vdd})"
+  }
+}

@@ -56,7 +56,7 @@ def test_rc_lowpass_corner(lib, tmp_path):
     "vdc", "idc", "vsin", "vpulse", "vpwl", "vcvs", "vccs", "cccs", "ccvs",
     "diode", "zener", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf",
     "opamp", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode",
-    "inverter", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
+    "inverter", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
     *[f"{g}{n}" for g in ("and", "nand", "or", "nor", "xor", "xnor") for n in (2, 3, 4)],
 ]))
 def test_every_spice_symbol_simulates(lib, sid, tmp_path):
@@ -122,3 +122,12 @@ def test_d_flip_flop_and_schmitt(lib, tmp_path):
                              "meas tran dn find v(P2) at=15u\n.endc"), tmp_path)
     vals = {k: float(v) for k, v in re.findall(r"^(up|dn)\s*=\s*([-+0-9.e]+)", out, re.M)}
     assert vals["up"] > 2.5 and vals["dn"] < 2.5
+
+
+@pytest.mark.parametrize("sid,inverted", [("buffer", False), ("inverter", True)])
+def test_buffer_and_inverter(lib, sid, inverted, tmp_path):
+    out = run(_logic_netlist(lib, sid, {1: "PULSE(0 5 0 1n 1n 5u 10u)"},
+                             ".tran 10n 10u\n.control\nrun\nmeas tran hi find v(P2) at=2u\n"
+                             "meas tran lo find v(P2) at=8u\n.endc"), tmp_path)
+    vals = {k: float(v) for k, v in re.findall(r"^(hi|lo)\s*=\s*([-+0-9.e]+)", out, re.M)}
+    assert (vals["hi"] > 2.5) != inverted and (vals["lo"] > 2.5) == inverted

@@ -346,7 +346,7 @@ def test_logic_gates(lib, gid, n):
     assert f"d_{gid}(" in text and "[" in text
 
 
-@pytest.mark.parametrize("sid", ["inverter", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff"])
+@pytest.mark.parametrize("sid", ["inverter", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff"])
 def test_other_logic_symbols(lib, sid):
     sym = lib.get(sid)
     assert sym.category == "Logic"

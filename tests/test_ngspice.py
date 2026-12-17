@@ -56,6 +56,8 @@ def test_rc_lowpass_corner(lib, tmp_path):
     "vdc", "idc", "vsin", "vpulse", "vpwl", "vcvs", "vccs", "cccs", "ccvs",
     "diode", "zener", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf",
     "opamp", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode",
+    "inverter", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
+    *[f"{g}{n}" for g in ("and", "nand", "or", "nor", "xor", "xnor") for n in (2, 3, 4)],
 ]))
 def test_every_spice_symbol_simulates(lib, sid, tmp_path):
     sch = Schematic(title=sid)
@@ -68,3 +70,55 @@ def test_every_spice_symbol_simulates(lib, sid, tmp_path):
         extra.append(f".model {comp.props['model']} {MODEL_TYPES[sid]}")
     extra += [".op", ".end"]
     run(text + "\n".join(extra) + "\n", tmp_path)
+
+
+GATE_FN = {
+    "and": all, "nand": lambda b: not all(b), "or": any, "nor": lambda b: not any(b),
+    "xor": lambda b: sum(b) % 2 == 1, "xnor": lambda b: sum(b) % 2 == 0,
+}
+
+
+def _logic_netlist(lib, sid, sources, directives):
+    """Place ``sid`` with its pins on nets P1, P2…; ``sources`` maps pin number to a source line body."""
+    sch = Schematic(title=sid)
+    comp = edits.place_component(sch, lib, sid, 0, 0)
+    sym = lib.get(sid)
+    for p in sym.pins:
+        x, y = comp.pin_position(sym, p.number)
+        lbl = edits.place_component(sch, lib, "netlabel", x, y)
+        lbl.props["net"] = f"P{p.number}"
+    text = get_writer("spice").write(build_circuit(sch, lib)).replace(".end\n", "")
+    extra = [f"V{k} P{k} 0 {body}" for k, body in sources.items()]
+    extra += [f"R{p.number} P{p.number} 0 1Meg" for p in sym.pins if p.number not in sources]
+    return text + "\n".join(extra + [directives, ".end"]) + "\n"
+
+
+@pytest.mark.parametrize("gid", sorted(GATE_FN))
+@pytest.mark.parametrize("n", [2, 3, 4])
+def test_gate_truth_table(lib, gid, n, tmp_path):
+    """Input k toggles every 2**k µs, so the run walks every input combination."""
+    period = 2 ** n
+    sources = {k + 1: f"PULSE(0 5 {2 ** k}u 1n 1n {2 ** k}u {2 ** (k + 1)}u)" for k in range(n)}
+    times = [i + 0.5 for i in range(period)]
+    meas = "\n".join(f"meas tran m{i} find v(P{n + 1}) at={t}u" for i, t in enumerate(times))
+    out = run(_logic_netlist(lib, f"{gid}{n}", sources,
+                             f".tran 10n {period}u\n.control\nrun\n{meas}\n.endc"), tmp_path)
+    for i in range(period):
+        bits = [(i >> k) & 1 for k in range(n)]
+        m = re.search(rf"^m{i}\s*=\s*([-+0-9.e]+)", out, re.M)
+        assert m, out
+        assert (float(m.group(1)) > 2.5) == GATE_FN[gid](bits), (gid, bits)
+
+
+def test_d_flip_flop_and_schmitt(lib, tmp_path):
+    out = run(_logic_netlist(lib, "dff", {1: "PULSE(0 5 0 1n 1n 10u 20u)", 2: "PULSE(0 5 2u 1n 1n 2u 4u)"},
+                             ".tran 10n 40u\n.control\nrun\nmeas tran q1 find v(P3) at=5u\n"
+                             "meas tran q2 find v(P3) at=15u\nmeas tran qb find v(P4) at=5u\n.endc"), tmp_path)
+    vals = {k: float(v) for k, v in re.findall(r"^(q1|q2|qb)\s*=\s*([-+0-9.e]+)", out, re.M)}
+    assert vals["q1"] > 2.5 and vals["q2"] < 2.5 and vals["qb"] < 2.5
+    # Schmitt inverter: same input level (2.5 V) reads differently on the way up and down
+    out = run(_logic_netlist(lib, "schmitt_inverter", {1: "PWL(0 0 10u 5 20u 0)"},
+                             ".tran 10n 20u\n.control\nrun\nmeas tran up find v(P2) at=5u\n"
+                             "meas tran dn find v(P2) at=15u\n.endc"), tmp_path)
+    vals = {k: float(v) for k, v in re.findall(r"^(up|dn)\s*=\s*([-+0-9.e]+)", out, re.M)}
+    assert vals["up"] > 2.5 and vals["dn"] < 2.5

@@ -1,0 +1,231 @@
+{
+  "id": "srff",
+  "name": "SR flip-flop",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "Clocked set/reset; S and R both high is not allowed. Rising-edge clocked. Simulates in ngspice (XSPICE d_srff).",
+  "labelAt": [
+    0,
+    -20
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -30,
+        -30
+      ],
+      "size": [
+        60,
+        60
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -50,
+          -20
+        ],
+        [
+          -30,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -26,
+        -20
+      ],
+      "text": "S",
+      "size": 9,
+      "anchor": "l"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -50,
+          0
+        ],
+        [
+          -30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          -6
+        ],
+        [
+          -22,
+          0
+        ],
+        [
+          -30,
+          6
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -50,
+          20
+        ],
+        [
+          -30,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -26,
+        20
+      ],
+      "text": "R",
+      "size": 9,
+      "anchor": "l"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          -20
+        ],
+        [
+          50,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        26,
+        -20
+      ],
+      "text": "Q",
+      "size": 9,
+      "anchor": "r"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          20
+        ],
+        [
+          50,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        26,
+        20
+      ],
+      "text": "Q",
+      "size": 9,
+      "anchor": "r"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          19,
+          13
+        ],
+        [
+          26,
+          13
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "S",
+      "at": [
+        -50,
+        -20
+      ]
+    },
+    {
+      "number": 2,
+      "name": "CLK",
+      "at": [
+        -50,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "R",
+      "at": [
+        -50,
+        20
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Q",
+      "at": [
+        50,
+        -20
+      ]
+    },
+    {
+      "number": 5,
+      "name": "~Q",
+      "at": [
+        50,
+        20
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vth",
+      "label": "Input threshold",
+      "default": "2.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tpd",
+      "label": "Clock-to-output delay",
+      "default": "10n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes}_in [[{n1} {n2} {n3}]] [[{refdes}_s {refdes}_clk {refdes}_r]] {refdes}_adc\n.model {refdes}_adc adc_bridge(in_low={vth} in_high={vth})\nA{refdes} {refdes}_s {refdes}_clk {refdes}_r NULL NULL {refdes}_q {refdes}_qb {refdes}_g\n.model {refdes}_g d_srff(clk_delay={tpd})\nA{refdes}_out [[{refdes}_q {refdes}_qb]] [[{n4} {n5}]] {refdes}_dac\n.model {refdes}_dac dac_bridge(out_low=0 out_high={vdd})"
+  }
+}

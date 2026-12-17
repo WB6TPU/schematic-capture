@@ -1,0 +1,282 @@
+{
+  "id": "xor2",
+  "name": "XOR gate, 2-input",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "2-input XOR. Simulates in ngspice (XSPICE d_xor); inputs switch at the threshold, the output swings 0 to the high level.",
+  "labelAt": [
+    0,
+    -20
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -20
+        ],
+        [
+          -15.64,
+          -19.8
+        ],
+        [
+          -11.36,
+          -19.2
+        ],
+        [
+          -7.16,
+          -18.2
+        ],
+        [
+          -3.04,
+          -16.8
+        ],
+        [
+          1,
+          -15
+        ],
+        [
+          4.96,
+          -12.8
+        ],
+        [
+          8.84,
+          -10.2
+        ],
+        [
+          12.64,
+          -7.2
+        ],
+        [
+          16.36,
+          -3.8
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          16.36,
+          3.8
+        ],
+        [
+          12.64,
+          7.2
+        ],
+        [
+          8.84,
+          10.2
+        ],
+        [
+          4.96,
+          12.8
+        ],
+        [
+          1,
+          15
+        ],
+        [
+          -3.04,
+          16.8
+        ],
+        [
+          -7.16,
+          18.2
+        ],
+        [
+          -11.36,
+          19.2
+        ],
+        [
+          -15.64,
+          19.8
+        ],
+        [
+          -20,
+          20
+        ],
+        [
+          -17.12,
+          16
+        ],
+        [
+          -14.88,
+          12
+        ],
+        [
+          -13.28,
+          8
+        ],
+        [
+          -12.32,
+          4
+        ],
+        [
+          -12,
+          0
+        ],
+        [
+          -12.32,
+          -4
+        ],
+        [
+          -13.28,
+          -8
+        ],
+        [
+          -14.88,
+          -12
+        ],
+        [
+          -17.12,
+          -16
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -26,
+          20
+        ],
+        [
+          -23.12,
+          16
+        ],
+        [
+          -20.88,
+          12
+        ],
+        [
+          -19.28,
+          8
+        ],
+        [
+          -18.32,
+          4
+        ],
+        [
+          -18,
+          0
+        ],
+        [
+          -18.32,
+          -4
+        ],
+        [
+          -19.28,
+          -8
+        ],
+        [
+          -20.88,
+          -12
+        ],
+        [
+          -23.12,
+          -16
+        ],
+        [
+          -26,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in1",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in2",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        40.0,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vth",
+      "label": "Input threshold",
+      "default": "2.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tpd",
+      "label": "Propagation delay",
+      "default": "10n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes}_in [[{n1} {n2}]] [[{refdes}_i1 {refdes}_i2]] {refdes}_adc\n.model {refdes}_adc adc_bridge(in_low={vth} in_high={vth})\nA{refdes} [[{refdes}_i1 {refdes}_i2]] {refdes}_o {refdes}_g\n.model {refdes}_g d_xor(rise_delay={tpd} fall_delay={tpd})\nA{refdes}_out [[{refdes}_o]] [[{n3}]] {refdes}_dac\n.model {refdes}_dac dac_bridge(out_low=0 out_high={vdd})"
+  }
+}

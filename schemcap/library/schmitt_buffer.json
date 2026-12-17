@@ -1,0 +1,146 @@
+{
+  "id": "schmitt_buffer",
+  "name": "Schmitt buffer",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "Non-inverting Schmitt trigger. Simulates in ngspice (XSPICE hyst): the output switches as the input rises past about in_high + hysteresis and falls back below about in_low - hysteresis.",
+  "labelAt": [
+    0,
+    -20
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -15
+        ],
+        [
+          -20,
+          15
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -17,
+          4
+        ],
+        [
+          -9,
+          4
+        ],
+        [
+          -9,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -13,
+          4
+        ],
+        [
+          -13,
+          -4
+        ],
+        [
+          -5,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          16,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vlo",
+      "label": "Input low (hyst in_low)",
+      "default": "2.2",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vhi",
+      "label": "Input high (hyst in_high)",
+      "default": "2.6",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "hyst",
+      "label": "Hysteresis",
+      "default": "0.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes} {n1} {n2} {refdes}_h\n.model {refdes}_h hyst(in_low={vlo} in_high={vhi} hyst={hyst} out_lower_limit=0 out_upper_limit={vdd} input_domain=0.01 fraction=TRUE)"
+  }
+}

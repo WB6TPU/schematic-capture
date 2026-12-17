@@ -257,3 +257,45 @@ def test_cli_netlist(lib, tmp_path, capsys):
 def test_point_conversion_sanity(win):
     p = win.view.mapFromScene(QPointF(0, 0))
     assert isinstance(p, QPoint)
+
+
+def test_custom_symbol_reload_keeps_placed_parts(qtbot, tmp_path, monkeypatch):
+    from schemcap.core import edits, fileio
+    from schemcap.core.symbols import load_builtin_library
+    from schemcap.ui import userlib
+
+    monkeypatch.setattr(userlib, "default_symbol_dir", lambda: tmp_path / "symbols")
+    monkeypatch.setattr(userlib, "extra_folders", lambda settings: [])
+    w = MainWindow(load_builtin_library(), offer_recovery=False)
+    w._autosave.stop()
+    monkeypatch.setattr("schemcap.ui.main_window.QInputDialog.getItem",
+                        lambda *a, **k: (next(x for x in a[3] if "[resistor]" in x), True))
+    monkeypatch.setattr("schemcap.ui.main_window.QInputDialog.getText", lambda *a, **k: ("myres", True))
+    monkeypatch.setattr(w, "_open_in_editor", lambda path: None)
+    path = w.new_symbol_from_copy()
+    assert path == tmp_path / "symbols" / "myres.json" and "myres" in w.library
+    assert any(s.id == "myres" for s in w.library.categories()["Custom"])
+
+    w.doc.edit("place", lambda s: edits.place_component(s, w.library, "myres", 0, 0))
+    before = w.library.get("myres").graphics
+
+    data = json.loads(path.read_text())
+    data["graphics"].append({"type": "circle", "center": [0, 0], "r": 3, "fill": True})
+    path.write_text(json.dumps(data))
+    w.reload_library()
+
+    (comp,) = w.doc.schematic.components.values()
+    assert comp.symbol_id.startswith("myres@")
+    assert w.library.get(comp.symbol_id).graphics == before       # placed part unchanged
+    assert len(w.library.get("myres").graphics) == len(before) + 1  # new parts get the edit
+    w.doc.undo()
+    w.doc.redo()
+    assert next(iter(w.doc.schematic.components.values())).symbol_id == comp.symbol_id
+
+    out = tmp_path / "c.schx"
+    fileio.save(w.doc.schematic, w.library, out)
+    loaded, _ = fileio.load(out, load_builtin_library([tmp_path / "symbols"]))
+    assert next(iter(loaded.components.values())).symbol_id == comp.symbol_id
+    w.doc.mark_saved()
+    w.close()
+    w.deleteLater()

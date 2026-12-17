@@ -5,7 +5,9 @@ A symbol is one JSON file. See docs/symbol-format.md for the full format.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -54,7 +56,17 @@ class SymbolDef:
     label_at: tuple[int, int]
     description: str = ""
     tag: str = ""  # short type marker shown with the labels, e.g. "PIN"
+    base_id: str = ""  # library id this is a kept copy of; same as id for ordinary symbols
     raw: dict[str, Any] = field(default_factory=dict, repr=False)
+
+    def __post_init__(self) -> None:
+        if not self.base_id:
+            self.base_id = self.id
+
+    @property
+    def is_kept_copy(self) -> bool:
+        """A copy saved in a schematic that differs from the library's symbol of the same id."""
+        return self.base_id != self.id
 
     def pin(self, number: int) -> PinDef:
         for p in self.pins:
@@ -136,6 +148,7 @@ class SymbolDef:
             label_at=(int(label_at[0]), int(label_at[1])),
             description=d.get("description", ""),
             tag=d.get("tag", ""),
+            base_id=str(d.get("baseId", sid)),
             raw=d,
         )
 
@@ -149,6 +162,7 @@ class SymbolLibrary:
     def __init__(self) -> None:
         self._symbols: dict[str, SymbolDef] = {}
         self.errors: list[str] = []
+        self.paths: dict[str, Path] = {}  # symbol id -> file it was loaded from
 
     def add(self, sym: SymbolDef) -> None:
         self._symbols[sym.id] = sym
@@ -158,6 +172,7 @@ class SymbolLibrary:
             data = json.load(fh)
         sym = SymbolDef.from_dict(data, source=path.name)
         self.add(sym)
+        self.paths[sym.id] = Path(path)
         return sym
 
     def load_data(self, files: dict[str, dict[str, Any]]) -> None:
@@ -178,6 +193,27 @@ class SymbolLibrary:
     def get(self, sid: str) -> SymbolDef:
         return self._symbols[sid]
 
+    def keep_copy(self, data: dict[str, Any]) -> str:
+        """Register a schematic's own copy of a symbol under a private id and return that id.
+
+        Used when a schematic's saved symbol differs from the library's current
+        one, so the schematic keeps drawing and netlisting exactly as it was.
+        The copy is hidden from the palette.
+        """
+        base = str(data.get("baseId", data["id"]))
+        body = {k: v for k, v in data.items() if k not in ("id", "baseId")}
+        digest = hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:8]
+        vid = f"{base}@{digest}"
+        if vid not in self._symbols:
+            self.add(SymbolDef.from_dict({**body, "id": vid, "baseId": base}, source=f"saved copy of {base}"))
+        return vid
+
+    def replace_contents(self, other: SymbolLibrary) -> None:
+        """Take over another library's symbols in place (for reloading)."""
+        self._symbols = dict(other._symbols)
+        self.paths = dict(other.paths)
+        self.errors = list(other.errors)
+
     def __contains__(self, sid: str) -> bool:
         return sid in self._symbols
 
@@ -190,6 +226,8 @@ class SymbolLibrary:
     def categories(self) -> dict[str, list[SymbolDef]]:
         out: dict[str, list[SymbolDef]] = {}
         for s in sorted(self._symbols.values(), key=lambda s: (s.category, s.name)):
+            if s.is_kept_copy:
+                continue
             out.setdefault(s.category, []).append(s)
         return out
 
@@ -209,3 +247,29 @@ def load_builtin_library(extra_dirs: list[Path] | None = None) -> SymbolLibrary:
     for d in extra_dirs or []:
         lib.load_dir(d)
     return lib
+
+
+SYMBOL_ID_RE = re.compile(r"^[A-Za-z0-9_\-]+$")
+
+
+def is_builtin_file(path: Path) -> bool:
+    return Path(path).resolve().parent == BUILTIN_LIBRARY_DIR
+
+
+def write_editable_copy(lib: SymbolLibrary, sid: str, new_id: str, folder: Path) -> Path:
+    """Copy symbol ``sid`` to ``folder/<new_id>.json`` as a new symbol under the
+    Custom category, ready to edit in a text editor. Returns the new file."""
+    if not SYMBOL_ID_RE.match(new_id):
+        raise SymbolError(f"'{new_id}' is not a valid symbol id (use letters, digits, _ and -)")
+    if new_id in lib:
+        raise SymbolError(f"a symbol with id '{new_id}' already exists")
+    src = lib.get(sid)
+    data = {k: v for k, v in src.to_dict().items() if k != "baseId"}
+    data.update(id=new_id, name=f"{src.name} (custom)", category="Custom")
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{new_id}.json"
+    if path.exists():
+        raise SymbolError(f"{path} already exists")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path

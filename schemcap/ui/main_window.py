@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QFont, QKeySequence, QPageSize, QPainter, QPdfWriter
+from PySide6.QtCore import QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QFont, QKeySequence, QPageSize, QPainter, QPdfWriter
 from PySide6.QtSvg import QSvgGenerator
 from PySide6.QtWidgets import (
     QDialog,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QDockWidget,
     QFileDialog,
     QFormLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -30,10 +31,11 @@ from ..core.document import Document
 from ..core.model import Schematic
 from ..core.netlist import build_circuit, check
 from ..core.refdes import annotate
-from ..core.symbols import SymbolLibrary
+from ..core.symbols import SymbolError, SymbolLibrary, is_builtin_file, write_editable_copy
 from ..core.writers import TemplateError, writers
+from . import userlib
 from .items import ComponentItem, JunctionItem, WireItem
-from .palette import SymbolPalette
+from .palette import SID_ROLE, SymbolPalette
 from .properties import PropertyPanel
 from .scene import PLACE, SELECT, WIRE, SchematicScene
 from .view import SchematicView
@@ -250,6 +252,20 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addActions(self.export_actions)
 
+        self.act_sym_copy = a("&New Symbol from Copy…", self.new_symbol_from_copy, None,
+                              "Copy a symbol to your symbol folder and open its JSON file to edit")
+        self.act_sym_edit = a("&Edit Symbol File…", self.edit_symbol_file, None,
+                              "Open one of your own symbol files in your text editor")
+        self.act_sym_reload = a("&Reload Symbols", self.reload_library, "F5",
+                                "Re-read the symbol folders after editing symbol files")
+        self.act_sym_open_dir = a("&Open Symbol Folder", self.open_symbol_folder)
+        self.act_sym_add_dir = a("&Add Symbol Folder…", self.add_symbol_folder)
+        self.act_sym_remove_dir = a("Re&move Symbol Folder…", self.remove_symbol_folder)
+        m = mb.addMenu("&Library")
+        m.addActions([self.act_sym_copy, self.act_sym_edit, self.act_sym_reload])
+        m.addSeparator()
+        m.addActions([self.act_sym_open_dir, self.act_sym_add_dir, self.act_sym_remove_dir])
+
         m = mb.addMenu("&Help")
         m.addAction(self._action("&Keyboard Shortcuts", self.show_shortcuts, "F1"))
         m.addAction(self._action("&About", self.show_about))
@@ -381,6 +397,115 @@ class MainWindow(QMainWindow):
             act = self.recent_menu.addAction(p)
             act.triggered.connect(lambda _=False, path=p: self._confirm_discard() and self.open_path(path))
         self.recent_menu.setEnabled(bool(recent))
+
+    # -- symbol library ------------------------------------------------------------------------
+    def _current_symbol_id(self) -> str | None:
+        """The symbol picked in the palette, else the first selected part's."""
+        item = self.palette.tree.currentItem()
+        sid = item.data(0, SID_ROLE) if item else None
+        if not sid:
+            comps, _ = self.scene.selected_ids()
+            if comps:
+                sid = self.doc.schematic.components[comps[0]].symbol_id
+        if sid and sid in self.library:
+            sid = self.library.get(sid).base_id
+        return sid if sid in self.library else None
+
+    def _open_in_editor(self, path: Path) -> None:
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            QMessageBox.information(self, APP_NAME, f"Open this file in a text editor to change it:\n\n{path}")
+
+    def new_symbol_from_copy(self) -> Path | None:
+        symbols = sorted((s for s in self.library if not s.is_kept_copy), key=lambda s: (s.category, s.name))
+        labels = [f"{s.category} / {s.name}  [{s.id}]" for s in symbols]
+        current = self._current_symbol_id()
+        start = next((i for i, s in enumerate(symbols) if s.id == current), 0)
+        label, ok = QInputDialog.getItem(self, "New Symbol from Copy", "Symbol to copy:", labels, start, False)
+        if not ok:
+            return None
+        src = symbols[labels.index(label)]
+        new_id = f"{src.id}_custom"
+        n = 2
+        while new_id in self.library:
+            new_id, n = f"{src.id}_custom{n}", n + 1
+        new_id, ok = QInputDialog.getText(self, "New Symbol from Copy", "Id for the new symbol:", text=new_id)
+        if not ok or not new_id.strip():
+            return None
+        try:
+            path = write_editable_copy(self.library, src.id, new_id.strip(), userlib.default_symbol_dir())
+        except (SymbolError, OSError) as exc:
+            QMessageBox.warning(self, APP_NAME, str(exc))
+            return None
+        self.reload_library()
+        self.statusBar().showMessage(f"Wrote {path}. Edit it, save, then Library > Reload Symbols (F5).", 10000)
+        self._open_in_editor(path)
+        return path
+
+    def edit_symbol_file(self) -> None:
+        own = sorted((sid for sid, p in self.library.paths.items() if not is_builtin_file(p)),
+                     key=lambda sid: self.library.get(sid).name)
+        if not own:
+            QMessageBox.information(self, APP_NAME, "You have no symbol files of your own yet. Use "
+                                    "Library > New Symbol from Copy to make one.")
+            return
+        labels = [f"{self.library.get(sid).name}  [{sid}]" for sid in own]
+        current = self._current_symbol_id()
+        start = own.index(current) if current in own else 0
+        label, ok = QInputDialog.getItem(self, "Edit Symbol File", "Symbol:", labels, start, False)
+        if ok:
+            self._open_in_editor(self.library.paths[own[labels.index(label)]])
+
+    def reload_library(self) -> None:
+        """Re-read every symbol folder. Parts already placed keep the symbol they were
+        drawn with; new parts use the reloaded symbols."""
+        fresh = userlib.load_library(self.settings)
+        mapping: dict[str, str] = {}
+        for sid in self.doc.used_symbol_ids():
+            old = self.library.get(sid)
+            if old.is_kept_copy:
+                continue
+            if sid not in fresh:
+                fresh.add(old)
+            elif fresh.get(sid).to_dict() != old.to_dict():
+                mapping[sid] = fresh.keep_copy(old.to_dict())
+        for sym in self.library:
+            if sym.is_kept_copy and sym.id not in fresh:
+                fresh.add(sym)
+        self.library.replace_contents(fresh)
+        self.doc.remap_symbols(mapping)
+        self.palette.rebuild()
+        self.scene.refresh()
+        msg = f"Loaded {sum(1 for s in self.library if not s.is_kept_copy)} symbols."
+        if mapping:
+            msg += " Parts already placed keep their previous versions of: " + ", ".join(sorted(mapping)) + "."
+        self.statusBar().showMessage(msg, 10000)
+        if fresh.errors:
+            QMessageBox.warning(self, APP_NAME, "Some symbol files could not be loaded:\n\n" + "\n".join(fresh.errors))
+
+    def open_symbol_folder(self) -> None:
+        folder = userlib.default_symbol_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+        self.statusBar().showMessage(str(folder), 10000)
+
+    def add_symbol_folder(self) -> None:
+        folder = QFileDialog.getExistingDirectory(self, "Add Symbol Folder", str(Path.home()))
+        if not folder:
+            return
+        folders = userlib.extra_folders(self.settings)
+        if Path(folder) not in folders:
+            userlib.set_extra_folders(self.settings, [*folders, Path(folder)])
+        self.reload_library()
+
+    def remove_symbol_folder(self) -> None:
+        folders = userlib.extra_folders(self.settings)
+        if not folders:
+            QMessageBox.information(self, APP_NAME, "No extra symbol folders have been added.")
+            return
+        label, ok = QInputDialog.getItem(self, "Remove Symbol Folder", "Folder:", [str(f) for f in folders], 0, False)
+        if ok:
+            userlib.set_extra_folders(self.settings, [f for f in folders if str(f) != label])
+            self.reload_library()
 
     # -- autosave and recovery -----------------------------------------------------------
     def _write_recovery(self) -> None:

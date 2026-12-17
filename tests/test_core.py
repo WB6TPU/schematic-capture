@@ -1,3 +1,4 @@
+import copy
 import json
 
 import pytest
@@ -351,3 +352,64 @@ def test_other_logic_symbols(lib, sid):
     sym = lib.get(sid)
     assert sym.category == "Logic"
     assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
+
+
+# -- symbol versions kept by schematics ------------------------------------------
+def _changed_library(sid="resistor"):
+    from schemcap.core.symbols import SymbolDef, load_builtin_library
+
+    lib2 = load_builtin_library()
+    data = copy.deepcopy(lib2.get(sid).to_dict())
+    data["graphics"].append({"type": "circle", "center": [0, 0], "r": 3, "fill": True})
+    lib2.add(SymbolDef.from_dict(data))
+    return lib2
+
+
+def test_schematic_keeps_its_saved_symbol(lib, tmp_path):
+    sch = Schematic()
+    edits.place_component(sch, lib, "resistor", 0, 0)
+    path = tmp_path / "a.schx"
+    fileio.save(sch, lib, path)
+    original = lib.get("resistor").graphics
+
+    lib2 = _changed_library()
+    loaded, warnings = fileio.load(path, lib2)
+    (comp,) = loaded.components.values()
+    assert comp.symbol_id.startswith("resistor@")
+    assert lib2.get(comp.symbol_id).graphics == original
+    assert any("keeps its saved versions" in w and "resistor" in w for w in warnings)
+    assert all(s.id == s.base_id for syms in lib2.categories().values() for s in syms)  # copies hidden
+    data = json.loads(get_writer("json").write(build_circuit(loaded, lib2)))
+    assert data["elements"][0]["type"] == "resistor"
+
+    # saved again and opened elsewhere, it is still the same copy under the same id
+    fileio.save(loaded, lib2, path)
+    lib3 = _changed_library()
+    again, warnings = fileio.load(path, lib3)
+    (comp3,) = again.components.values()
+    assert comp3.symbol_id == comp.symbol_id and lib3.get(comp3.symbol_id).graphics == original
+    assert any("resistor" in w for w in warnings)
+
+
+def test_unchanged_symbols_load_quietly(lib, tmp_path):
+    sch = Schematic()
+    edits.place_component(sch, lib, "resistor", 0, 0)
+    path = tmp_path / "a.schx"
+    fileio.save(sch, lib, path)
+    loaded, warnings = fileio.load(path, lib)
+    assert warnings == [] and next(iter(loaded.components.values())).symbol_id == "resistor"
+
+
+def test_write_editable_copy(lib, tmp_path):
+    from schemcap.core.symbols import SymbolError, SymbolLibrary, write_editable_copy
+
+    path = write_editable_copy(lib, "diode", "my_diode", tmp_path)
+    mine = SymbolLibrary()
+    mine.load_dir(tmp_path)
+    sym = mine.get("my_diode")
+    assert sym.category == "Custom" and sym.pins == lib.get("diode").pins
+    assert mine.paths["my_diode"] == path
+    with pytest.raises(SymbolError):
+        write_editable_copy(lib, "diode", "resistor", tmp_path)
+    with pytest.raises(SymbolError):
+        write_editable_copy(lib, "diode", "bad id!", tmp_path)

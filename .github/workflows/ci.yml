@@ -24,3 +24,10 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest -q
+      - name: Build the single-file app
+        run: python tools/build_single_file.py
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.11'
+        with:
+          name: schemcap_app
+          path: dist/schemcap_app.py

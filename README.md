@@ -20,6 +20,21 @@ schemcap                         # or: python -m schemcap [file.schx]
 
 Try `examples/rc_lowpass.schx` and `examples/quarter_wave.schx`.
 
+### Single-file copy for sharing
+
+`dist/schemcap_app.py` is the whole app in one file: every module plus the
+symbol library. Someone with Python 3.11+ needs only PySide6 to run it:
+
+```bash
+pip install PySide6
+python schemcap_app.py [file.schx]                 # editor
+python schemcap_app.py netlist circuit.schx -f json  # command-line netlister
+```
+
+Build it from the package with `python tools/build_single_file.py`. CI builds it
+on every push and keeps it as the `schemcap_app` artifact of the run. The
+package under `schemcap/` stays the code to edit; the single file is generated.
+
 ## Using the editor
 
 | Task | How |
@@ -105,13 +120,14 @@ read these lines.
 schemcap/core/     model, geometry, symbols, netlist extraction, writers, files (no Qt)
 schemcap/ui/       Qt editor: canvas, palette, property panel, main window
 schemcap/library/  symbol files
-tests/             core, UI (pytest-qt) and ngspice tests
+tests/             core, UI (pytest-qt), ngspice and single-file tests
+tools/             symbol generator, single-file builder
 ```
 
 ## Development
 
 ```bash
-pytest -q          # 184 tests; ngspice tests are skipped if ngspice is missing
+pytest -q          # 186 tests; ngspice tests are skipped if ngspice is missing
 ruff check .
 ```
 

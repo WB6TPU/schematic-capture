@@ -160,6 +160,14 @@ class SymbolLibrary:
         self.add(sym)
         return sym
 
+    def load_data(self, files: dict[str, dict[str, Any]]) -> None:
+        """Load symbols already read into memory, keyed by file name."""
+        for name, data in sorted(files.items()):
+            try:
+                self.add(SymbolDef.from_dict(data, source=name))
+            except SymbolError as exc:
+                self.errors.append(f"{name}: {exc}")
+
     def load_dir(self, folder: Path) -> None:
         for path in sorted(Path(folder).glob("*.json")):
             try:
@@ -187,11 +195,17 @@ class SymbolLibrary:
 
 
 BUILTIN_LIBRARY_DIR = Path(__file__).resolve().parent.parent / "library"
+# The single-file build (tools/build_single_file.py) sets this to the library's
+# JSON files, keyed by file name, so no library folder is needed next to it.
+BUILTIN_SYMBOLS: dict[str, dict[str, Any]] | None = None
 
 
 def load_builtin_library(extra_dirs: list[Path] | None = None) -> SymbolLibrary:
     lib = SymbolLibrary()
-    lib.load_dir(BUILTIN_LIBRARY_DIR)
+    if BUILTIN_SYMBOLS is not None:
+        lib.load_data(BUILTIN_SYMBOLS)
+    else:
+        lib.load_dir(BUILTIN_LIBRARY_DIR)
     for d in extra_dirs or []:
         lib.load_dir(d)
     return lib

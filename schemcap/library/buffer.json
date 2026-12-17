@@ -1,0 +1,104 @@
+{
+  "id": "buffer",
+  "name": "Buffer",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "Non-inverting buffer. Simulates in ngspice (XSPICE d_buffer).",
+  "labelAt": [
+    0,
+    -20
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -15
+        ],
+        [
+          -20,
+          15
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          16,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vth",
+      "label": "Input threshold",
+      "default": "2.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tpd",
+      "label": "Propagation delay",
+      "default": "10n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes}_in [[{n1}]] [[{refdes}_i]] {refdes}_adc\n.model {refdes}_adc adc_bridge(in_low={vth} in_high={vth})\nA{refdes} {refdes}_i {refdes}_o {refdes}_g\n.model {refdes}_g d_buffer(rise_delay={tpd} fall_delay={tpd})\nA{refdes}_out [[{refdes}_o]] [[{n2}]] {refdes}_dac\n.model {refdes}_dac dac_bridge(out_low=0 out_high={vdd})"
+  }
+}

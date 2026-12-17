@@ -607,6 +607,11 @@ sym("inverter", "Inverter", "Logic", "U", triangle(True, False), BUF_PINS, logic
             ["A{refdes} {refdes}_i {refdes}_o {refdes}_g",
              ".model {refdes}_g d_inverter(rise_delay={tpd} fall_delay={tpd})"]),
     label_at=(0, -20), desc="NOT gate. Simulates in ngspice (XSPICE d_inverter).")
+sym("buffer", "Buffer", "Logic", "U", triangle(False, False), BUF_PINS, logic_props(),
+    bridges([("{n1}", "{refdes}_i")], [("{n2}", "{refdes}_o")],
+            ["A{refdes} {refdes}_i {refdes}_o {refdes}_g",
+             ".model {refdes}_g d_buffer(rise_delay={tpd} fall_delay={tpd})"]),
+    label_at=(0, -20), desc="Non-inverting buffer. Simulates in ngspice (XSPICE d_buffer).")
 
 
 def schmitt_props():

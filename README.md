@@ -114,6 +114,28 @@ set delay, all editable in the Properties panel. Other SPICE programs do not
 read these lines.
 `tools/make_symbols.py` generated the starter set and can rebuild it.
 
+### Your own symbols
+
+The Library menu handles custom symbols without a graphical editor:
+
+| Menu item | What it does |
+| --- | --- |
+| New Symbol from Copy… | Copies a symbol (the one picked in the Symbols list is offered first) to your symbol folder under a new id and the **Custom** heading, then opens the JSON file in your text editor |
+| Edit Symbol File… | Opens one of your own symbol files |
+| Reload Symbols (F5) | Re-reads the symbol folders after you save a symbol file |
+| Open Symbol Folder | Opens `Documents/schemcap/symbols`, which is always loaded |
+| Add / Remove Symbol Folder… | Loads more folders, for example a shared team library |
+
+Symbols in your folders override built-in ones with the same id. The file
+format is in [docs/symbol-format.md](docs/symbol-format.md).
+
+**Existing schematics keep their symbols.** Every schematic file saves a copy
+of each symbol it uses. If a symbol has changed in the library since the file
+was saved, the schematic keeps its saved version and says so when opened; parts
+you place afterwards use the library's current version. The same holds inside
+an open schematic when you reload symbols. Netlists still report the original
+symbol id.
+
 ## Project layout
 
 ```
@@ -127,7 +149,7 @@ tools/             symbol generator, single-file builder
 ## Development
 
 ```bash
-pytest -q          # 188 tests; ngspice tests are skipped if ngspice is missing
+pytest -q          # 192 tests; ngspice tests are skipped if ngspice is missing
 ruff check .
 ```
 

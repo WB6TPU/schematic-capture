@@ -273,7 +273,7 @@ def build_circuit(sch: Schematic, symbols: SymbolSource, conn: Connectivity | No
             Element(
                 component_id=comp.id,
                 refdes=comp.refdes,
-                symbol_id=sym.id,
+                symbol_id=sym.base_id,
                 ref_prefix=sym.ref_prefix,
                 pins=pins,
                 props=props,

@@ -55,7 +55,9 @@ def loads(text: str, library: SymbolLibrary) -> tuple[Schematic, list[str]]:
     """Parse a schematic. Returns (schematic, warnings).
 
     Symbols missing from the library are taken from the copies embedded in
-    the file and added to the library for this session.
+    the file and added to the library for this session. Where the library's
+    symbol differs from the file's copy, the schematic keeps the file's copy
+    (see :meth:`SymbolLibrary.keep_copy`).
     """
     try:
         doc = json.loads(text)
@@ -73,11 +75,25 @@ def loads(text: str, library: SymbolLibrary) -> tuple[Schematic, list[str]]:
         version += 1
 
     warnings: list[str] = []
+    renamed: dict[str, str] = {}
+    changed: list[str] = []
     for sid, sdict in doc.get("symbols", {}).items():
-        if sid not in library:
+        if sid not in library and "baseId" in sdict:
+            library.add(SymbolDef.from_dict(sdict, source=f"saved copy of {sdict['baseId']}"))
+            changed.append(str(sdict["baseId"]))
+        elif sid not in library:
             library.add(SymbolDef.from_dict(sdict, source=f"embedded {sid}"))
             warnings.append(f"Symbol '{sid}' is not in the library; using the copy saved in the file.")
+        elif library.get(sid).to_dict() != sdict:
+            # The library's symbol has changed since this file was saved: keep the file's copy.
+            renamed[sid] = library.keep_copy(sdict)
+            changed.append(sid)
+    if changed:
+        warnings.append("These symbols have changed in the library since the file was saved; the schematic "
+                        "keeps its saved versions (new parts you place use the library's): " + ", ".join(sorted(set(changed))))
     sch = Schematic.from_dict(doc)
+    for comp in sch.components.values():
+        comp.symbol_id = renamed.get(comp.symbol_id, comp.symbol_id)
     missing = sorted({c.symbol_id for c in sch.components.values() if c.symbol_id not in library})
     if missing:
         raise FileFormatError(f"unknown symbols: {', '.join(missing)}")

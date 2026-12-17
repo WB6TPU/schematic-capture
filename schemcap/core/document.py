@@ -73,6 +73,25 @@ class Document:
         self._mark_clean()
         self._notify()
 
+    def remap_symbols(self, mapping: dict[str, str]) -> None:
+        """Point components at other symbol ids, in the schematic and its whole history.
+
+        Used after the library is reloaded so that parts already placed keep the
+        symbol they were drawn with. Not an undoable step.
+        """
+        if not mapping:
+            return
+        sheets = [self.schematic] + [x for st in self._undo + self._redo for x in (st.before, st.after)]
+        for sch in sheets:
+            for comp in sch.components.values():
+                comp.symbol_id = mapping.get(comp.symbol_id, comp.symbol_id)
+        self._notify()
+
+    def used_symbol_ids(self) -> set[str]:
+        """Symbol ids used by the schematic or anything in its undo history."""
+        sheets = [self.schematic] + [x for st in self._undo + self._redo for x in (st.before, st.after)]
+        return {c.symbol_id for sch in sheets for c in sch.components.values()}
+
     # -- undo / redo ----------------------------------------------------------
     @property
     def can_undo(self) -> bool:

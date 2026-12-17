@@ -39,6 +39,7 @@ with `--library`). The file name does not matter; `id` must be unique.
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique key, saved in schematics |
+| `baseId` | Only in copies kept inside schematic files: the library id this is an older version of. Not used in library files. |
 | `name`, `category`, `description` | Shown in the palette and property panel |
 | `refPrefix` | Reference designator prefix (R → R1, R2…) |
 | `kind` | `element` (default), `ground` (net 0) or `label` (joins nets by the `net` property) |

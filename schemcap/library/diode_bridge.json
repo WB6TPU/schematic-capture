@@ -1,0 +1,280 @@
+{
+  "id": "diode_bridge",
+  "name": "Diode bridge",
+  "category": "Semiconductors",
+  "refPrefix": "BR",
+  "description": "Full-wave bridge of four diodes sharing one model. AC on pins 1 and 3 (top and bottom), DC+ on pin 2 (right), DC- on pin 4 (left).",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          0,
+          -30
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          0,
+          30
+        ],
+        [
+          -30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -40
+        ],
+        [
+          0,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          40,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          40
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          7.22,
+          -14.29
+        ],
+        [
+          15.71,
+          -22.78
+        ],
+        [
+          18.54,
+          -11.46
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          14.29,
+          -7.22
+        ],
+        [
+          22.78,
+          -15.71
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -14.29,
+          -7.22
+        ],
+        [
+          -22.78,
+          -15.71
+        ],
+        [
+          -11.46,
+          -18.54
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -7.22,
+          -14.29
+        ],
+        [
+          -15.71,
+          -22.78
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -22.78,
+          15.71
+        ],
+        [
+          -14.29,
+          7.22
+        ],
+        [
+          -11.46,
+          18.54
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -15.71,
+          22.78
+        ],
+        [
+          -7.22,
+          14.29
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          15.71,
+          22.78
+        ],
+        [
+          7.22,
+          14.29
+        ],
+        [
+          18.54,
+          11.46
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          22.78,
+          15.71
+        ],
+        [
+          14.29,
+          7.22
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        36,
+        -8
+      ],
+      "text": "+",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -36,
+        -8
+      ],
+      "text": "−",
+      "size": 9,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "AC1",
+      "at": [
+        0,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "name": "+",
+      "at": [
+        40,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "AC2",
+      "at": [
+        0,
+        40
+      ]
+    },
+    {
+      "number": 4,
+      "name": "-",
+      "at": [
+        -40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "model",
+      "label": "Model name",
+      "default": "1N4007",
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "D{refdes}_1 {n1} {n2} {model}\nD{refdes}_2 {n4} {n3} {model}\nD{refdes}_3 {n4} {n1} {model}\nD{refdes}_4 {n3} {n2} {model}"
+  }
+}

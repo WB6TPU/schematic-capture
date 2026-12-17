@@ -99,8 +99,8 @@ circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 
 ## Symbol library
 
-75 US-style symbols in `schemcap/library/`, one JSON file each: passives,
-sources, controlled sources, semiconductors, an ideal op-amp, switch, ground,
+76 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+sources, controlled sources, semiconductors (including a diode bridge), an ideal op-amp, switch, ground,
 power and net labels, 13 RF parts, S-parameter blocks for 1 to 8 ports
 (S1P to S8P, under their own S-Parameters heading), and logic parts. To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
@@ -127,7 +127,7 @@ tools/             symbol generator, single-file builder
 ## Development
 
 ```bash
-pytest -q          # 186 tests; ngspice tests are skipped if ngspice is missing
+pytest -q          # 188 tests; ngspice tests are skipped if ngspice is missing
 ruff check .
 ```
 

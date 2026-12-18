@@ -6,7 +6,18 @@ import copy
 from pathlib import Path
 
 from PySide6.QtCore import QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl
-from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QFont, QKeySequence, QPageSize, QPainter, QPdfWriter
+from PySide6.QtGui import (
+    QAction,
+    QCloseEvent,
+    QColor,
+    QDesktopServices,
+    QFont,
+    QImage,
+    QKeySequence,
+    QPageSize,
+    QPainter,
+    QPdfWriter,
+)
 from PySide6.QtSvg import QSvgGenerator
 from PySide6.QtWidgets import (
     QDialog,
@@ -188,6 +199,7 @@ class MainWindow(QMainWindow):
         self.act_save_as = a("Save &As…", self.save_file_as, QKeySequence.SaveAs)
         self.act_export_svg = a("Export Image as S&VG…", lambda: self.export_image("svg"))
         self.act_export_pdf = a("Export Image as &PDF…", lambda: self.export_image("pdf"))
+        self.act_export_png = a("Export Image as PN&G…", lambda: self.export_image("png"))
         self.act_quit = a("&Quit", self.close, QKeySequence.Quit)
 
         self.act_undo = a("&Undo", self.doc.undo, QKeySequence.Undo)
@@ -229,7 +241,7 @@ class MainWindow(QMainWindow):
         m.addActions([self.act_save, self.act_save_as])
         m.addSeparator()
         m.addActions(self.export_actions)
-        m.addActions([self.act_export_svg, self.act_export_pdf])
+        m.addActions([self.act_export_svg, self.act_export_pdf, self.act_export_png])
         m.addSeparator()
         m.addAction(self.act_quit)
 
@@ -696,16 +708,38 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getSaveFileName(self, f"Export {kind.upper()}", str(base), f"*.{kind}")
         if not path:
             return
-        self.render_image(path, kind)
-        self.statusBar().showMessage(f"Wrote {path}", 5000)
+        if not Path(path).suffix:
+            path += f".{kind}"
+        if self.render_image(path, kind):
+            self.statusBar().showMessage(f"Wrote {path}", 5000)
+        else:
+            QMessageBox.warning(self, APP_NAME, f"Could not write {path}.")
 
-    def render_image(self, path: str, kind: str) -> None:
+    #: Pixels per scene unit in PNG export (one grid step is 10 units, so 40 px).
+    PNG_SCALE = 4
+    #: Longest side of an exported PNG, in pixels; larger drawings are scaled down to fit.
+    PNG_MAX_SIDE = 16000
+
+    def render_image(self, path: str, kind: str) -> bool:
+        """Write the drawing to ``path`` as ``svg``, ``pdf`` or ``png``. Returns False if writing failed."""
         self.scene.clearSelection()
         rect = QRectF()
         for it in self.scene.items():
             if isinstance(it, (ComponentItem, WireItem, JunctionItem)):
                 rect = rect.united(it.sceneBoundingRect())
         rect = rect.adjusted(-20, -20, 20, 20) if not rect.isNull() else QRectF(0, 0, 100, 100)
+        if kind == "png":
+            scale = min(self.PNG_SCALE, self.PNG_MAX_SIDE / max(rect.width(), rect.height()))
+            img = QImage(max(1, round(rect.width() * scale)), max(1, round(rect.height() * scale)),
+                         QImage.Format_ARGB32)
+            img.fill(QColor(Qt.white))
+            img.setText("Title", self.doc.schematic.title)
+            painter = QPainter(img)
+            painter.setRenderHint(QPainter.Antialiasing)
+            painter.setRenderHint(QPainter.TextAntialiasing)
+            self.scene.render(painter, QRectF(img.rect()), rect)
+            painter.end()
+            return img.save(path, "PNG")
         if kind == "svg":
             gen = QSvgGenerator()
             gen.setFileName(path)
@@ -719,10 +753,8 @@ class MainWindow(QMainWindow):
             gen.setTitle(self.doc.schematic.title)
             painter = QPainter(gen)
         painter.setRenderHint(QPainter.Antialiasing)
-        bg = self.scene.backgroundBrush()
         self.scene.render(painter, QRectF(), rect)
-        painter.end()
-        del bg
+        return painter.end()
 
     # -- help -----------------------------------------------------------------------------
     def show_shortcuts(self) -> None:

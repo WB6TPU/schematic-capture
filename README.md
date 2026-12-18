@@ -52,7 +52,7 @@ package under `schemcap/` stays the code to edit; the single file is generated.
 | Zoom / pan | Mouse wheel, middle-drag; F fits everything |
 | Check the circuit | F7 (Netlist > Run Checks) |
 | Preview netlists | F8 |
-| Export | File > Export SPICE netlist / JSON circuit / SVG / PDF |
+| Export | File > Export SPICE netlist / JSON circuit / SVG / PDF / PNG |
 
 Shortcuts for common parts: G ground, L net label, Shift+R resistor, C capacitor.
 

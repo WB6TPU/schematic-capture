@@ -23,7 +23,9 @@ Try `examples/rc_lowpass.schx` and `examples/quarter_wave.schx`.
 ### Single-file copy for sharing
 
 `dist/schemcap_app.py` is the whole app in one file: every module plus the
-symbol library. Someone with Python 3.11+ needs only PySide6 to run it:
+symbol library. It is standalone: copy it anywhere on its own, no other
+schemcap files or download from GitHub needed. Someone with Python 3.11+ needs
+only PySide6 to run it (the netlister needs only Python):
 
 ```bash
 pip install PySide6

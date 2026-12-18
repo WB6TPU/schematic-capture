@@ -48,3 +48,16 @@ def test_editor_loads_from_the_bundle(bundle, tmp_path):
     count, origin = out.stdout.split()
     assert int(count) == len(list((ROOT / "schemcap" / "library").glob("*.json")))
     assert origin.startswith(str(bundle))
+
+
+def test_editor_without_pyside6_explains(bundle, tmp_path):
+    code = (
+        "import runpy, sys\n"
+        "sys.modules['PySide6'] = None\n"
+        f"ns = runpy.run_path({str(bundle)!r}, run_name='bundle')\n"
+        "sys.exit(ns['main'](['schemcap_app.py']))\n"
+    )
+    out = py("-c", code, cwd=tmp_path)
+    assert out.returncode == 1
+    assert "pip install PySide6" in out.stderr
+    assert "Traceback" not in out.stderr

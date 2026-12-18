@@ -641,6 +641,21 @@ sym("buffer", "Buffer", "Logic", "U", triangle(False, False), BUF_PINS, logic_pr
              ".model {refdes}_g d_buffer(rise_delay={tpd} fall_delay={tpd})"]),
     label_at=(0, -20), desc="Non-inverting buffer. Simulates in ngspice (XSPICE d_buffer).")
 
+# Differential-output inverter: one input, complementary outputs. "out" (top,
+# with the bubble) is NOT in; "~out" (bottom) is its complement, equal to in.
+sym("inverter_diff", "Inverter, differential output", "Logic", "U",
+    [L((-40, 0), (-20, 0)), P((-20, -20), (-20, 20), (20, 0), fill=False),
+     C(6.7, -10, 3), L((9.7, -10), (40, -10)), L((0, 10), (40, 10))],  # bubble touches the sloped edge
+    [pin(1, "in", -40, 0), pin(2, "out", 40, -10), pin(3, "~out", 40, 10)], logic_props(),
+    bridges([("{n1}", "{refdes}_i")], [("{n2}", "{refdes}_o"), ("{n3}", "{refdes}_ob")],
+            ["A{refdes} {refdes}_i {refdes}_o {refdes}_g",
+             ".model {refdes}_g d_inverter(rise_delay={tpd} fall_delay={tpd})",
+             "A{refdes}_b {refdes}_i {refdes}_ob {refdes}_gb",
+             ".model {refdes}_gb d_buffer(rise_delay={tpd} fall_delay={tpd})"]),
+    label_at=(0, -30), desc="Inverter with complementary outputs from a single-ended input: "
+                           "out (bubble) is NOT in, ~out is its complement. "
+                           "Simulates in ngspice (XSPICE d_inverter and d_buffer).")
+
 
 def schmitt_props():
     return [prop("vlo", "Input low (hyst in_low)", "2.2", "V", numeric=True, required=True),

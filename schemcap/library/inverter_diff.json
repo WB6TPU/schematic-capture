@@ -1,0 +1,134 @@
+{
+  "id": "inverter_diff",
+  "name": "Inverter, differential output",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "Inverter with complementary outputs from a single-ended input: out (bubble) is NOT in, ~out is its complement. Simulates in ngspice (XSPICE d_inverter and d_buffer).",
+  "labelAt": [
+    0,
+    -30
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -20
+        ],
+        [
+          -20,
+          20
+        ],
+        [
+          20,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "circle",
+      "center": [
+        6.7,
+        -10
+      ],
+      "r": 3,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          9.7,
+          -10
+        ],
+        [
+          40,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          10
+        ],
+        [
+          40,
+          10
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        -10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "~out",
+      "at": [
+        40,
+        10
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vth",
+      "label": "Input threshold",
+      "default": "2.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "tpd",
+      "label": "Propagation delay",
+      "default": "10n",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes}_in [[{n1}]] [[{refdes}_i]] {refdes}_adc\n.model {refdes}_adc adc_bridge(in_low={vth} in_high={vth})\nA{refdes} {refdes}_i {refdes}_o {refdes}_g\n.model {refdes}_g d_inverter(rise_delay={tpd} fall_delay={tpd})\nA{refdes}_b {refdes}_i {refdes}_ob {refdes}_gb\n.model {refdes}_gb d_buffer(rise_delay={tpd} fall_delay={tpd})\nA{refdes}_out [[{refdes}_o {refdes}_ob]] [[{n2} {n3}]] {refdes}_dac\n.model {refdes}_dac dac_bridge(out_low=0 out_high={vdd})"
+  }
+}

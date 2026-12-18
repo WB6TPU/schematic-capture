@@ -217,6 +217,25 @@ def test_save_open_and_export(win, tmp_path):
     pdf = tmp_path / "t.pdf"
     win.render_image(str(pdf), "pdf")
     assert pdf.read_bytes().startswith(b"%PDF")
+    png = tmp_path / "t.png"
+    assert win.render_image(str(png), "png")
+    assert png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_png_export_draws_on_white(win, tmp_path):
+    from PySide6.QtGui import QImage
+
+    win.scene.start_place("resistor")
+    click(win, (0, 0))
+    win.act_escape.trigger()
+    png = tmp_path / "r.png"
+    assert win.render_image(str(png), "png")
+    img = QImage(str(png))
+    assert not img.isNull()
+    assert img.width() >= 100 and img.height() >= 100
+    assert img.pixelColor(0, 0).name() == "#ffffff"
+    colors = {img.pixelColor(x, y).name() for x in range(0, img.width(), 3) for y in range(0, img.height(), 3)}
+    assert len(colors) > 1, "the resistor should be drawn"
 
 
 def test_checks_panel_lists_problems(win):

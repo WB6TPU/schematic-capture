@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 from PySide6.QtCore import QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl
@@ -31,6 +32,7 @@ from ..core.document import Document
 from ..core.model import Schematic
 from ..core.netlist import build_circuit, check
 from ..core.refdes import annotate
+from ..core.symbol_edit import blank_symbol
 from ..core.symbols import SymbolError, SymbolLibrary, is_builtin_file, write_editable_copy
 from ..core.writers import TemplateError, writers
 from . import userlib
@@ -38,6 +40,7 @@ from .items import ComponentItem, JunctionItem, WireItem
 from .palette import SID_ROLE, SymbolPalette
 from .properties import PropertyPanel
 from .scene import PLACE, SELECT, WIRE, SchematicScene
+from .symbol_editor import SymbolEditor
 from .view import SchematicView
 
 APP_NAME = "Schematic Capture"
@@ -252,9 +255,12 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addActions(self.export_actions)
 
-        self.act_sym_copy = a("&New Symbol from Copy…", self.new_symbol_from_copy, None,
+        self.act_sym_new = a("&New Symbol…", self.new_symbol, None, "Draw a new symbol in the symbol editor")
+        self.act_sym_editor = a("&Edit Symbol…", self.edit_symbol, None,
+                                "Open a symbol in the symbol editor (built-in symbols are saved as a new copy)")
+        self.act_sym_copy = a("New Symbol from Copy (JSON)…", self.new_symbol_from_copy, None,
                               "Copy a symbol to your symbol folder and open its JSON file to edit")
-        self.act_sym_edit = a("&Edit Symbol File…", self.edit_symbol_file, None,
+        self.act_sym_edit = a("Edit Symbol &File (JSON)…", self.edit_symbol_file, None,
                               "Open one of your own symbol files in your text editor")
         self.act_sym_reload = a("&Reload Symbols", self.reload_library, "F5",
                                 "Re-read the symbol folders after editing symbol files")
@@ -262,6 +268,8 @@ class MainWindow(QMainWindow):
         self.act_sym_add_dir = a("&Add Symbol Folder…", self.add_symbol_folder)
         self.act_sym_remove_dir = a("Re&move Symbol Folder…", self.remove_symbol_folder)
         m = mb.addMenu("&Library")
+        m.addActions([self.act_sym_new, self.act_sym_editor])
+        m.addSeparator()
         m.addActions([self.act_sym_copy, self.act_sym_edit, self.act_sym_reload])
         m.addSeparator()
         m.addActions([self.act_sym_open_dir, self.act_sym_add_dir, self.act_sym_remove_dir])
@@ -410,6 +418,46 @@ class MainWindow(QMainWindow):
         if sid and sid in self.library:
             sid = self.library.get(sid).base_id
         return sid if sid in self.library else None
+
+    def _symbol_editor(self, data: dict, folder: Path) -> SymbolEditor:
+        ids = {s.id for s in self.library if not s.is_kept_copy}
+        cats = sorted({s.category for s in self.library if not s.is_kept_copy})
+        return SymbolEditor(data, folder=folder, existing_ids=ids, categories=cats, parent=self)
+
+    def _run_symbol_editor(self, editor: SymbolEditor) -> Path | None:
+        if editor.exec() and editor.saved_path:
+            self.reload_library()
+            self.statusBar().showMessage(f"Saved {editor.saved_path}", 10000)
+            return editor.saved_path
+        return None
+
+    def new_symbol(self) -> Path | None:
+        n = 1
+        while f"new_symbol{n}" in self.library:
+            n += 1
+        data = blank_symbol(f"new_symbol{n}")
+        return self._run_symbol_editor(self._symbol_editor(data, userlib.default_symbol_dir()))
+
+    def edit_symbol(self) -> Path | None:
+        symbols = sorted((s for s in self.library if not s.is_kept_copy), key=lambda s: (s.category, s.name))
+        labels = [f"{s.category} / {s.name}  [{s.id}]" for s in symbols]
+        current = self._current_symbol_id()
+        start = next((i for i, s in enumerate(symbols) if s.id == current), 0)
+        label, ok = QInputDialog.getItem(self, "Edit Symbol", "Symbol:", labels, start, False)
+        if not ok:
+            return None
+        sym = symbols[labels.index(label)]
+        data = copy.deepcopy(sym.to_dict())
+        path = self.library.paths.get(sym.id)
+        if path is not None and not is_builtin_file(path):
+            folder = path.parent
+        else:  # built-in: edit a copy under a new id
+            folder = userlib.default_symbol_dir()
+            new_id, n = f"{sym.id}_custom", 2
+            while new_id in self.library:
+                new_id, n = f"{sym.id}_custom{n}", n + 1
+            data.update(id=new_id, name=f"{sym.name} (custom)", category="Custom")
+        return self._run_symbol_editor(self._symbol_editor(data, folder))
 
     def _open_in_editor(self, path: Path) -> None:
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):

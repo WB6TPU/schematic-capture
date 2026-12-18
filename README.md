@@ -116,15 +116,29 @@ read these lines.
 
 ### Your own symbols
 
-The Library menu handles custom symbols without a graphical editor:
+The Library menu has a symbol editor and a few file helpers:
 
 | Menu item | What it does |
 | --- | --- |
-| New Symbol from Copy… | Copies a symbol (the one picked in the Symbols list is offered first) to your symbol folder under a new id and the **Custom** heading, then opens the JSON file in your text editor |
-| Edit Symbol File… | Opens one of your own symbol files |
+| New Symbol… | Opens the symbol editor on a blank symbol |
+| Edit Symbol… | Opens a symbol in the editor. A built-in symbol is edited as a copy under a new id (`<id>_custom`); your own symbols are edited in place |
+| New Symbol from Copy (JSON)… | Copies a symbol (the one picked in the Symbols list is offered first) to your symbol folder under a new id and the **Custom** heading, then opens the JSON file in your text editor |
+| Edit Symbol File (JSON)… | Opens one of your own symbol files |
 | Reload Symbols (F5) | Re-reads the symbol folders after you save a symbol file |
 | Open Symbol Folder | Opens `Documents/schemcap/symbols`, which is always loaded |
 | Add / Remove Symbol Folder… | Loads more folders, for example a shared team library |
+
+**The symbol editor.** Draw with the Line (L), Polygon (G), Rectangle (R),
+Circle (C), Arc (A) and Text (T) tools on a snap grid of 1, 2, 5 or 10; add pins
+with the Pin tool (P), which always uses the 10-unit grid. In Select (S), click
+or box-select items, drag to move, drag the square handles to reshape, and
+double-click text or a pin to edit it. Del deletes; Ctrl+Z / Ctrl+Y undo and
+redo; F fits the view; mouse wheel zooms and middle-drag pans. The side tabs set
+the name, category, reference prefix and label side, the pin names and numbers,
+the editable properties, and the SPICE template, with a live preview of the
+netlist line. The editor checks the symbol as you go (pins on the grid, every
+`{nN}` matching a pin, every `{key}` matching a property) and saves it to your
+symbol folder; the library reloads straight away.
 
 Symbols in your folders override built-in ones with the same id. The file
 format is in [docs/symbol-format.md](docs/symbol-format.md).
@@ -149,7 +163,7 @@ tools/             symbol generator, single-file builder
 ## Development
 
 ```bash
-pytest -q          # 192 tests; ngspice tests are skipped if ngspice is missing
+pytest -q          # 200 tests; ngspice tests are skipped if ngspice is missing
 ruff check .
 ```
 

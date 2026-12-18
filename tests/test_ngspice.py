@@ -56,7 +56,7 @@ def test_rc_lowpass_corner(lib, tmp_path):
     "vdc", "idc", "vsin", "vpulse", "vpwl", "vcvs", "vccs", "cccs", "ccvs",
     "diode", "diode_bridge", "zener", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf",
     "opamp", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode",
-    "inverter", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
+    "inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
     *[f"{g}{n}" for g in ("and", "nand", "or", "nor", "xor", "xnor") for n in (2, 3, 4)],
 ]))
 def test_every_spice_symbol_simulates(lib, sid, tmp_path):
@@ -132,6 +132,17 @@ def test_buffer_and_inverter(lib, sid, inverted, tmp_path):
     vals = {k: float(v) for k, v in re.findall(r"^(hi|lo)\s*=\s*([-+0-9.e]+)", out, re.M)}
     assert (vals["hi"] > 2.5) != inverted and (vals["lo"] > 2.5) == inverted
 
+
+
+def test_differential_output_inverter(lib, tmp_path):
+    """out is the inverse of in, ~out follows in."""
+    out = run(_logic_netlist(lib, "inverter_diff", {1: "PULSE(0 5 0 1n 1n 5u 10u)"},
+                             ".tran 10n 10u\n.control\nrun\n"
+                             "meas tran o_hi find v(P2) at=2u\nmeas tran o_lo find v(P2) at=8u\n"
+                             "meas tran c_hi find v(P3) at=2u\nmeas tran c_lo find v(P3) at=8u\n.endc"), tmp_path)
+    vals = {k: float(v) for k, v in re.findall(r"^(o_hi|o_lo|c_hi|c_lo)\s*=\s*([-+0-9.e]+)", out, re.M)}
+    assert vals["o_hi"] < 2.5 and vals["o_lo"] > 2.5
+    assert vals["c_hi"] > 2.5 and vals["c_lo"] < 2.5
 
 def test_diode_bridge_rectifies(lib, tmp_path):
     """Either polarity on the AC pins gives a positive DC+ to DC- voltage."""

@@ -99,14 +99,14 @@ circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 
 ## Symbol library
 
-76 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+77 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors (including a diode bridge), an ideal op-amp, switch, ground,
 power and net labels, 13 RF parts, S-parameter blocks for 1 to 8 ports
 (S1P to S8P, under their own S-Parameters heading), and logic parts. To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
 
 The **Logic** heading has AND, NAND, OR, NOR, XOR and XNOR gates in 2-, 3- and
-4-input versions, a buffer, an inverter, Schmitt buffer and Schmitt inverter, and D, SR
+4-input versions, a buffer, an inverter, an inverter with differential (complementary) outputs, Schmitt buffer and Schmitt inverter, and D, SR
 and JK flip-flops (rising-edge clocked, with Q and Q̄ outputs). They simulate
 in ngspice through its XSPICE digital models: each part reads its inputs
 against a threshold and drives its outputs from 0 V to a set high level, with a

@@ -22,7 +22,7 @@ Try `examples/rc_lowpass.schx` and `examples/quarter_wave.schx`.
 
 ### Single-file copy for sharing
 
-`dist/schemcap_app.py` is the whole app in one file: every module plus the
+[`dist/schemcap_app.py`](dist/schemcap_app.py) is the whole app in one file: every module plus the
 symbol library. It is standalone: copy it anywhere on its own, no other
 schemcap files or download from GitHub needed. Someone with Python 3.11+ needs
 only PySide6 to run it (the netlister needs only Python):
@@ -33,9 +33,13 @@ python schemcap_app.py [file.schx]                 # editor
 python schemcap_app.py netlist circuit.schx -f json  # command-line netlister
 ```
 
-Build it from the package with `python tools/build_single_file.py`. CI builds it
-on every push and keeps it as the `schemcap_app` artifact of the run. The
-package under `schemcap/` stays the code to edit; the single file is generated.
+It is kept in the repository, so it can be downloaded straight from GitHub
+(open the file and use the download button). It is generated from the package:
+after changing anything under `schemcap/`, rebuild it with
+`python tools/build_single_file.py` and commit it with the change. CI fails when
+the committed copy no longer matches the package
+(`python tools/build_single_file.py --check` runs the same test locally). The
+package under `schemcap/` stays the code to edit.
 
 ## Using the editor
 

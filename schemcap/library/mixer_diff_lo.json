@@ -1,0 +1,283 @@
+{
+  "id": "mixer_diff_lo",
+  "name": "Mixer, differential LO",
+  "category": "RF",
+  "refPrefix": "MX",
+  "description": "Mixer with a differential LO; RF and IF single-ended. Ports are referenced to ground (single-ended) or to each other (differential). For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 20,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -14.14,
+          -14.14
+        ],
+        [
+          14.14,
+          14.14
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -14.14,
+          14.14
+        ],
+        [
+          14.14,
+          -14.14
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -30,
+        -7
+      ],
+      "text": "RF",
+      "size": 8,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          40
+        ],
+        [
+          -10,
+          17.32
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -10,
+          17.32
+        ],
+        [
+          -7.5,
+          22.32
+        ],
+        [
+          -12.5,
+          22.32
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          10,
+          40
+        ],
+        [
+          10,
+          17.32
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          10,
+          17.32
+        ],
+        [
+          12.5,
+          22.32
+        ],
+        [
+          7.5,
+          22.32
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "text",
+      "at": [
+        -14,
+        32
+      ],
+      "text": "LO",
+      "size": 8,
+      "anchor": "r"
+    },
+    {
+      "type": "text",
+      "at": [
+        -4,
+        31
+      ],
+      "text": "+",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        4,
+        31
+      ],
+      "text": "−",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          40,
+          0
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        30,
+        -7
+      ],
+      "text": "IF",
+      "size": 8,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "RF",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "LO+",
+      "at": [
+        -10,
+        40
+      ]
+    },
+    {
+      "number": 3,
+      "name": "LO-",
+      "at": [
+        10,
+        40
+      ]
+    },
+    {
+      "number": 4,
+      "name": "IF",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "gain",
+      "label": "Conversion gain",
+      "default": "-6",
+      "unit": "dB",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "nf",
+      "label": "Noise figure (SSB)",
+      "default": "6",
+      "unit": "dB",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "plo",
+      "label": "LO drive level",
+      "default": "7",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "iip3",
+      "label": "Input IP3",
+      "default": "15",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "lo_rf",
+      "label": "LO-RF isolation",
+      "default": "40",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "lo_if",
+      "label": "LO-IF isolation",
+      "default": "35",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "rf_if",
+      "label": "RF-IF isolation",
+      "default": "30",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "z0",
+      "label": "Port impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

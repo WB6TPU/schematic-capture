@@ -1,0 +1,365 @@
+{
+  "id": "mixer_diff",
+  "name": "Mixer, differential",
+  "category": "RF",
+  "refPrefix": "MX",
+  "description": "Mixer, differential RF, LO and IF. Ports are referenced to ground (single-ended) or to each other (differential). For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "circle",
+      "center": [
+        0,
+        0
+      ],
+      "r": 20,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -14.14,
+          -14.14
+        ],
+        [
+          14.14,
+          14.14
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -14.14,
+          14.14
+        ],
+        [
+          14.14,
+          -14.14
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -17.32,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -17.32,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -30,
+        -16
+      ],
+      "text": "RF",
+      "size": 8,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -25,
+        -3
+      ],
+      "text": "+",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -25,
+        4
+      ],
+      "text": "−",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          40
+        ],
+        [
+          -10,
+          17.32
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -10,
+          17.32
+        ],
+        [
+          -7.5,
+          22.32
+        ],
+        [
+          -12.5,
+          22.32
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          10,
+          40
+        ],
+        [
+          10,
+          17.32
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          10,
+          17.32
+        ],
+        [
+          12.5,
+          22.32
+        ],
+        [
+          7.5,
+          22.32
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "text",
+      "at": [
+        -14,
+        32
+      ],
+      "text": "LO",
+      "size": 8,
+      "anchor": "r"
+    },
+    {
+      "type": "text",
+      "at": [
+        -4,
+        31
+      ],
+      "text": "+",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        4,
+        31
+      ],
+      "text": "−",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          40,
+          -10
+        ],
+        [
+          17.32,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          40,
+          10
+        ],
+        [
+          17.32,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        30,
+        -16
+      ],
+      "text": "IF",
+      "size": 8,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        25,
+        -3
+      ],
+      "text": "+",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        25,
+        4
+      ],
+      "text": "−",
+      "size": 7,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "RF+",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "RF-",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "LO+",
+      "at": [
+        -10,
+        40
+      ]
+    },
+    {
+      "number": 4,
+      "name": "LO-",
+      "at": [
+        10,
+        40
+      ]
+    },
+    {
+      "number": 5,
+      "name": "IF+",
+      "at": [
+        40,
+        -10
+      ]
+    },
+    {
+      "number": 6,
+      "name": "IF-",
+      "at": [
+        40,
+        10
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "gain",
+      "label": "Conversion gain",
+      "default": "-6",
+      "unit": "dB",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "nf",
+      "label": "Noise figure (SSB)",
+      "default": "6",
+      "unit": "dB",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "plo",
+      "label": "LO drive level",
+      "default": "7",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "iip3",
+      "label": "Input IP3",
+      "default": "15",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "lo_rf",
+      "label": "LO-RF isolation",
+      "default": "40",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "lo_if",
+      "label": "LO-IF isolation",
+      "default": "35",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "rf_if",
+      "label": "RF-IF isolation",
+      "default": "30",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "z0",
+      "label": "Port impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

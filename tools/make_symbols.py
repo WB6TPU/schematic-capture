@@ -559,6 +559,70 @@ sym("coupler", "Directional coupler", "RF", "DC",
      prop("z0", "Impedance", "50", "Ω", numeric=True, required=True)],
     None, label_at=(0, -28), desc="For the custom solver (no SPICE line).")
 
+# -- mixers (behavioural, for the custom solver) ----------------------------------------
+# Circle with an X; RF enters on the left, IF leaves on the right and the LO
+# comes in from below with an arrow, as in the usual block-diagram symbol. A
+# differential port has two leads 20 apart, marked + and −.
+MIX_R = 20
+
+
+def _mix_port(port, diff):
+    """Leads, labels and pins for one mixer port ("RF" left, "IF" right, "LO" bottom)."""
+    g, pins = [], []
+    offs = (-10, 10) if diff else (0,)
+    names = (f"{port}+", f"{port}-") if diff else (port,)
+    for off, name in zip(offs, names, strict=True):
+        edge = math.sqrt(MIX_R ** 2 - off ** 2)
+        if port == "LO":
+            g.append(L((off, 40), (off, edge)))
+            g.append(arrowhead((off, edge), (off, 40), 5, 2.5))
+            pins.append(pin(0, name, off, 40))
+        else:
+            sx = -1 if port == "RF" else 1
+            g.append(L((sx * 40, off), (sx * edge, off)))
+            pins.append(pin(0, name, sx * 40, off))
+    if port == "LO":
+        g.append(T(-14 if diff else -4, 32, "LO", 8, "r"))
+        if diff:
+            g += [T(-4, 31, "+", 7), T(4, 31, "−", 7)]
+    else:
+        sx = -1 if port == "RF" else 1
+        g.append(T(sx * 30, -16 if diff else -7, port, 8))
+        if diff:
+            g += [T(sx * 25, -3, "+", 7), T(sx * 25, 4, "−", 7)]
+    return g, pins
+
+
+def mixer(id, name, diff_ports, desc):
+    g = [C(0, 0, MIX_R), L((-14.14, -14.14), (14.14, 14.14)), L((-14.14, 14.14), (14.14, -14.14))]
+    pins = []
+    for port in ("RF", "LO", "IF"):
+        pg, pp = _mix_port(port, port in diff_ports)
+        g += pg
+        pins += pp
+    for n, p in enumerate(pins, 1):
+        p["number"] = n
+    sym(id, name, "RF", "MX", g, pins,
+        [prop("gain", "Conversion gain", "-6", "dB", numeric=True, required=True, show=True),
+         prop("nf", "Noise figure (SSB)", "6", "dB", numeric=True, required=True),
+         prop("plo", "LO drive level", "7", "dBm", numeric=True),
+         prop("iip3", "Input IP3", "15", "dBm", numeric=True),
+         prop("lo_rf", "LO-RF isolation", "40", "dB", numeric=True),
+         prop("lo_if", "LO-IF isolation", "35", "dB", numeric=True),
+         prop("rf_if", "RF-IF isolation", "30", "dB", numeric=True),
+         prop("z0", "Port impedance", "50", "Ω", numeric=True, required=True)],
+        None, label_at=(0, -28),
+        desc=desc + " Ports are referenced to ground (single-ended) or to each other (differential)."
+             " For the custom solver (no SPICE line).")
+
+
+mixer("mixer", "Mixer", (), "Mixer, single-ended RF, LO and IF.")
+mixer("mixer_diff", "Mixer, differential", ("RF", "LO", "IF"), "Mixer, differential RF, LO and IF.")
+mixer("mixer_diff_lo", "Mixer, differential LO", ("LO",), "Mixer with a differential LO; RF and IF single-ended.")
+mixer("mixer_diff_if", "Mixer, differential IF", ("IF",), "Mixer with a differential IF; RF and LO single-ended.")
+mixer("mixer_diff_rf", "Mixer, differential RF", ("RF",), "Mixer with a differential RF; LO and IF single-ended.")
+
+
 # -- filter blocks (behavioural, for the custom solver) --------------------------------
 # Three stacked sine waves stand for high, middle and low frequencies (top to
 # bottom); a slash through a wave marks a band the filter stops.

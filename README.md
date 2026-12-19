@@ -107,9 +107,10 @@ circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 
 ## Symbol library
 
-106 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+111 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors (including a diode bridge, SCR, diac and triac), an ideal op-amp, switch, ground,
-power and net labels, 13 RF parts, S-parameter blocks for 1 to 8 ports
+power and net labels, 13 RF parts, 5 mixers (single-ended, fully differential, or differential on
+one of RF, LO or IF), S-parameter blocks for 1 to 8 ports
 (S1P to S8P, under their own S-Parameters heading), lowpass, highpass, bandpass and bandstop
 filter blocks (under Filters), logic parts, and system blocks (under System) for a
 future system simulator: IQ modulator, BER meter, noise generator, pulse shaper,

@@ -5,8 +5,10 @@
   development and integration into other tools.
 - With every code delivery, also build the single-file copy
   (`python tools/build_single_file.py`, which writes `dist/schemcap_app.py`)
-  and hand that file to the user alongside the pull request. `dist/` is not
-  committed.
+  and hand that file to the user alongside the pull request.
+  `dist/schemcap_app.py` is committed (the rest of `dist/` is not): commit the
+  rebuilt copy in the same pull request. CI runs
+  `python tools/build_single_file.py --check` and fails if it is stale.
 - If a change adds a new data file or a new way of loading files from the
   package folder, update `tools/build_single_file.py` so the single file still
   carries everything, and keep `tests/test_single_file.py` passing.

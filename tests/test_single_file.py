@@ -61,3 +61,17 @@ def test_editor_without_pyside6_explains(bundle, tmp_path):
     assert out.returncode == 1
     assert "pip install PySide6" in out.stderr
     assert "Traceback" not in out.stderr
+
+
+def test_check_detects_a_stale_copy(bundle, tmp_path):
+    assert build_single_file.is_current(bundle)
+    stale = tmp_path / "schemcap_app.py"
+    stale.write_text(bundle.read_text(encoding="utf-8").replace("_LIBRARY = {", "_LIBRARY = {\n", 1))
+    assert not build_single_file.is_current(stale)
+    assert not build_single_file.is_current(tmp_path / "missing.py")
+
+
+def test_committed_copy_is_current():
+    assert build_single_file.is_current(), (
+        "dist/schemcap_app.py does not match the package: run python tools/build_single_file.py and commit it"
+    )

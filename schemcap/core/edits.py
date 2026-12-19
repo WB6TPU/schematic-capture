@@ -168,12 +168,23 @@ def delete_items(sch: Schematic, comp_ids: Iterable[str], wire_ids: Iterable[str
 
 # -- properties -------------------------------------------------------------
 def set_properties(sch: Schematic, comp_id: str, *, refdes: str | None = None,
-                   props: dict[str, str] | None = None) -> None:
+                   props: dict[str, str] | None = None, shown: dict[str, bool] | None = None,
+                   symbols: SymbolSource | None = None) -> None:
+    """Set refdes and property values. ``shown`` maps property keys to whether
+    they are drawn next to the symbol; with ``symbols`` given, an entry equal to
+    the symbol's own default is dropped so the part follows the symbol again."""
     c = sch.components[comp_id]
     if refdes is not None:
         c.refdes = refdes.strip()
     if props:
         c.props.update({k: str(v) for k, v in props.items()})
+    if shown:
+        defaults = {p.key: p.show for p in symbols.get(c.symbol_id).props} if symbols else {}
+        for k, v in shown.items():
+            if defaults.get(k) == bool(v):
+                c.shown.pop(k, None)
+            else:
+                c.shown[k] = bool(v)
 
 
 # -- clipboard -----------------------------------------------------------------

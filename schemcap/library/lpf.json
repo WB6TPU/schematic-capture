@@ -1,0 +1,361 @@
+{
+  "id": "lpf",
+  "name": "Lowpass filter",
+  "category": "Filters",
+  "refPrefix": "X",
+  "description": "Lowpass filter block. Ideal two-port referenced to ground. For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -11,
+          -10
+        ],
+        [
+          -9.62,
+          -11.15
+        ],
+        [
+          -8.25,
+          -12.12
+        ],
+        [
+          -6.88,
+          -12.77
+        ],
+        [
+          -5.5,
+          -13
+        ],
+        [
+          -4.12,
+          -12.77
+        ],
+        [
+          -2.75,
+          -12.12
+        ],
+        [
+          -1.38,
+          -11.15
+        ],
+        [
+          0,
+          -10
+        ],
+        [
+          1.38,
+          -8.85
+        ],
+        [
+          2.75,
+          -7.88
+        ],
+        [
+          4.12,
+          -7.23
+        ],
+        [
+          5.5,
+          -7
+        ],
+        [
+          6.88,
+          -7.23
+        ],
+        [
+          8.25,
+          -7.88
+        ],
+        [
+          9.62,
+          -8.85
+        ],
+        [
+          11,
+          -10
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          -4
+        ],
+        [
+          5,
+          -16
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -11,
+          0
+        ],
+        [
+          -9.62,
+          -1.15
+        ],
+        [
+          -8.25,
+          -2.12
+        ],
+        [
+          -6.88,
+          -2.77
+        ],
+        [
+          -5.5,
+          -3
+        ],
+        [
+          -4.12,
+          -2.77
+        ],
+        [
+          -2.75,
+          -2.12
+        ],
+        [
+          -1.38,
+          -1.15
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1.38,
+          1.15
+        ],
+        [
+          2.75,
+          2.12
+        ],
+        [
+          4.12,
+          2.77
+        ],
+        [
+          5.5,
+          3
+        ],
+        [
+          6.88,
+          2.77
+        ],
+        [
+          8.25,
+          2.12
+        ],
+        [
+          9.62,
+          1.15
+        ],
+        [
+          11,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          6
+        ],
+        [
+          5,
+          -6
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -11,
+          10
+        ],
+        [
+          -9.62,
+          8.85
+        ],
+        [
+          -8.25,
+          7.88
+        ],
+        [
+          -6.88,
+          7.23
+        ],
+        [
+          -5.5,
+          7
+        ],
+        [
+          -4.12,
+          7.23
+        ],
+        [
+          -2.75,
+          7.88
+        ],
+        [
+          -1.38,
+          8.85
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1.38,
+          11.15
+        ],
+        [
+          2.75,
+          12.12
+        ],
+        [
+          4.12,
+          12.77
+        ],
+        [
+          5.5,
+          13
+        ],
+        [
+          6.88,
+          12.77
+        ],
+        [
+          8.25,
+          12.12
+        ],
+        [
+          9.62,
+          11.15
+        ],
+        [
+          11,
+          10
+        ]
+      ],
+      "fill": false
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "f0",
+      "label": "-3 dB cut-off frequency",
+      "default": "1G",
+      "unit": "Hz",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "order",
+      "label": "Filter order",
+      "default": "3",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "type",
+      "label": "Response",
+      "default": "Butterworth",
+      "choices": [
+        "Butterworth",
+        "Chebyshev",
+        "Bessel"
+      ]
+    },
+    {
+      "key": "ripple",
+      "label": "Passband ripple (Chebyshev)",
+      "default": "0.5",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "z0",
+      "label": "Reference impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

@@ -53,7 +53,7 @@ package under `schemcap/` stays the code to edit.
 | Delete | Del or Backspace |
 | Undo / redo | Ctrl+Z / Ctrl+Y |
 | Copy / paste / duplicate | Ctrl+C / Ctrl+V / Ctrl+D (pasted parts get new designators) |
-| Edit properties | Double-click a part, or use the Properties panel |
+| Edit properties | Double-click a part for its pop-up editor, or use the Properties panel. Tick a property to show its value on the schematic. |
 | Renumber parts | Edit > Annotate (top to bottom, left to right) |
 | Zoom / pan | Mouse wheel, middle-drag; F fits everything |
 | Check the circuit | F7 (Netlist > Run Checks) |
@@ -82,7 +82,7 @@ Two writers are built in; more can be added in `schemcap/core/writers.py`.
 - **JSON circuit** (`.json`): the neutral description the custom Python solver
   reads. Every part is included, including RF parts that have no SPICE
   equivalent (microstrip, coupled lines, couplers, S-parameter blocks,
-  attenuators, ideal transformers, baluns and S1P to S8P blocks). See
+  attenuators, ideal transformers, baluns, filter blocks and S1P to S8P blocks). See
   [docs/circuit-format.md](docs/circuit-format.md).
 
 From the command line, or from the solver's Python code:
@@ -105,10 +105,11 @@ circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 
 ## Symbol library
 
-77 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+91 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors (including a diode bridge), an ideal op-amp, switch, ground,
 power and net labels, 13 RF parts, S-parameter blocks for 1 to 8 ports
-(S1P to S8P, under their own S-Parameters heading), and logic parts. To add a symbol, drop a JSON file in
+(S1P to S8P, under their own S-Parameters heading), lowpass, highpass, bandpass and bandstop
+filter blocks (under Filters), and logic parts. To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
 
 The **Logic** heading has AND, NAND, OR, NOR, XOR and XNOR gates in 2-, 3- and

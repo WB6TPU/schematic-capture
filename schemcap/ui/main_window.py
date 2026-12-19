@@ -49,7 +49,7 @@ from ..core.writers import TemplateError, writers
 from . import userlib
 from .items import ComponentItem, JunctionItem, WireItem
 from .palette import SID_ROLE, SymbolPalette
-from .properties import PropertyPanel
+from .properties import PropertyDialog, PropertyPanel
 from .scene import PLACE, SELECT, WIRE, SchematicScene
 from .symbol_editor import SymbolEditor
 from .view import SchematicView
@@ -144,6 +144,7 @@ class MainWindow(QMainWindow):
 
         self._add_dock("Symbols", self.palette, Qt.LeftDockWidgetArea)
         self.props_dock = self._add_dock("Properties", self.props, Qt.RightDockWidgetArea)
+        self._prop_dialog: PropertyDialog | None = None
         self._add_dock("Simulation", self.directives, Qt.RightDockWidgetArea)
         self.issues_dock = self._add_dock("Checks", self.issues, Qt.BottomDockWidgetArea)
         self.issues_dock.hide()
@@ -327,10 +328,14 @@ class MainWindow(QMainWindow):
         self.view.setFocus()
 
     def _edit_component(self, cid: str) -> None:
-        self.props_dock.show()
-        self.props_dock.raise_()
-        self.props.show_components([cid])
-        self.props.focus_first_field()
+        """Double-click: open the pop-up property editor for that part."""
+        if self._prop_dialog is not None:
+            self._prop_dialog.close()
+        dlg = PropertyDialog(self.doc, cid, self)
+        dlg.finished.connect(lambda *_: setattr(self, "_prop_dialog", None))
+        self._prop_dialog = dlg
+        dlg.show()
+        dlg.panel.focus_first_field()
 
     def _cut(self) -> None:
         if self.scene.copy_selection():

@@ -185,6 +185,47 @@ def test_property_panel_choice_field(win):
     assert comps(win)[0].props["state"] == "open"
 
 
+def test_property_panel_show_checkbox(win):
+    win.scene.start_place("bpf")
+    click(win, (0, 0))
+    win.act_escape.trigger()
+    win.scene.select_ids([comps(win)[0].id])
+    assert isinstance(win.props._fields["type"], QComboBox)
+    order, f0 = win.props._show["order"], win.props._show["f0"]
+    assert not order.isChecked() and f0.isChecked()
+    order.click()
+    f0.click()
+    c = comps(win)[0]
+    assert c.shown == {"order": True, "f0": False}
+    item = win.scene._comp_items[c.id]
+    assert "order=3" in item._lines and not any(t.startswith("f0=") for t in item._lines)
+    order.click()  # back to the symbol's default: the override goes away
+    assert comps(win)[0].shown == {"f0": False}
+    for _ in range(3):
+        win.act_undo.trigger()
+    assert comps(win)[0].shown == {} and win.props._show["f0"].isChecked()
+
+
+def test_double_click_opens_property_dialog(win, qtbot):
+    win.scene.start_place("lpf")
+    click(win, (0, 0))
+    win.act_escape.trigger()
+    _send(win, QEvent.MouseButtonDblClick, (0, 0))
+    dlg = win._prop_dialog
+    assert dlg is not None and dlg.isVisible()
+    f0 = dlg.panel._fields["f0"]
+    f0.setText("2.4G")
+    f0.editingFinished.emit()
+    dlg.panel._show["order"].click()
+    c = comps(win)[0]
+    assert c.props["f0"] == "2.4G" and c.shown == {"order": True}
+    assert win.props._fields["f0"].text() == "2.4G"  # the docked panel follows
+    win.act_undo.trigger()
+    win.act_undo.trigger()
+    win.act_undo.trigger()  # undo the placement: the dialog closes itself
+    assert win._prop_dialog is None and not comps(win)
+
+
 def test_copy_paste_and_annotate(win):
     win.scene.start_place("resistor")
     click(win, (200, 0))

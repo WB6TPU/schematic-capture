@@ -71,7 +71,7 @@ with `--library`). The file name does not matter; `id` must be unique.
 | `default` | Value for new parts |
 | `numeric` | Validated as engineering notation (4.7k, 100n, 2.2Meg) |
 | `required` | Checks report an error when empty |
-| `show` | Displayed next to the symbol on the canvas |
+| `show` | Displayed next to the symbol on the canvas by default. Each placed part can override this with the tick box beside the property; the override is saved in the schematic as `"show": {"<key>": true/false}` on that component. |
 | `choices` | List of allowed values; shown as a drop-down |
 
 ## SPICE templates

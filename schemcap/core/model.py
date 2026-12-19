@@ -32,6 +32,9 @@ class Component:
     mirror: bool = False
     props: dict[str, str] = field(default_factory=dict)
     id: str = field(default_factory=new_id)
+    # Per-part override of which properties are drawn next to the symbol
+    # (property key -> shown). Keys not listed follow the symbol's "show" flag.
+    shown: dict[str, bool] = field(default_factory=dict)
 
     def pin_position(self, sym: SymbolDef, number: int) -> Point:
         p = sym.pin(number)
@@ -50,7 +53,12 @@ class Component:
             "mirror": self.mirror,
             "refdes": self.refdes,
             "props": dict(self.props),
+            **({"show": dict(self.shown)} if self.shown else {}),
         }
+
+    def is_shown(self, prop) -> bool:
+        """Whether property ``prop`` (a PropDef) is drawn in the schematic."""
+        return self.shown.get(prop.key, prop.show)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Component:
@@ -63,6 +71,7 @@ class Component:
             mirror=bool(d.get("mirror", False)),
             refdes=d.get("refdes", ""),
             props={k: str(v) for k, v in d.get("props", {}).items()},
+            shown={str(k): bool(v) for k, v in d.get("show", {}).items()},
         )
 
 

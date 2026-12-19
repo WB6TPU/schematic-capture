@@ -39,6 +39,10 @@ class Document:
     def subscribe(self, fn: Listener) -> None:
         self._listeners.append(fn)
 
+    def unsubscribe(self, fn: Listener) -> None:
+        if fn in self._listeners:
+            self._listeners.remove(fn)
+
     def _notify(self) -> None:
         for fn in list(self._listeners):
             fn()

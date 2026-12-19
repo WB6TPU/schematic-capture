@@ -444,3 +444,24 @@ def test_write_editable_copy(lib, tmp_path):
         write_editable_copy(lib, "diode", "resistor", tmp_path)
     with pytest.raises(SymbolError):
         write_editable_copy(lib, "diode", "bad id!", tmp_path)
+
+
+# -- per-part "show" overrides ----------------------------------------------------
+def test_shown_override_round_trip_and_defaults(lib):
+    sch = Schematic()
+    c = edits.place_component(sch, lib, "lpf", 0, 0)
+    assert c.refdes == "X1" and c.to_dict().get("show") is None
+    edits.set_properties(sch, c.id, shown={"order": True, "f0": False}, symbols=lib)
+    assert c.shown == {"order": True, "f0": False}
+    again = type(c).from_dict(json.loads(json.dumps(c.to_dict())))
+    assert again.shown == c.shown
+    edits.set_properties(sch, c.id, shown={"f0": True}, symbols=lib)
+    assert c.shown == {"order": True}
+
+
+def test_filter_blocks(lib):
+    for sid, band in (("lpf", False), ("hpf", False), ("bpf", True), ("bsf", True)):
+        sym = lib.get(sid)
+        assert sym.category == "Filters" and [p.name for p in sym.pins] == ["in", "out"]
+        keys = [p.key for p in sym.props]
+        assert ("bw" in keys) == band and {"f0", "order", "type", "z0"} <= set(keys)

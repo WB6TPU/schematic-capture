@@ -36,7 +36,7 @@ def label_lines(comp: Component, sym: SymbolDef) -> list[str]:
     if sym.tag:
         lines.append(sym.tag)
     for p in sym.props:
-        if not p.show:
+        if not comp.is_shown(p):
             continue
         val = comp.props.get(p.key, p.default)
         if not val:

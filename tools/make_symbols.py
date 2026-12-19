@@ -489,6 +489,50 @@ sym("coupler", "Directional coupler", "RF", "DC",
      prop("z0", "Impedance", "50", "Ω", numeric=True, required=True)],
     None, label_at=(0, -28), desc="For the custom solver (no SPICE line).")
 
+# -- filter blocks (behavioural, for the custom solver) --------------------------------
+# Three stacked sine waves stand for high, middle and low frequencies (top to
+# bottom); a slash through a wave marks a band the filter stops.
+def tilde(y, half_w=11, amp=3, steps=16):
+    pts = [(-half_w + 2 * half_w * k / steps, y - amp * math.sin(2 * math.pi * k / steps)) for k in range(steps + 1)]
+    return {"type": "poly", "points": [[r(x), r(yy)] for x, yy in pts], "fill": False}
+
+
+def filter_block(stopped):
+    g = [R(-20, -20, 40, 40), L((-40, 0), (-20, 0)), L((20, 0), (40, 0))]
+    for y, stop in zip((-10, 0, 10), stopped, strict=True):
+        g.append(tilde(y))
+        if stop:
+            g.append(L((-5, y + 6), (5, y - 6)))
+    return g
+
+
+def filter_props(f0_label, band):
+    ps = [prop("f0", f0_label, "1G", "Hz", numeric=True, required=True, show=True)]
+    if band:
+        ps.append(prop("bw", "Bandwidth", "100Meg", "Hz", numeric=True, required=True, show=True))
+    ps += [prop("order", "Filter order", "3", numeric=True, required=True),
+           prop("type", "Response", "Butterworth", choices=["Butterworth", "Chebyshev", "Bessel"]),
+           prop("ripple", "Passband ripple (Chebyshev)", "0.5", "dB", numeric=True),
+           prop("z0", "Reference impedance", "50", "Ω", numeric=True, required=True)]
+    return ps
+
+
+FILTER_PINS = [pin(1, "in", -40, 0), pin(2, "out", 40, 0)]
+FILTER_DESC = " Ideal two-port referenced to ground. For the custom solver (no SPICE line)."
+
+sym("lpf", "Lowpass filter", "Filters", "X", filter_block((True, True, False)), FILTER_PINS,
+    filter_props("-3 dB cut-off frequency", False), None, label_at=(0, -28),
+    desc="Lowpass filter block." + FILTER_DESC)
+sym("hpf", "Highpass filter", "Filters", "X", filter_block((False, True, True)), FILTER_PINS,
+    filter_props("-3 dB cut-off frequency", False), None, label_at=(0, -28),
+    desc="Highpass filter block." + FILTER_DESC)
+sym("bpf", "Bandpass filter", "Filters", "X", filter_block((True, False, True)), FILTER_PINS,
+    filter_props("Centre frequency", True), None, label_at=(0, -28),
+    desc="Bandpass filter block; bandwidth is between the -3 dB points." + FILTER_DESC)
+sym("bsf", "Bandstop filter", "Filters", "X", filter_block((False, True, False)), FILTER_PINS,
+    filter_props("Centre frequency", True), None, label_at=(0, -28),
+    desc="Bandstop (notch) filter block; bandwidth is between the -3 dB points." + FILTER_DESC)
+
 # -- microstrip (substrate-based, for the custom solver) ----------------------------
 # Strips are drawn filled like the microstrip line above. Every part names the
 # substrate it sits on through its "subst" property, which defaults to the

@@ -1,0 +1,158 @@
+{
+  "id": "triac",
+  "name": "Triac",
+  "category": "Semiconductors",
+  "refPrefix": "D",
+  "description": "Bidirectional thyristor. Conducts in either direction between MT2 and MT1 once the gate current (either polarity, relative to MT1) reaches Igt, and stays on until the current falls to about zero. Simulates in ngspice as two antiparallel two-transistor latches.",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -7
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -20,
+          -7
+        ],
+        [
+          20,
+          -7
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -20,
+          7
+        ],
+        [
+          20,
+          7
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -7
+        ],
+        [
+          0,
+          -7
+        ],
+        [
+          -10,
+          7
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          0,
+          7
+        ],
+        [
+          20,
+          7
+        ],
+        [
+          10,
+          -7
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          20
+        ],
+        [
+          -18,
+          20
+        ],
+        [
+          -13,
+          7
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "MT2",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "MT1",
+      "at": [
+        0,
+        30
+      ]
+    },
+    {
+      "number": 3,
+      "name": "G",
+      "at": [
+        -30,
+        20
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "Igt",
+      "label": "Gate trigger current",
+      "default": "50u",
+      "unit": "A",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "Q{refdes}_p1 {refdes}_g1 {refdes}_b1 {n1} {refdes}_pnp\nQ{refdes}_n1 {refdes}_b1 {refdes}_g1 {n2} {refdes}_npn\nB{refdes}_k1 {refdes}_g1 {n2} I=V({refdes}_g1,{n2})*{Igt}/0.65\nQ{refdes}_p2 {refdes}_g2 {refdes}_b2 {n2} {refdes}_pnp\nQ{refdes}_n2 {refdes}_b2 {refdes}_g2 {n1} {refdes}_npn\nB{refdes}_k2 {refdes}_g2 {n1} I=V({refdes}_g2,{n1})*{Igt}/0.65\nV{refdes}_s {n3} {refdes}_gi 0\nD{refdes}_g1 {refdes}_gi {n2} {refdes}_d\nD{refdes}_g2 {n2} {refdes}_gi {refdes}_d\nB{refdes}_1 {n2} {refdes}_g1 I=abs(i(V{refdes}_s))\nB{refdes}_2 {n1} {refdes}_g2 I=abs(i(V{refdes}_s))\n.model {refdes}_pnp PNP(BF=1 CJE=5p CJC=5p RB=10)\n.model {refdes}_npn NPN(BF=100 CJE=5p CJC=5p RB=10)\n.model {refdes}_d D(CJO=5p RS=1)"
+  }
+}

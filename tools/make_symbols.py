@@ -273,6 +273,76 @@ sym("led", "LED", "Semiconductors", "D",
     [model_prop("LED_RED")], "{refdes} {n1} {n2} {model}", label_at=(26, -10))
 
 
+# Thyristors. SPICE has no thyristor element, so each one expands to the
+# classic two-transistor latch (PNP + NPN) with its own .model lines. The
+# gate-cathode resistor sets the trigger current: the NPN turns on once the
+# gate current develops about 0.65 V across it.
+THY_MODELS = (".model {refdes}_pnp PNP(BF=1 CJE=5p CJC=5p RB=10)\n"
+              ".model {refdes}_npn NPN(BF=100 CJE=5p CJC=5p RB=10)\n"
+              ".model {refdes}_d D(CJO=5p RS=1)")
+
+
+def latch(tag, anode, cathode, gate, igt=None):
+    """Two-transistor SCR from ``anode`` to ``cathode`` with internal gate node
+    ``gate``. ``igt`` names the trigger-current property; without it the gate
+    resistor is a fixed 1k."""
+    if igt:  # conductance igt/0.65 V, written as a B source so no expression braces are needed
+        rgk = f"B{{refdes}}_k{tag} {gate} {cathode} I=V({gate},{cathode})*{{{igt}}}/0.65"
+    else:
+        rgk = f"R{{refdes}}_k{tag} {gate} {cathode} 1k"
+    return (f"Q{{refdes}}_p{tag} {gate} {{refdes}}_b{tag} {anode} {{refdes}}_pnp\n"
+            f"Q{{refdes}}_n{tag} {{refdes}}_b{tag} {gate} {cathode} {{refdes}}_npn\n"
+            f"{rgk}\n")
+
+
+def thyristor_body(gate_end=None):
+    """Two opposite triangles between two bars (diac/triac), optional gate lead
+    from pin (-30, 20) to ``gate_end`` on the lower bar."""
+    g = [L((0, -30), (0, -7)), L((-20, -7), (20, -7)), L((-20, 7), (20, 7)), L((0, 7), (0, 30)),
+         P((-20, -7), (0, -7), (-10, 7)), P((0, 7), (20, 7), (10, -7))]
+    if gate_end:
+        g.append(L((-30, 20), (-18, 20), gate_end))
+    return g
+
+
+sym("scr", "SCR (thyristor)", "Semiconductors", "D",
+    diode_body([L((-10, 8), (10, 8)), L((-30, 20), (-10, 20), (-3, 8))]),
+    [pin(1, "A", 0, -30), pin(2, "K", 0, 30), pin(3, "G", -30, 20)],
+    [prop("Igt", "Gate trigger current", "50u", "A", numeric=True, required=True, show=True)],
+    latch("", "{n1}", "{n2}", "{refdes}_g", "Igt")
+    + "R{refdes}_g {n3} {refdes}_g 10\n" + THY_MODELS,
+    desc="Silicon controlled rectifier. Conducts from anode to cathode once the gate current reaches "
+         "Igt and stays on until the anode current falls to about zero. Simulates in ngspice as a "
+         "two-transistor model.")
+
+sym("diac", "Diac", "Semiconductors", "D", thyristor_body(),
+    [pin(1, "MT2", 0, -30), pin(2, "MT1", 0, 30)],
+    [prop("Vbo", "Breakover voltage", "30", "V", numeric=True, required=True, show=True)],
+    latch("1", "{n1}", "{n2}", "{refdes}_g1") + latch("2", "{n2}", "{n1}", "{refdes}_g2")
+    # zener (BV = Vbo) -> 1.4 V offset -> blocking diode into each latch's gate, so the
+    # latch fires at Vbo: the offset cancels the blocking diode and gate junction drops.
+    + "".join(f"D{{refdes}}_z{k} {{refdes}}_m{k} {a} {{refdes}}_z\n"
+              f"V{{refdes}}_o{k} {{refdes}}_x{k} {{refdes}}_m{k} 1.4\n"
+              f"D{{refdes}}_b{k} {{refdes}}_x{k} {{refdes}}_g{k} {{refdes}}_d\n"
+              for k, a in (("1", "{n1}"), ("2", "{n2}")))
+    + THY_MODELS + "\n.model {refdes}_z D(BV={Vbo} CJO=5p RS=1)",
+    desc="Bidirectional trigger diode. Blocks until the voltage across it reaches Vbo in either "
+         "direction, then switches on until the current falls to about zero. Simulates in ngspice "
+         "as two antiparallel two-transistor latches fired by zener diodes.")
+
+sym("triac", "Triac", "Semiconductors", "D", thyristor_body((-13, 7)),
+    [pin(1, "MT2", 0, -30), pin(2, "MT1", 0, 30), pin(3, "G", -30, 20)],
+    [prop("Igt", "Gate trigger current", "50u", "A", numeric=True, required=True, show=True)],
+    latch("1", "{n1}", "{n2}", "{refdes}_g1", "Igt") + latch("2", "{n2}", "{n1}", "{refdes}_g2", "Igt")
+    + "V{refdes}_s {n3} {refdes}_gi 0\n"
+      "D{refdes}_g1 {refdes}_gi {n2} {refdes}_d\nD{refdes}_g2 {n2} {refdes}_gi {refdes}_d\n"
+      "B{refdes}_1 {n2} {refdes}_g1 I=abs(i(V{refdes}_s))\n"
+      "B{refdes}_2 {n1} {refdes}_g2 I=abs(i(V{refdes}_s))\n" + THY_MODELS,
+    desc="Bidirectional thyristor. Conducts in either direction between MT2 and MT1 once the gate "
+         "current (either polarity, relative to MT1) reaches Igt, and stays on until the current "
+         "falls to about zero. Simulates in ngspice as two antiparallel two-transistor latches.")
+
+
 def bridge_diode(anode, cathode, half_len=5.0, half_w=6.0):
     """Filled diode triangle plus bar centred on the edge from anode to cathode."""
     mx, my = (anode[0] + cathode[0]) / 2, (anode[1] + cathode[1]) / 2

@@ -55,7 +55,7 @@ def test_rc_lowpass_corner(lib, tmp_path):
     "resistor", "capacitor", "capacitor_pol", "inductor", "potentiometer", "transformer",
     "vdc", "idc", "vsin", "vpulse", "vpwl", "vcvs", "vccs", "cccs", "ccvs",
     "diode", "diode_bridge", "zener", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf",
-    "opamp", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode",
+    "opamp", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode", "scr", "diac", "triac",
     "inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
     *[f"{g}{n}" for g in ("and", "nand", "or", "nor", "xor", "xnor") for n in (2, 3, 4)],
 ]))
@@ -155,3 +155,43 @@ def test_diode_bridge_rectifies(lib, tmp_path):
     out = run(text, tmp_path)
     vals = {k: float(v) for k, v in re.findall(r"^(pos|neg)\s*=\s*([-+0-9.e]+)", out, re.M)}
     assert vals["pos"] > 8 and vals["neg"] > 8
+
+
+def _meas(out, names):
+    return {k: float(v) for k, v in re.findall(rf"^({'|'.join(names)})\s*=\s*([-+0-9.e]+)", out, re.M)}
+
+
+AC_LOAD = "V9 P9 0 SIN(0 50 50)\nR9 P9 P1 100\nR0 P2 0 1m\n"
+
+
+@pytest.mark.parametrize("sid,gate_v,fires", [
+    ("scr", 1.5, True), ("scr", 0.9, False),
+    ("triac", 1.5, True), ("triac", -1.5, True), ("triac", 0.9, False),
+])
+def test_thyristor_gate_trigger(lib, sid, gate_v, fires, tmp_path):
+    """50 V, 50 Hz through 100 Ω; a 100 µs gate pulse through 10 kΩ at 2 ms and 12 ms.
+    1.5 V gives about 90 µA (fires, Igt = 50 µA), 0.9 V about 30 µA (does not)."""
+    text = _logic_netlist(lib, sid, {}, "").replace(".end\n", "")
+    text = re.sub(r"^R[123] P[123] 0 1Meg\n", "", text, flags=re.M)
+    text += AC_LOAD + f"V8 P8 0 PULSE(0 {gate_v} 2m 1u 1u 100u 10m)\nR8 P8 P3 10k\n"
+    text += (".tran 10u 20m\n.control\nrun\nmeas tran pre find v(P1) at=1m\n"
+             "meas tran pos find v(P1) at=5m\nmeas tran neg find v(P1) at=15m\n.endc\n.end\n")
+    vals = _meas(run(text, tmp_path), ["pre", "pos", "neg"])
+    assert vals["pre"] > 10  # blocking before the first gate pulse
+    assert (abs(vals["pos"]) < 5) == fires  # latched after the pulse ended
+    if sid == "scr":
+        assert vals["neg"] < -40  # always blocks in reverse
+    else:
+        assert (abs(vals["neg"]) < 5) == fires
+
+
+def test_diac_breakover(lib, tmp_path):
+    text = _logic_netlist(lib, "diac", {}, "").replace(".end\n", "")
+    text = re.sub(r"^R[12] P[12] 0 1Meg\n", "", text, flags=re.M)
+    text += AC_LOAD.replace("R9 P9 P1 100", "R9 P9 P1 1k")
+    text += (".tran 10u 20m\n.control\nrun\nmeas tran hi max v(P1) from=0 to=10m\n"
+             "meas tran lo min v(P1) from=10m to=20m\nmeas tran on find v(P1) at=5m\n.endc\n.end\n")
+    vals = _meas(run(text, tmp_path), ["hi", "lo", "on"])
+    assert vals["hi"] == pytest.approx(30, abs=1.5) and vals["lo"] == pytest.approx(-30, abs=1.5)
+    assert abs(vals["on"]) < 5
+

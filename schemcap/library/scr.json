@@ -1,0 +1,127 @@
+{
+  "id": "scr",
+  "name": "SCR (thyristor)",
+  "category": "Semiconductors",
+  "refPrefix": "D",
+  "description": "Silicon controlled rectifier. Conducts from anode to cathode once the gate current reaches Igt and stays on until the anode current falls to about zero. Simulates in ngspice as a two-transistor model.",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -8
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -10,
+          -8
+        ],
+        [
+          10,
+          -8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          8
+        ],
+        [
+          10,
+          8
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          20
+        ],
+        [
+          -10,
+          20
+        ],
+        [
+          -3,
+          8
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "K",
+      "at": [
+        0,
+        30
+      ]
+    },
+    {
+      "number": 3,
+      "name": "G",
+      "at": [
+        -30,
+        20
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "Igt",
+      "label": "Gate trigger current",
+      "default": "50u",
+      "unit": "A",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "Q{refdes}_p {refdes}_g {refdes}_b {n1} {refdes}_pnp\nQ{refdes}_n {refdes}_b {refdes}_g {n2} {refdes}_npn\nB{refdes}_k {refdes}_g {n2} I=V({refdes}_g,{n2})*{Igt}/0.65\nR{refdes}_g {n3} {refdes}_g 10\n.model {refdes}_pnp PNP(BF=1 CJE=5p CJC=5p RB=10)\n.model {refdes}_npn NPN(BF=100 CJE=5p CJC=5p RB=10)\n.model {refdes}_d D(CJO=5p RS=1)"
+  }
+}

@@ -482,6 +482,22 @@ def test_system_blocks(lib):
     assert "multiplication" in lib.get("sys_math").props[0].choices
 
 
+def test_mixers(lib):
+    expect = {
+        "mixer": ["RF", "LO", "IF"],
+        "mixer_diff": ["RF+", "RF-", "LO+", "LO-", "IF+", "IF-"],
+        "mixer_diff_lo": ["RF", "LO+", "LO-", "IF"],
+        "mixer_diff_if": ["RF", "LO", "IF+", "IF-"],
+        "mixer_diff_rf": ["RF+", "RF-", "LO", "IF"],
+    }
+    for sid, names in expect.items():
+        sym = lib.get(sid)
+        assert sym.category == "RF" and sym.ref_prefix == "MX" and "spice" not in sym.netlist
+        assert [p.name for p in sym.pins] == names
+        assert [p.number for p in sym.pins] == list(range(1, len(names) + 1))
+        assert {"gain", "nf", "z0"} <= {p.key for p in sym.props}
+
+
 # -- text comments ---------------------------------------------------------------
 def test_notes_edit_and_round_trip(lib, tmp_path):
     sch = rc_lowpass(lib)

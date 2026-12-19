@@ -1,0 +1,133 @@
+{
+  "id": "diac",
+  "name": "Diac",
+  "category": "Semiconductors",
+  "refPrefix": "D",
+  "description": "Bidirectional trigger diode. Blocks until the voltage across it reaches Vbo in either direction, then switches on until the current falls to about zero. Simulates in ngspice as two antiparallel two-transistor latches fired by zener diodes.",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -7
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -20,
+          -7
+        ],
+        [
+          20,
+          -7
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -20,
+          7
+        ],
+        [
+          20,
+          7
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -7
+        ],
+        [
+          0,
+          -7
+        ],
+        [
+          -10,
+          7
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          0,
+          7
+        ],
+        [
+          20,
+          7
+        ],
+        [
+          10,
+          -7
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "MT2",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "MT1",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "Vbo",
+      "label": "Breakover voltage",
+      "default": "30",
+      "unit": "V",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "spice": "Q{refdes}_p1 {refdes}_g1 {refdes}_b1 {n1} {refdes}_pnp\nQ{refdes}_n1 {refdes}_b1 {refdes}_g1 {n2} {refdes}_npn\nR{refdes}_k1 {refdes}_g1 {n2} 1k\nQ{refdes}_p2 {refdes}_g2 {refdes}_b2 {n2} {refdes}_pnp\nQ{refdes}_n2 {refdes}_b2 {refdes}_g2 {n1} {refdes}_npn\nR{refdes}_k2 {refdes}_g2 {n1} 1k\nD{refdes}_z1 {refdes}_m1 {n1} {refdes}_z\nV{refdes}_o1 {refdes}_x1 {refdes}_m1 1.4\nD{refdes}_b1 {refdes}_x1 {refdes}_g1 {refdes}_d\nD{refdes}_z2 {refdes}_m2 {n2} {refdes}_z\nV{refdes}_o2 {refdes}_x2 {refdes}_m2 1.4\nD{refdes}_b2 {refdes}_x2 {refdes}_g2 {refdes}_d\n.model {refdes}_pnp PNP(BF=1 CJE=5p CJC=5p RB=10)\n.model {refdes}_npn NPN(BF=100 CJE=5p CJC=5p RB=10)\n.model {refdes}_d D(CJO=5p RS=1)\n.model {refdes}_z D(BV={Vbo} CJO=5p RS=1)"
+  }
+}

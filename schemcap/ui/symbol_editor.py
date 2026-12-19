@@ -19,6 +19,7 @@ from PySide6.QtGui import (
     QActionGroup,
     QBrush,
     QColor,
+    QGuiApplication,
     QKeySequence,
     QPainter,
     QPainterPath,
@@ -521,6 +522,7 @@ class SymbolEditor(QDialog):
         self.issues = QLabel()
         self.issues.setWordWrap(True)
         self.status = QLabel(TOOL_HINTS[SELECT])
+        self.status.setWordWrap(True)
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.save)
         buttons.rejected.connect(self.reject)
@@ -537,11 +539,12 @@ class SymbolEditor(QDialog):
         rl.setContentsMargins(0, 0, 0, 0)
         rl.addWidget(self.tabs, 1)
         rl.addWidget(self.issues)
-        split = QSplitter()
+        split = self.split = QSplitter()
         split.addWidget(left)
         split.addWidget(right)
-        split.setStretchFactor(0, 3)
-        split.setStretchFactor(1, 2)
+        # Tabs take about 36% of the width (was 40%), leaving more room for the canvas.
+        split.setStretchFactor(0, 16)
+        split.setStretchFactor(1, 9)
         lay = QVBoxLayout(self)
         lay.addWidget(split, 1)
         lay.addWidget(buttons)
@@ -549,7 +552,19 @@ class SymbolEditor(QDialog):
         self.set_tool(SELECT)
         self._load_forms()
         self._refresh()
+        self._fit_to_screen()
         self.fit()
+
+    def _fit_to_screen(self) -> None:
+        """Keep the first size within the screen (laptops are often 1366 or 1280 wide)."""
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        if screen is None:
+            return
+        avail = screen.availableGeometry()
+        self.resize(min(self.width(), int(avail.width() * 0.95)),
+                    min(self.height(), int(avail.height() * 0.9)))
+        width = self.width()
+        self.split.setSizes([round(width * 0.64), round(width * 0.36)])
 
     # -- side panels ---------------------------------------------------------------------
     def _symbol_tab(self) -> QWidget:
@@ -643,9 +658,13 @@ class SymbolEditor(QDialog):
     def _netlist_tab(self) -> QWidget:
         w = QWidget()
         lay = QVBoxLayout(w)
-        lay.addWidget(QLabel("SPICE template ({refdes}, {n1}… for pin nets, {key} for properties, "
-                             "[ … ] for optional parts, [[ ]] for literal brackets). Leave empty for a part "
-                             "that only goes to the JSON circuit. A JSON object picks a line by a property."))
+        # Long help texts wrap: an unwrapped label sets the panel's minimum width to the
+        # whole line, which pushed the dialog wider than a laptop screen.
+        intro = QLabel("SPICE template ({refdes}, {n1}… for pin nets, {key} for properties, "
+                       "[ … ] for optional parts, [[ ]] for literal brackets). Leave empty for a part "
+                       "that only goes to the JSON circuit. A JSON object picks a line by a property.")
+        intro.setWordWrap(True)
+        lay.addWidget(intro)
         self.f_spice = QPlainTextEdit()
         self.f_spice.setPlaceholderText("{refdes} {n1} {n2} {value}")
         font = self.f_spice.font()
@@ -653,7 +672,9 @@ class SymbolEditor(QDialog):
         self.f_spice.setFont(font)
         self.f_spice.textChanged.connect(self._spice_changed)
         lay.addWidget(self.f_spice, 1)
-        lay.addWidget(QLabel("Preview for one part (pin N on net N<N>, default property values):"))
+        preview_label = QLabel("Preview for one part (pin N on net N<N>, default property values):")
+        preview_label.setWordWrap(True)
+        lay.addWidget(preview_label)
         self.spice_preview = QPlainTextEdit(readOnly=True)
         self.spice_preview.setFont(font)
         self.spice_preview.setMaximumHeight(110)

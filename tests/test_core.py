@@ -378,7 +378,8 @@ def test_logic_gates(lib, gid, n):
     assert f"d_{gid}(" in text and "[" in text
 
 
-@pytest.mark.parametrize("sid", ["inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff"])
+@pytest.mark.parametrize("sid", ["inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_buffer_diff",
+                                 "schmitt_inverter", "dff", "srff", "jkff"])
 def test_other_logic_symbols(lib, sid):
     sym = lib.get(sid)
     assert sym.category == "Logic"
@@ -496,6 +497,32 @@ def test_mixers(lib):
         assert [p.name for p in sym.pins] == names
         assert [p.number for p in sym.pins] == list(range(1, len(names) + 1))
         assert {"gain", "nf", "z0"} <= {p.key for p in sym.props}
+
+
+def test_rf_amplifiers(lib):
+    expect = {
+        "rf_amp": ["in", "out"],
+        "rf_amp_diff_out": ["in", "out+", "out-"],
+        "rf_amp_diff_in": ["in+", "in-", "out"],
+        "rf_amp_diff": ["in+", "in-", "out+", "out-"],
+    }
+    for sid, names in expect.items():
+        sym = lib.get(sid)
+        assert sym.category == "RF" and sym.ref_prefix == "A" and "spice" not in sym.netlist
+        assert [p.name for p in sym.pins] == names
+        assert [p.number for p in sym.pins] == list(range(1, len(names) + 1))
+        assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
+        assert {"gain", "nf", "z0"} <= {p.key for p in sym.props}
+
+
+def test_differential_opamp(lib):
+    sym = lib.get("opamp_diff")
+    assert [p.name for p in sym.pins] == ["+", "-", "out+", "out-"]
+    assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
+    sch = Schematic()
+    edits.place_component(sch, lib, "opamp_diff", 0, 0)
+    text = get_writer("spice").write(build_circuit(sch, lib))
+    assert "VU1cm U1_cm 0 0" in text and text.count("EU1") == 3
 
 
 # -- text comments ---------------------------------------------------------------

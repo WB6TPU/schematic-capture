@@ -1,0 +1,165 @@
+{
+  "id": "rf_amp_diff_in",
+  "name": "RF amplifier, differential input",
+  "category": "RF",
+  "refPrefix": "A",
+  "description": "RF amplifier, differential input, single-ended output. Ports are referenced to ground (single-ended) or to each other (differential). For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -32
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -25
+        ],
+        [
+          -20,
+          25
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -14,
+        -10
+      ],
+      "text": "+",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -14,
+        10
+      ],
+      "text": "−",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in+",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in-",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "gain",
+      "label": "Gain",
+      "default": "20",
+      "unit": "dB",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "nf",
+      "label": "Noise figure",
+      "default": "3",
+      "unit": "dB",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "op1db",
+      "label": "Output P1dB",
+      "default": "15",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "oip3",
+      "label": "Output IP3",
+      "default": "25",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "isolation",
+      "label": "Reverse isolation",
+      "default": "30",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "z0",
+      "label": "Port impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

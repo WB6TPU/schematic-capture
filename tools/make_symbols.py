@@ -431,6 +431,26 @@ sym("opamp", "Op-amp (ideal)", "Other", "U",
     "E{refdes} {n3} 0 {n1} {n2} {gain}", label_at=(10, -30),
     desc="Ideal voltage-controlled amplifier; output is referenced to ground.")
 
+# Fully differential op-amp: the usual triangle with two outputs on the sloped
+# edges. out+ sits on the same side as the inverting input, so feedback runs
+# straight across each half. Half the input difference drives each output,
+# around a common-mode level set by the "vocm" property.
+_FDA_X = 30 - 55 * 10 / 35  # sloped edge at y = +-10
+sym("opamp_diff", "Op-amp, differential output", "Other", "U",
+    [P((-25, -35), (-25, 35), (30, 0), fill=False), L((-40, -20), (-25, -20)), L((-40, 20), (-25, 20)),
+     L((r(_FDA_X), -10), (40, -10)), L((r(_FDA_X), 10), (40, 10)),
+     T(-18, -20, "−", 11), T(-18, 20, "+", 11), T(6, -10, "+", 9), T(6, 10, "−", 9)],
+    [pin(1, "+", -40, 20), pin(2, "-", -40, -20), pin(3, "out+", 40, -10), pin(4, "out-", 40, 10)],
+    [prop("gain", "Open-loop gain (differential)", "1e6", "V/V", numeric=True, required=True),
+     prop("vocm", "Output common-mode voltage", "0", "V", numeric=True, required=True)],
+    "E{refdes}h {refdes}_h 0 {n1} {n2} 0.5\n"
+    "V{refdes}cm {refdes}_cm 0 {vocm}\n"
+    "E{refdes}p {n3} {refdes}_cm {refdes}_h 0 {gain}\n"
+    "E{refdes}n {refdes}_cm {n4} {refdes}_h 0 {gain}",
+    label_at=(10, -30),
+    desc="Ideal fully differential amplifier: out+ minus out- is the gain times (+ minus -), "
+         "centred on the output common-mode voltage (referenced to ground).")
+
 sym("switch", "Switch", "Other", "S",
     [L((0, -30), (0, -10)), C(0, -10, 2, True), L((0, -10), (12, 8)), C(0, 10, 2, True), L((0, 10), (0, 30))],
     TWO_PIN,
@@ -621,6 +641,47 @@ mixer("mixer_diff", "Mixer, differential", ("RF", "LO", "IF"), "Mixer, different
 mixer("mixer_diff_lo", "Mixer, differential LO", ("LO",), "Mixer with a differential LO; RF and IF single-ended.")
 mixer("mixer_diff_if", "Mixer, differential IF", ("IF",), "Mixer with a differential IF; RF and LO single-ended.")
 mixer("mixer_diff_rf", "Mixer, differential RF", ("RF",), "Mixer with a differential RF; LO and IF single-ended.")
+
+
+# -- RF amplifiers (behavioural, for the custom solver) ---------------------------------
+# A triangle pointing right. A single-ended port has one lead on the centre
+# line; a differential port has two leads 20 apart, marked + (top) and −.
+def rf_amp(id, name, diff_in, diff_out, desc):
+    g = [P((-20, -25), (-20, 25), (30, 0), fill=False)]
+    pins = []
+    if diff_in:
+        g += [L((-40, -10), (-20, -10)), L((-40, 10), (-20, 10)), T(-14, -10, "+", 7), T(-14, 10, "−", 7)]
+        pins += [pin(0, "in+", -40, -10), pin(0, "in-", -40, 10)]
+    else:
+        g.append(L((-40, 0), (-20, 0)))
+        pins.append(pin(0, "in", -40, 0))
+    if diff_out:
+        edge = r(30 - 50 * 10 / 25)  # sloped edge at y = +-10
+        g += [L((edge, -10), (40, -10)), L((edge, 10), (40, 10)), T(1, -10, "+", 7), T(1, 10, "−", 7)]
+        pins += [pin(0, "out+", 40, -10), pin(0, "out-", 40, 10)]
+    else:
+        g.append(L((30, 0), (40, 0)))
+        pins.append(pin(0, "out", 40, 0))
+    for n, p in enumerate(pins, 1):
+        p["number"] = n
+    sym(id, name, "RF", "A", g, pins,
+        [prop("gain", "Gain", "20", "dB", numeric=True, required=True, show=True),
+         prop("nf", "Noise figure", "3", "dB", numeric=True, required=True),
+         prop("op1db", "Output P1dB", "15", "dBm", numeric=True),
+         prop("oip3", "Output IP3", "25", "dBm", numeric=True),
+         prop("isolation", "Reverse isolation", "30", "dB", numeric=True),
+         prop("z0", "Port impedance", "50", "Ω", numeric=True, required=True)],
+        None, label_at=(0, -32),
+        desc=desc + " Ports are referenced to ground (single-ended) or to each other (differential)."
+             " For the custom solver (no SPICE line).")
+
+
+rf_amp("rf_amp", "RF amplifier", False, False, "RF amplifier, single-ended input and output.")
+rf_amp("rf_amp_diff_out", "RF amplifier, differential output", False, True,
+       "RF amplifier, single-ended input, differential output.")
+rf_amp("rf_amp_diff_in", "RF amplifier, differential input", True, False,
+       "RF amplifier, differential input, single-ended output.")
+rf_amp("rf_amp_diff", "RF amplifier, differential", True, True, "RF amplifier, differential input and output.")
 
 
 # -- filter blocks (behavioural, for the custom solver) --------------------------------
@@ -1065,9 +1126,9 @@ def schmitt_props():
             prop("vdd", "Output high level", "5", "V", numeric=True, required=True)]
 
 
-def schmitt_spice(lo, hi):
-    return ("A{refdes} {n1} {n2} {refdes}_h\n"
-            ".model {refdes}_h hyst(in_low={vlo} in_high={vhi} hyst={hyst} "
+def schmitt_spice(lo, hi, out="{n2}", tag=""):
+    return (f"A{{refdes}}{tag} {{n1}} {out} {{refdes}}_h{tag}\n"
+            f".model {{refdes}}_h{tag} hyst(in_low={{vlo}} in_high={{vhi}} hyst={{hyst}} "
             f"out_lower_limit={lo} out_upper_limit={hi} input_domain=0.01 fraction=TRUE)")
 
 
@@ -1077,6 +1138,17 @@ sym("schmitt_buffer", "Schmitt buffer", "Logic", "U", triangle(False, True), BUF
     schmitt_spice("0", "{vdd}"), label_at=(0, -20), desc="Non-inverting Schmitt trigger. " + SCHMITT_DESC)
 sym("schmitt_inverter", "Schmitt inverter", "Logic", "U", triangle(True, True), BUF_PINS, schmitt_props(),
     schmitt_spice("{vdd}", "0"), label_at=(0, -20), desc="Inverting Schmitt trigger. " + SCHMITT_DESC)
+
+# Schmitt buffer with complementary outputs: "out" (top) follows in, "~out"
+# (bottom, with the bubble) is its inverse. Same triangle as inverter_diff.
+sym("schmitt_buffer_diff", "Schmitt buffer, differential output", "Logic", "U",
+    [L((-40, 0), (-20, 0)), P((-20, -20), (-20, 20), (20, 0), fill=False),
+     L((-17, 4), (-9, 4), (-9, -4)), L((-13, 4), (-13, -4), (-5, -4)),  # hysteresis loop glyph
+     L((0, -10), (40, -10)), C(6.7, 10, 3), L((9.7, 10), (40, 10))],  # bubble touches the sloped edge
+    [pin(1, "in", -40, 0), pin(2, "out", 40, -10), pin(3, "~out", 40, 10)], schmitt_props(),
+    schmitt_spice("0", "{vdd}") + "\n" + schmitt_spice("{vdd}", "0", "{n3}", "b"),
+    label_at=(0, -30), desc="Schmitt trigger with complementary outputs from a single-ended input: "
+                           "out follows in, ~out (bubble) is its inverse. " + SCHMITT_DESC)
 
 
 def flipflop(fid, name, model, inputs, desc):

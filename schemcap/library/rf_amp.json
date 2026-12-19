@@ -1,0 +1,124 @@
+{
+  "id": "rf_amp",
+  "name": "RF amplifier",
+  "category": "RF",
+  "refPrefix": "A",
+  "description": "RF amplifier, single-ended input and output. Ports are referenced to ground (single-ended) or to each other (differential). For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -32
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -25
+        ],
+        [
+          -20,
+          25
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          30,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "gain",
+      "label": "Gain",
+      "default": "20",
+      "unit": "dB",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "nf",
+      "label": "Noise figure",
+      "default": "3",
+      "unit": "dB",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "op1db",
+      "label": "Output P1dB",
+      "default": "15",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "oip3",
+      "label": "Output IP3",
+      "default": "25",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "isolation",
+      "label": "Reverse isolation",
+      "default": "30",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "z0",
+      "label": "Port impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

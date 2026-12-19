@@ -1,0 +1,91 @@
+{
+  "id": "sys_freq_shift",
+  "name": "Frequency shift",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Shifts the signal spectrum by a fixed frequency. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -15,
+        -15
+      ],
+      "size": [
+        30,
+        30
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -15,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          15,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        0
+      ],
+      "text": "Δf",
+      "size": 10,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "shift",
+      "label": "Frequency shift",
+      "default": "1",
+      "unit": "Hz",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

@@ -1,0 +1,123 @@
+{
+  "id": "sys_ber",
+  "name": "BER meter",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Compares received bits (rx) with the reference bits (ref) and outputs the bit error rate. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -15,
+          -15
+        ],
+        [
+          6,
+          -15
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          6,
+          15
+        ],
+        [
+          -15,
+          15
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          -10
+        ],
+        [
+          -15,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          10
+        ],
+        [
+          -15,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          16,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -3,
+        0
+      ],
+      "text": "BER",
+      "size": 7,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "ref",
+      "at": [
+        -30,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "rx",
+      "at": [
+        -30,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "ber",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "skip",
+      "label": "Bits ignored at start",
+      "default": "0",
+      "numeric": true
+    }
+  ],
+  "netlist": {}
+}

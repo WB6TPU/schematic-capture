@@ -1,0 +1,146 @@
+{
+  "id": "sys_noise",
+  "name": "Noise generator",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Adds white Gaussian noise to the signal. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -15,
+        -15
+      ],
+      "size": [
+        30,
+        30
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -15,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          15,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -10,
+          0
+        ],
+        [
+          -8.57,
+          6
+        ],
+        [
+          -7.14,
+          -4
+        ],
+        [
+          -5.71,
+          3
+        ],
+        [
+          -4.29,
+          -7
+        ],
+        [
+          -2.86,
+          8
+        ],
+        [
+          -1.43,
+          -2
+        ],
+        [
+          0,
+          -6
+        ],
+        [
+          1.43,
+          5
+        ],
+        [
+          2.86,
+          -5
+        ],
+        [
+          4.29,
+          2
+        ],
+        [
+          5.71,
+          -8
+        ],
+        [
+          7.14,
+          7
+        ],
+        [
+          8.57,
+          -3
+        ],
+        [
+          10,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vn",
+      "label": "Noise voltage density",
+      "default": "1e-9",
+      "unit": "V/√Hz",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

@@ -1,0 +1,209 @@
+{
+  "id": "sys_pulse_shaper",
+  "name": "Pulse shaper",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Filters a symbol stream with the chosen pulse shape. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -15,
+        -15
+      ],
+      "size": [
+        30,
+        30
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -15,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          15,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          8
+        ],
+        [
+          12,
+          8
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -7,
+          8
+        ],
+        [
+          -6.42,
+          7.73
+        ],
+        [
+          -5.83,
+          6.93
+        ],
+        [
+          -5.25,
+          5.66
+        ],
+        [
+          -4.67,
+          4
+        ],
+        [
+          -4.08,
+          2.07
+        ],
+        [
+          -3.5,
+          0
+        ],
+        [
+          -2.92,
+          -2.07
+        ],
+        [
+          -2.33,
+          -4
+        ],
+        [
+          -1.75,
+          -5.66
+        ],
+        [
+          -1.17,
+          -6.93
+        ],
+        [
+          -0.58,
+          -7.73
+        ],
+        [
+          0,
+          -8
+        ],
+        [
+          0.58,
+          -7.73
+        ],
+        [
+          1.17,
+          -6.93
+        ],
+        [
+          1.75,
+          -5.66
+        ],
+        [
+          2.33,
+          -4
+        ],
+        [
+          2.92,
+          -2.07
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          4.08,
+          2.07
+        ],
+        [
+          4.67,
+          4
+        ],
+        [
+          5.25,
+          5.66
+        ],
+        [
+          5.83,
+          6.93
+        ],
+        [
+          6.42,
+          7.73
+        ],
+        [
+          7,
+          8
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "shape",
+      "label": "Pulse shape",
+      "default": "cosine",
+      "required": true,
+      "show": true,
+      "choices": [
+        "cosine",
+        "root_cosine",
+        "gaussian",
+        "rectangular"
+      ]
+    },
+    {
+      "key": "rolloff",
+      "label": "Roll-off factor (cosine) or BT (gaussian)",
+      "default": "0.35",
+      "numeric": true
+    }
+  ],
+  "netlist": {}
+}

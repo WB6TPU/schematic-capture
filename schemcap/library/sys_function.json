@@ -1,0 +1,100 @@
+{
+  "id": "sys_function",
+  "name": "Functional block",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Applies a function to each sample of the signal. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -15,
+        -15
+      ],
+      "size": [
+        30,
+        30
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -15,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          15,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        0
+      ],
+      "text": "ƒ",
+      "size": 12,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "Func",
+      "label": "Function",
+      "default": "magnitude",
+      "required": true,
+      "show": true,
+      "choices": [
+        "magnitude",
+        "phase",
+        "real",
+        "imaginary",
+        "conjugate",
+        "square",
+        "sqrt",
+        "log10",
+        "exp"
+      ]
+    }
+  ],
+  "netlist": {}
+}

@@ -1,0 +1,143 @@
+{
+  "id": "sys_math",
+  "name": "Math operation",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Adds, subtracts (a - b) or multiplies two signals. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -15,
+          -15
+        ],
+        [
+          6,
+          -15
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          6,
+          15
+        ],
+        [
+          -15,
+          15
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          -10
+        ],
+        [
+          -15,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          10
+        ],
+        [
+          -15,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          16,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "rect",
+      "at": [
+        -6.5,
+        -1.5
+      ],
+      "size": [
+        9,
+        3
+      ],
+      "fill": true
+    },
+    {
+      "type": "rect",
+      "at": [
+        -3.5,
+        -4.5
+      ],
+      "size": [
+        3,
+        9
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "a",
+      "at": [
+        -30,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "b",
+      "at": [
+        -30,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "Op",
+      "label": "Operation",
+      "default": "addition",
+      "required": true,
+      "show": true,
+      "choices": [
+        "addition",
+        "subtraction",
+        "multiplication"
+      ]
+    }
+  ],
+  "netlist": {}
+}

@@ -1,0 +1,134 @@
+{
+  "id": "sys_iqmod",
+  "name": "IQ modulator",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Combines in-phase and quadrature baseband signals into one complex signal. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -15,
+          -15
+        ],
+        [
+          6,
+          -15
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          6,
+          15
+        ],
+        [
+          -15,
+          15
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          -10
+        ],
+        [
+          -15,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          10
+        ],
+        [
+          -15,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          16,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -3,
+        0
+      ],
+      "text": "IQ",
+      "size": 8,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "I",
+      "at": [
+        -30,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Q",
+      "at": [
+        -30,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "I",
+      "label": "I/Q amplitude ratio",
+      "default": "1",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "Q",
+      "label": "I/Q phase error",
+      "default": "0",
+      "unit": "deg",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

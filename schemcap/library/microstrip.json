@@ -1,7 +1,7 @@
 {
   "id": "microstrip",
   "name": "Microstrip line",
-  "category": "RF",
+  "category": "Microstrip",
   "refPrefix": "TL",
   "description": "Physical microstrip; for the custom solver (no SPICE line).",
   "labelAt": [

@@ -1,0 +1,239 @@
+{
+  "id": "mcross",
+  "name": "Microstrip cross",
+  "category": "Microstrip",
+  "refPrefix": "MS",
+  "description": "Four-way crossing; pins go left, top, right, bottom. Refers to a substrate block by name. For the custom solver (no SPICE line).",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -5
+        ],
+        [
+          -5,
+          -5
+        ],
+        [
+          -5,
+          -20
+        ],
+        [
+          5,
+          -20
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          20,
+          -5
+        ],
+        [
+          20,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          20
+        ],
+        [
+          -5,
+          20
+        ],
+        [
+          -5,
+          5
+        ],
+        [
+          -20,
+          5
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -26,
+        6
+      ],
+      "text": "1",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -5,
+        -26
+      ],
+      "text": "2",
+      "size": 7,
+      "anchor": "r"
+    },
+    {
+      "type": "text",
+      "at": [
+        26,
+        -6
+      ],
+      "text": "3",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        5,
+        26
+      ],
+      "text": "4",
+      "size": 7,
+      "anchor": "l"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        -30
+      ]
+    },
+    {
+      "number": 3,
+      "name": "3",
+      "at": [
+        30,
+        0
+      ]
+    },
+    {
+      "number": 4,
+      "name": "4",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "subst",
+      "label": "Substrate",
+      "default": "Subst1",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "w1",
+      "label": "Width at pin 1",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "w2",
+      "label": "Width at pin 2",
+      "default": "2m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "w3",
+      "label": "Width at pin 3",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "w4",
+      "label": "Width at pin 4",
+      "default": "2m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

@@ -47,6 +47,7 @@ with `--library`). The file name does not matter; `id` must be unique.
 | `tag` | Optional short type marker shown with the labels (for example `PIN`, `BALUN`) |
 | `graphics` | Drawing primitives, below |
 | `pins` | `number` (used in templates as `{n1}`…), `name`, `at` |
+| `pinless` | Optional, `true` for an element with no pins at all, such as a substrate definition that other parts refer to by name. Without it a symbol needs at least one pin. |
 | `props` | Editable properties, below |
 | `netlist.spice` | SPICE template, or omit for parts only the JSON writer handles |
 

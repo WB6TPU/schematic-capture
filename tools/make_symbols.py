@@ -81,10 +81,13 @@ def prop(key, label, default="", unit="", numeric=False, required=False, show=Fa
 SYMBOLS: list[dict] = []
 
 
-def sym(id, name, category, ref, graphics, pins, props=(), spice=None, label_at=(14, -10), kind=None, desc="", tag=""):
+def sym(id, name, category, ref, graphics, pins, props=(), spice=None, label_at=(14, -10), kind=None, desc="", tag="",
+        pinless=False):
     d = {"id": id, "name": name, "category": category, "refPrefix": ref}
     if kind:
         d["kind"] = kind
+    if pinless:
+        d["pinless"] = True
     if desc:
         d["description"] = desc
     if tag:
@@ -400,7 +403,7 @@ sym("tline", "Transmission line (ideal)", "RF", "TL",
      prop("td", "Delay", "1n", "s", numeric=True, required=True, show=True)],
     "{refdes} {n1} {n2} {n3} {n4} Z0={z0} TD={td}", label_at=(0, -22))
 
-sym("microstrip", "Microstrip line", "RF", "TL",
+sym("microstrip", "Microstrip line", "Microstrip", "TL",
     [L((-40, 0), (-20, 0)), R(-20, -5, 40, 10, True), L((20, 0), (40, 0))],
     [pin(1, "1", -40, 0), pin(2, "2", 40, 0)],
     [prop("w", "Width", "3m", "m", numeric=True, required=True, show=True),
@@ -485,6 +488,121 @@ sym("coupler", "Directional coupler", "RF", "DC",
      prop("directivity", "Directivity", "30", "dB", numeric=True, required=True),
      prop("z0", "Impedance", "50", "Ω", numeric=True, required=True)],
     None, label_at=(0, -28), desc="For the custom solver (no SPICE line).")
+
+# -- microstrip (substrate-based, for the custom solver) ----------------------------
+# Strips are drawn filled like the microstrip line above. Every part names the
+# substrate it sits on through its "subst" property, which defaults to the
+# first substrate's reference designator (Subst1).
+MS_DESC = " Refers to a substrate block by name. For the custom solver (no SPICE line)."
+
+
+def subst_prop():
+    return prop("subst", "Substrate", "Subst1", required=True, show=True)
+
+
+def width(key="w", label="Width", default="1m"):
+    return prop(key, label, default, "m", numeric=True, required=True, show=True)
+
+
+def skewed(xl, xr, half_h=5, skew=4, cy=0):
+    """Parallelogram strip whose left and right edges cross y=cy at xl and xr."""
+    return P((xl - skew, cy + half_h), (xl + skew, cy - half_h), (xr + skew, cy - half_h), (xr - skew, cy + half_h))
+
+
+def pin_no(x, y, n, anchor="c"):
+    return T(x, y, str(n), 7, anchor)
+
+
+sym("msubstrate", "Microstrip substrate", "Microstrip", "Subst",
+    [P((-30, -5), (-20, -15), (40, -15), (30, -5), fill=False), R(-30, -5, 60, 15),
+     P((30, -5), (40, -15), (40, 0), (30, 10), fill=False),
+     P((-14, -7), (-6, -13), (24, -13), (16, -7))],
+    [],
+    [prop("er", "Relative permittivity", "9.8", "", numeric=True, required=True, show=True),
+     prop("h", "Substrate thickness", "1m", "m", numeric=True, required=True, show=True),
+     prop("t", "Metal thickness", "35u", "m", numeric=True, required=True, show=True),
+     prop("tand", "Loss tangent", "2e-4", "", numeric=True, required=True, show=True),
+     prop("rho", "Metal resistivity", "1.72e-8", "Ω·m", numeric=True, required=True, show=True)],
+    None, label_at=(0, 20), pinless=True,
+    desc="Substrate definition used by the microstrip parts through their Substrate property; "
+         "it has no pins. For the custom solver (no SPICE line).")
+
+sym("mcoupled", "Microstrip coupled lines", "Microstrip", "MS",
+    [skewed(-20, 20, 4, 4, -10), skewed(-20, 20, 4, 4, 10),
+     L((-40, -20), (-40, -10), (-20, -10)), L((40, -20), (40, -10), (20, -10)),
+     L((-40, 20), (-40, 10), (-20, 10)), L((40, 20), (40, 10), (20, 10))],
+    [pin(1, "1", -40, -20), pin(2, "2", 40, -20), pin(3, "3", 40, 20), pin(4, "4", -40, 20)],
+    [subst_prop(), width(), prop("l", "Length", "10m", "m", numeric=True, required=True, show=True),
+     prop("s", "Spacing", "1m", "m", numeric=True, required=True, show=True)],
+    None, label_at=(0, 20), desc="Pair of edge-coupled microstrip lines: 1-2 is one line, 4-3 the other." + MS_DESC)
+
+sym("mbend", "Microstrip bend", "Microstrip", "MS",
+    [L((-30, 0), (-20, 0)), P((-20, -5), (5, -5), (5, 20), (-5, 20), (-5, 5), (-20, 5)), L((0, 20), (0, 30))],
+    [pin(1, "1", -30, 0), pin(2, "2", 0, 30)],
+    [subst_prop(), width()],
+    None, label_at=(14, -10), desc="Right-angle corner, unmitered." + MS_DESC)
+
+sym("mmbend", "Microstrip mitered bend", "Microstrip", "MS",
+    [L((-30, 0), (-20, 0)), P((-20, -5), (-3, -5), (5, 3), (5, 20), (-5, 20), (-5, 5), (-20, 5)), L((0, 20), (0, 30))],
+    [pin(1, "1", -30, 0), pin(2, "2", 0, 30)],
+    [subst_prop(), width()],
+    None, label_at=(14, -10), desc="Right-angle corner with the outside corner cut (mitered)." + MS_DESC)
+
+sym("mstep", "Microstrip step", "Microstrip", "MS",
+    [L((-30, 0), (-20, 0)), R(-20, -8, 20, 16, True), R(0, -4, 20, 8, True), L((20, 0), (30, 0)),
+     pin_no(-26, 6, 1), pin_no(26, 6, 2)],
+    [pin(1, "1", -30, 0), pin(2, "2", 30, 0)],
+    [subst_prop(), width("w1", "Width at pin 1", "2m"), width("w2", "Width at pin 2", "1m")],
+    None, label_at=(0, -22), desc="Step in width between two lines." + MS_DESC)
+
+sym("mtee", "Microstrip T-junction", "Microstrip", "MS",
+    [L((-30, 0), (-20, 0)), P((-20, -5), (20, -5), (20, 5), (5, 5), (5, 20), (-5, 20), (-5, 5), (-20, 5)),
+     L((20, 0), (30, 0)), L((0, 20), (0, 30)),
+     pin_no(-26, 6, 1), pin_no(26, 6, 2), pin_no(5, 26, 3, "l")],
+    [pin(1, "1", -30, 0), pin(2, "2", 30, 0), pin(3, "3", 0, 30)],
+    [subst_prop(), width("w1", "Width at pin 1"), width("w2", "Width at pin 2"), width("w3", "Width at pin 3", "2m")],
+    None, label_at=(0, -22), desc="T-junction: through line 1-2 with a branch at pin 3." + MS_DESC)
+
+sym("mcross", "Microstrip cross", "Microstrip", "MS",
+    [P((-20, -5), (-5, -5), (-5, -20), (5, -20), (5, -5), (20, -5), (20, 5), (5, 5), (5, 20),
+       (-5, 20), (-5, 5), (-20, 5)),
+     L((-30, 0), (-20, 0)), L((0, -30), (0, -20)), L((20, 0), (30, 0)), L((0, 20), (0, 30)),
+     pin_no(-26, 6, 1), pin_no(-5, -26, 2, "r"), pin_no(26, -6, 3), pin_no(5, 26, 4, "l")],
+    [pin(1, "1", -30, 0), pin(2, "2", 0, -30), pin(3, "3", 30, 0), pin(4, "4", 0, 30)],
+    [subst_prop(), width("w1", "Width at pin 1"), width("w2", "Width at pin 2", "2m"),
+     width("w3", "Width at pin 3"), width("w4", "Width at pin 4", "2m")],
+    None, label_at=(14, -10), desc="Four-way crossing; pins go left, top, right, bottom." + MS_DESC)
+
+sym("mopen", "Microstrip open end", "Microstrip", "MS",
+    [L((-30, 0), (-10, 0)), skewed(-10, 10)],
+    [pin(1, "1", -30, 0)],
+    [subst_prop(), width()],
+    None, label_at=(0, -22), desc="End effect of an open-circuited line." + MS_DESC)
+
+
+def _fan(apex_y, rad, half_angle, steps=12):
+    pts = [(0, apex_y)]
+    for i in range(steps + 1):
+        a = math.radians(90 - half_angle + 2 * half_angle * i / steps)
+        pts.append((rad * math.cos(a), apex_y - rad * math.sin(a)))
+    return P(*pts)
+
+
+sym("mrstub", "Microstrip radial stub", "Microstrip", "MS",
+    [_fan(0, 22, 35), L((0, 0), (0, 20))],
+    [pin(1, "1", 0, 20)],
+    [subst_prop(), width("ri", "Inner radius (width at pin)", "1m"),
+     prop("ro", "Outer radius", "10m", "m", numeric=True, required=True, show=True),
+     prop("alpha", "Angle", "60", "deg", numeric=True, required=True, show=True)],
+    None, label_at=(14, -10), desc="Radial (fan) stub fed at its point." + MS_DESC)
+
+sym("mgap", "Microstrip gap", "Microstrip", "MS",
+    [L((-30, 0), (-20, 0)), skewed(-20, -6), skewed(6, 20), L((20, 0), (30, 0)),
+     pin_no(-26, -6, 1), pin_no(26, 6, 2)],
+    [pin(1, "1", -30, 0), pin(2, "2", 30, 0)],
+    [subst_prop(), width("w1", "Width at pin 1"), width("w2", "Width at pin 2"),
+     prop("s", "Gap", "1m", "m", numeric=True, required=True, show=True)],
+    None, label_at=(0, -22), desc="Series gap between two line ends." + MS_DESC)
 
 # -- S-parameter blocks ---------------------------------------------------------------
 def sparam_block(n: int) -> None:

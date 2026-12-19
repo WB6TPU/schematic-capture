@@ -1,0 +1,135 @@
+{
+  "id": "mrstub",
+  "name": "Microstrip radial stub",
+  "category": "Microstrip",
+  "refPrefix": "MS",
+  "description": "Radial (fan) stub fed at its point. Refers to a substrate block by name. For the custom solver (no SPICE line).",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          12.62,
+          -18.02
+        ],
+        [
+          10.72,
+          -19.21
+        ],
+        [
+          8.71,
+          -20.2
+        ],
+        [
+          6.62,
+          -20.98
+        ],
+        [
+          4.45,
+          -21.55
+        ],
+        [
+          2.24,
+          -21.89
+        ],
+        [
+          0,
+          -22
+        ],
+        [
+          -2.24,
+          -21.89
+        ],
+        [
+          -4.45,
+          -21.55
+        ],
+        [
+          -6.62,
+          -20.98
+        ],
+        [
+          -8.71,
+          -20.2
+        ],
+        [
+          -10.72,
+          -19.21
+        ],
+        [
+          -12.62,
+          -18.02
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          20
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        0,
+        20
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "subst",
+      "label": "Substrate",
+      "default": "Subst1",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ri",
+      "label": "Inner radius (width at pin)",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "ro",
+      "label": "Outer radius",
+      "default": "10m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "alpha",
+      "label": "Angle",
+      "default": "60",
+      "unit": "deg",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

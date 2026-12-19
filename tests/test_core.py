@@ -168,6 +168,37 @@ def test_rf_parts_flagged_in_spice_but_kept_in_json(lib):
     assert json.loads(get_writer("json").write(circuit))["elements"][0]["type"] == "microstrip"
 
 
+def test_microstrip_parts_and_pinless_substrate(lib):
+    from schemcap.core.symbols import SymbolDef, SymbolError
+
+    ms_ids = ["msubstrate", "mcoupled", "mbend", "mmbend", "mstep", "mtee", "mcross", "mopen", "mrstub", "mgap"]
+    for sid in ms_ids:
+        sym = lib.get(sid)
+        assert sym.category == "Microstrip" and sym.netlist == {}
+        if sid != "msubstrate":
+            assert sym.ref_prefix == "MS" and sym.default_props()["subst"] == "Subst1"
+    assert [len(lib.get(s).pins) for s in ms_ids] == [0, 4, 2, 2, 2, 3, 4, 1, 1, 2]
+
+    sch = Schematic()
+    sub = edits.place_component(sch, lib, "msubstrate", 0, 0)
+    tee = edits.place_component(sch, lib, "mtee", 100, 0)
+    assert sub.refdes == "Subst1" and tee.refdes == "MS1"
+    issues = check(sch, lib)
+    assert not any("Subst1" in i.message for i in issues)  # nothing to connect, nothing to warn about
+    data = json.loads(get_writer("json").write(build_circuit(sch, lib)))
+    by_ref = {e["refdes"]: e for e in data["elements"]}
+    assert by_ref["Subst1"]["pins"] == [] and by_ref["Subst1"]["props"]["er"] == "9.8"
+    assert by_ref["MS1"]["props"]["subst"] == "Subst1" and len(by_ref["MS1"]["pins"]) == 3
+
+    base = {"id": "x", "graphics": [], "props": [], "netlist": {}}
+    with pytest.raises(SymbolError, match="at least one pin"):
+        SymbolDef.from_dict({**base, "pins": []})
+    with pytest.raises(SymbolError, match="cannot have pins"):
+        SymbolDef.from_dict({**base, "pinless": True, "pins": [{"number": 1, "at": [0, 0]}]})
+    with pytest.raises(SymbolError, match="only an element"):
+        SymbolDef.from_dict({**base, "pinless": True, "kind": "label", "pins": []})
+
+
 def test_switch_state_selects_line(lib):
     sch = Schematic()
     s = edits.place_component(sch, lib, "switch", 0, 0)

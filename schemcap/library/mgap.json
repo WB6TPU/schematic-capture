@@ -1,0 +1,158 @@
+{
+  "id": "mgap",
+  "name": "Microstrip gap",
+  "category": "Microstrip",
+  "refPrefix": "MS",
+  "description": "Series gap between two line ends. Refers to a substrate block by name. For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    -22
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -24,
+          5
+        ],
+        [
+          -16,
+          -5
+        ],
+        [
+          -2,
+          -5
+        ],
+        [
+          -10,
+          5
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          2,
+          5
+        ],
+        [
+          10,
+          -5
+        ],
+        [
+          24,
+          -5
+        ],
+        [
+          16,
+          5
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -26,
+        -6
+      ],
+      "text": "1",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        26,
+        6
+      ],
+      "text": "2",
+      "size": 7,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "subst",
+      "label": "Substrate",
+      "default": "Subst1",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "w1",
+      "label": "Width at pin 1",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "w2",
+      "label": "Width at pin 2",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "s",
+      "label": "Gap",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

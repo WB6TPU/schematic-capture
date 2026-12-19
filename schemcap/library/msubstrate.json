@@ -1,0 +1,139 @@
+{
+  "id": "msubstrate",
+  "name": "Microstrip substrate",
+  "category": "Microstrip",
+  "refPrefix": "Subst",
+  "pinless": true,
+  "description": "Substrate definition used by the microstrip parts through their Substrate property; it has no pins. For the custom solver (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -30,
+          -5
+        ],
+        [
+          -20,
+          -15
+        ],
+        [
+          40,
+          -15
+        ],
+        [
+          30,
+          -5
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "rect",
+      "at": [
+        -30,
+        -5
+      ],
+      "size": [
+        60,
+        15
+      ],
+      "fill": false
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          30,
+          -5
+        ],
+        [
+          40,
+          -15
+        ],
+        [
+          40,
+          0
+        ],
+        [
+          30,
+          10
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -14,
+          -7
+        ],
+        [
+          -6,
+          -13
+        ],
+        [
+          24,
+          -13
+        ],
+        [
+          16,
+          -7
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "pins": [],
+  "props": [
+    {
+      "key": "er",
+      "label": "Relative permittivity",
+      "default": "9.8",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "h",
+      "label": "Substrate thickness",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "t",
+      "label": "Metal thickness",
+      "default": "35u",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "tand",
+      "label": "Loss tangent",
+      "default": "2e-4",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "rho",
+      "label": "Metal resistivity",
+      "default": "1.72e-8",
+      "unit": "Ω·m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

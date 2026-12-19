@@ -1,0 +1,106 @@
+{
+  "id": "mbend",
+  "name": "Microstrip bend",
+  "category": "Microstrip",
+  "refPrefix": "MS",
+  "description": "Right-angle corner, unmitered. Refers to a substrate block by name. For the custom solver (no SPICE line).",
+  "labelAt": [
+    14,
+    -10
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -30,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -5
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          5,
+          20
+        ],
+        [
+          -5,
+          20
+        ],
+        [
+          -5,
+          5
+        ],
+        [
+          -20,
+          5
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "1",
+      "at": [
+        -30,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "2",
+      "at": [
+        0,
+        30
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "subst",
+      "label": "Substrate",
+      "default": "Subst1",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "w",
+      "label": "Width",
+      "default": "1m",
+      "unit": "m",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

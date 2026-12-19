@@ -112,7 +112,12 @@ class SymbolDef:
                 raise SymbolError(f"{source}: duplicate pin number {num}")
             seen.add(num)
             pins.append(PinDef(num, str(p.get("name", num)), x, y))
-        if not pins:
+        pinless = bool(d.get("pinless", False))
+        if pinless and kind != "element":
+            raise SymbolError(f"{source}: only an element symbol can be pinless")
+        if pinless and pins:
+            raise SymbolError(f"{source}: a pinless symbol cannot have pins")
+        if not pins and not pinless:
             raise SymbolError(f"{source}: a symbol needs at least one pin")
         graphics = list(d.get("graphics", []))
         for g in graphics:

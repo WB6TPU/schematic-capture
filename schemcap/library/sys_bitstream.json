@@ -1,0 +1,114 @@
+{
+  "id": "sys_bitstream",
+  "name": "Bitstream generator",
+  "category": "System",
+  "refPrefix": "X",
+  "description": "Pseudo-random or fixed bit sequence source. Signal-flow block for the system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    20
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -15,
+        -15
+      ],
+      "size": [
+        30,
+        30
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          15,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -11,
+          7
+        ],
+        [
+          -6,
+          7
+        ],
+        [
+          -6,
+          -7
+        ],
+        [
+          0,
+          -7
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          -7
+        ],
+        [
+          11,
+          -7
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "out",
+      "at": [
+        30,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "type",
+      "label": "Bit pattern",
+      "default": "PRBS_8bit",
+      "required": true,
+      "show": true,
+      "choices": [
+        "PRBS_7bit",
+        "PRBS_8bit",
+        "PRBS_9bit",
+        "PRBS_15bit",
+        "PRBS_23bit",
+        "PRBS_31bit",
+        "alternating",
+        "ones",
+        "zeros"
+      ]
+    },
+    {
+      "key": "rate",
+      "label": "Bit rate",
+      "default": "1Meg",
+      "unit": "bit/s",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {}
+}

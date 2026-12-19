@@ -603,6 +603,111 @@ sym("bsf", "Bandstop filter", "Filters", "X", filter_block((False, True, False))
     filter_props("Centre frequency", True), None, label_at=(0, -28),
     desc="Bandstop (notch) filter block; bandwidth is between the -3 dB points." + FILTER_DESC)
 
+# -- system blocks (signal flow, for a future system simulator) ----------------------
+# Small boxes with leads on a 30-unit body: inputs on the left, outputs on the
+# right. Blocks that combine signals (IQ modulator, BER meter, math) have a
+# pointed output side. No ground pin and no SPICE line.
+SYS_DESC = " Signal-flow block for the system simulator (no SPICE line)."
+SYS_IN, SYS_OUT = pin(1, "in", -30, 0), pin(2, "out", 30, 0)
+
+
+def sys_box(*inner, ins=(0,), outs=(0,), half=15):
+    g = [R(-half, -half, 2 * half, 2 * half)]
+    g += [L((-30, y), (-half, y)) for y in ins]
+    g += [L((half, y), (30, y)) for y in outs]
+    return g + list(inner)
+
+
+def sys_arrow(*inner):
+    """Two inputs (y = -10, 10), pointed right side, one output."""
+    g = [P((-15, -15), (6, -15), (16, 0), (6, 15), (-15, 15), fill=False),
+         L((-30, -10), (-15, -10)), L((-30, 10), (-15, 10)), L((16, 0), (30, 0))]
+    return g + list(inner)
+
+
+def wave(fn, x0=-10, x1=10, steps=24):
+    return L(*[(x0 + (x1 - x0) * k / steps, fn(k / steps)) for k in range(steps + 1)])
+
+
+def sys(id, name, graphics, pins, props, desc):
+    sym(id, name, "System", "X", graphics, pins, props, None, label_at=(0, 20), desc=desc + SYS_DESC)
+
+
+sys("sys_iqmod", "IQ modulator", sys_arrow(T(-3, 0, "IQ", 8)),
+    [pin(1, "I", -30, -10), pin(2, "Q", -30, 10), pin(3, "out", 30, 0)],
+    [prop("I", "I/Q amplitude ratio", "1", numeric=True, required=True, show=True),
+     prop("Q", "I/Q phase error", "0", "deg", numeric=True, required=True, show=True)],
+    "Combines in-phase and quadrature baseband signals into one complex signal.")
+
+sys("sys_ber", "BER meter", sys_arrow(T(-3, 0, "BER", 7)),
+    [pin(1, "ref", -30, -10), pin(2, "rx", -30, 10), pin(3, "ber", 30, 0)],
+    [prop("skip", "Bits ignored at start", "0", numeric=True)],
+    "Compares received bits (rx) with the reference bits (ref) and outputs the bit error rate.")
+
+_NOISE = [0, -6, 4, -3, 7, -8, 2, 6, -5, 5, -2, 8, -7, 3, 0]
+sys("sys_noise", "Noise generator",
+    sys_box(L(*[(-10 + 20 * k / (len(_NOISE) - 1), -v) for k, v in enumerate(_NOISE)])),
+    [SYS_IN, SYS_OUT],
+    [prop("vn", "Noise voltage density", "1e-9", "V/√Hz", numeric=True, required=True, show=True)],
+    "Adds white Gaussian noise to the signal.")
+
+sys("sys_pulse_shaper", "Pulse shaper",
+    sys_box(L((-12, 8), (12, 8)), wave(lambda t: 8 - 16 * (0.5 - 0.5 * math.cos(2 * math.pi * t)), -7, 7)),
+    [SYS_IN, SYS_OUT],
+    [prop("shape", "Pulse shape", "cosine", required=True, show=True,
+          choices=["cosine", "root_cosine", "gaussian", "rectangular"]),
+     prop("rolloff", "Roll-off factor (cosine) or BT (gaussian)", "0.35", numeric=True)],
+    "Filters a symbol stream with the chosen pulse shape.")
+
+sys("sys_bitstream", "Bitstream generator",
+    sys_box(L((-11, 7), (-6, 7), (-6, -7), (0, -7), (0, 7), (6, 7), (6, -7), (11, -7)), ins=()),
+    [pin(1, "out", 30, 0)],
+    [prop("type", "Bit pattern", "PRBS_8bit", required=True, show=True,
+          choices=["PRBS_7bit", "PRBS_8bit", "PRBS_9bit", "PRBS_15bit", "PRBS_23bit", "PRBS_31bit",
+                   "alternating", "ones", "zeros"]),
+     prop("rate", "Bit rate", "1Meg", "bit/s", numeric=True, required=True)],
+    "Pseudo-random or fixed bit sequence source.")
+
+sys("sys_math", "Math operation",
+    sys_arrow(R(-6.5, -1.5, 9, 3, fill=True), R(-3.5, -4.5, 3, 9, fill=True)),
+    [pin(1, "a", -30, -10), pin(2, "b", -30, 10), pin(3, "out", 30, 0)],
+    [prop("Op", "Operation", "addition", required=True, show=True,
+          choices=["addition", "subtraction", "multiplication"])],
+    "Adds, subtracts (a - b) or multiplies two signals.")
+
+sys("sys_delay", "Delay", sys_box(T(0, 0, "ΔT", 10)), [SYS_IN, SYS_OUT],
+    [prop("delay", "Time delay", "1m", "s", numeric=True, required=True, show=True)],
+    "Delays the signal by a fixed time.")
+
+sys("sys_freq_shift", "Frequency shift", sys_box(T(0, 0, "Δf", 10)), [SYS_IN, SYS_OUT],
+    [prop("shift", "Frequency shift", "1", "Hz", numeric=True, required=True, show=True)],
+    "Shifts the signal spectrum by a fixed frequency.")
+
+sys("sys_attenuator", "Attenuator",
+    sys_box(R(-3, -8, 6, 16), L((-15, 0), (-3, 0)), L((3, 0), (15, 0))), [SYS_IN, SYS_OUT],
+    [prop("L", "Attenuation", "10", "dB", numeric=True, required=True, show=True)],
+    "Scales the signal down by a fixed loss.")
+
+sys("sys_slicer", "Slicer",
+    sys_box(*[L((-12 + 3 * k, 0), (-10.5 + 3 * k, 0)) for k in range(8)],
+            *[L((0, -12 + 3 * k), (0, -10.5 + 3 * k)) for k in range(8)],
+            L((-11, 7), (-3, 7), (-3, 0), (3, 0), (3, -7), (11, -7))),
+    [SYS_IN, SYS_OUT],
+    [prop("n", "Number of levels", "2", numeric=True, required=True, show=True)],
+    "Decides each sample to the nearest of n equally spaced levels.")
+
+sys("sys_function", "Functional block", sys_box(T(0, 0, "ƒ", 12)), [SYS_IN, SYS_OUT],
+    [prop("Func", "Function", "magnitude", required=True, show=True,
+          choices=["magnitude", "phase", "real", "imaginary", "conjugate", "square", "sqrt", "log10", "exp"])],
+    "Applies a function to each sample of the signal.")
+
+sys("sys_dqpsk_enc", "DQPSK encoder",
+    [R(-15, -20, 30, 40), T(-5, -8, "1", 7), T(5, -8, "0", 7), T(-5, 8, "0", 7), T(5, 8, "1", 7),
+     L((-30, -10), (-15, -10)), L((-30, 10), (-15, 10)), L((15, -10), (30, -10)), L((15, 10), (30, 10))],
+    [pin(1, "b1", -30, -10), pin(2, "b2", -30, 10), pin(3, "I", 30, -10), pin(4, "Q", 30, 10)],
+    [],
+    "Maps bit pairs (b1, b2) to differentially encoded I and Q symbols.")
+
 # -- microstrip (substrate-based, for the custom solver) ----------------------------
 # Strips are drawn filled like the microstrip line above. Every part names the
 # substrate it sits on through its "subst" property, which defaults to the

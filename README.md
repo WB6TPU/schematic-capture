@@ -107,11 +107,14 @@ circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 
 ## Symbol library
 
-94 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+106 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors (including a diode bridge, SCR, diac and triac), an ideal op-amp, switch, ground,
 power and net labels, 13 RF parts, S-parameter blocks for 1 to 8 ports
 (S1P to S8P, under their own S-Parameters heading), lowpass, highpass, bandpass and bandstop
-filter blocks (under Filters), and logic parts. To add a symbol, drop a JSON file in
+filter blocks (under Filters), logic parts, and system blocks (under System) for a
+future system simulator: IQ modulator, BER meter, noise generator, pulse shaper,
+bitstream generator, math operation, delay, frequency shift, attenuator, slicer,
+functional block and DQPSK encoder. System blocks have no SPICE line. To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
 
 The **Logic** heading has AND, NAND, OR, NOR, XOR and XNOR gates in 2-, 3- and

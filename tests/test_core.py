@@ -467,6 +467,21 @@ def test_filter_blocks(lib):
         assert ("bw" in keys) == band and {"f0", "order", "type", "z0"} <= set(keys)
 
 
+def test_system_blocks(lib):
+    ids = ["sys_iqmod", "sys_ber", "sys_noise", "sys_pulse_shaper", "sys_bitstream", "sys_math", "sys_delay",
+           "sys_freq_shift", "sys_attenuator", "sys_slicer", "sys_function", "sys_dqpsk_enc"]
+    assert sorted(s.id for s in lib.categories()["System"]) == sorted(ids)
+    for sid in ids:
+        sym = lib.get(sid)
+        assert sym.ref_prefix == "X" and "spice" not in sym.netlist
+    assert [p.name for p in lib.get("sys_iqmod").pins] == ["I", "Q", "out"]
+    assert [p.name for p in lib.get("sys_bitstream").pins] == ["out"]
+    assert len(lib.get("sys_dqpsk_enc").pins) == 4
+    shown = {sid: [p.key for p in lib.get(sid).props if p.show] for sid in ids}
+    assert shown["sys_iqmod"] == ["I", "Q"] and shown["sys_attenuator"] == ["L"]
+    assert "multiplication" in lib.get("sys_math").props[0].choices
+
+
 # -- text comments ---------------------------------------------------------------
 def test_notes_edit_and_round_trip(lib, tmp_path):
     sch = rc_lowpass(lib)

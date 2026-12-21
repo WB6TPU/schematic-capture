@@ -1,0 +1,178 @@
+{
+  "id": "opamp_diff",
+  "name": "Op-amp, differential output",
+  "category": "Other",
+  "refPrefix": "U",
+  "description": "Ideal fully differential amplifier: out+ minus out- is the gain times (+ minus -), centred on the output common-mode voltage (referenced to ground).",
+  "labelAt": [
+    10,
+    -30
+  ],
+  "graphics": [
+    {
+      "type": "poly",
+      "points": [
+        [
+          -25,
+          -35
+        ],
+        [
+          -25,
+          35
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -20
+        ],
+        [
+          -25,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          20
+        ],
+        [
+          -25,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          14.29,
+          -10
+        ],
+        [
+          40,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          14.29,
+          10
+        ],
+        [
+          40,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -18,
+        -20
+      ],
+      "text": "−",
+      "size": 11,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        -18,
+        20
+      ],
+      "text": "+",
+      "size": 11,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        6,
+        -10
+      ],
+      "text": "+",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        6,
+        10
+      ],
+      "text": "−",
+      "size": 9,
+      "anchor": "c"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "+",
+      "at": [
+        -40,
+        20
+      ]
+    },
+    {
+      "number": 2,
+      "name": "-",
+      "at": [
+        -40,
+        -20
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out+",
+      "at": [
+        40,
+        -10
+      ]
+    },
+    {
+      "number": 4,
+      "name": "out-",
+      "at": [
+        40,
+        10
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "gain",
+      "label": "Open-loop gain (differential)",
+      "default": "1e6",
+      "unit": "V/V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vocm",
+      "label": "Output common-mode voltage",
+      "default": "0",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "E{refdes}h {refdes}_h 0 {n1} {n2} 0.5\nV{refdes}cm {refdes}_cm 0 {vocm}\nE{refdes}p {n3} {refdes}_cm {refdes}_h 0 {gain}\nE{refdes}n {refdes}_cm {n4} {refdes}_h 0 {gain}"
+  }
+}

@@ -3,10 +3,10 @@
   "name": "RF amplifier",
   "category": "RF",
   "refPrefix": "A",
-  "description": "Amplifier with gain, noise figure and a polynomial nonlinearity set by OIP3 and OIP2. For the RF system simulator (no SPICE line).",
+  "description": "RF amplifier, single-ended input and output. Ports are referenced to ground (single-ended) or to each other (differential). For the custom solver (no SPICE line).",
   "labelAt": [
     0,
-    -28
+    -32
   ],
   "graphics": [
     {
@@ -14,14 +14,14 @@
       "points": [
         [
           -20,
-          -20
+          -25
         ],
         [
           -20,
-          20
+          25
         ],
         [
-          20,
+          30,
           0
         ]
       ],
@@ -44,7 +44,7 @@
       "type": "line",
       "points": [
         [
-          20,
+          30,
           0
         ],
         [
@@ -91,18 +91,33 @@
       "required": true
     },
     {
-      "key": "oip3",
-      "label": "Output IP3",
-      "default": "30",
+      "key": "op1db",
+      "label": "Output P1dB",
+      "default": "15",
       "unit": "dBm",
       "numeric": true
     },
     {
-      "key": "oip2",
-      "label": "Output IP2",
-      "default": "50",
+      "key": "oip3",
+      "label": "Output IP3",
+      "default": "25",
       "unit": "dBm",
       "numeric": true
+    },
+    {
+      "key": "isolation",
+      "label": "Reverse isolation",
+      "default": "30",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "z0",
+      "label": "Port impedance",
+      "default": "50",
+      "unit": "Ω",
+      "numeric": true,
+      "required": true
     }
   ],
   "netlist": {}

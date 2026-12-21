@@ -12,8 +12,17 @@ from ..core import edits
 from ..core.document import Document
 from ..core.geometry import Point, point_on_segment, snap_point
 from ..core.model import Component, Schematic
-from ..core.netlist import extract
-from .items import ComponentItem, JunctionItem, NoteItem, WireItem, WirePreviewItem
+from ..core.netlist import extract, wire_crossings
+from .items import (
+    CROSSING_HOP_VERTICAL,
+    CROSSING_PLAIN,
+    CROSSING_STYLES,
+    ComponentItem,
+    JunctionItem,
+    NoteItem,
+    WireItem,
+    WirePreviewItem,
+)
 
 CLIP_PREFIX = "schemcap-clip:"
 PIN_PICK_RADIUS = 5
@@ -38,6 +47,7 @@ class SchematicScene(QGraphicsScene):
         self._note_items: dict[str, NoteItem] = {}
         self._junctions: list[JunctionItem] = []
         self._wire_net: dict[str, int] = {}
+        self.crossing_style = CROSSING_PLAIN
         self.mode = SELECT
         # place mode
         self._ghost: ComponentItem | None = None
@@ -64,6 +74,23 @@ class SchematicScene(QGraphicsScene):
 
     def refresh(self) -> None:
         self.render_schematic(self.doc.schematic)
+
+    def set_crossing_style(self, style: str) -> None:
+        """How wires that cross without connecting are drawn (one of CROSSING_STYLES)."""
+        if style not in CROSSING_STYLES:
+            style = CROSSING_PLAIN
+        if style != self.crossing_style:
+            self.crossing_style = style
+            self.refresh()
+
+    def _apply_hops(self, sch: Schematic) -> None:
+        hops: dict[str, list] = {}
+        if self.crossing_style != CROSSING_PLAIN:
+            vertical = self.crossing_style == CROSSING_HOP_VERTICAL
+            for c in wire_crossings(sch.wires.values()):
+                hops.setdefault(c.vertical if vertical else c.horizontal, []).append(c.point)
+        for wid, item in self._wire_items.items():
+            item.set_hops(hops.get(wid, []))
 
     def render_schematic(self, sch: Schematic) -> None:
         conn = extract(sch, self.lib)
@@ -99,6 +126,7 @@ class SchematicScene(QGraphicsScene):
                 self.addItem(item)
             else:
                 item.update_from(wire)
+        self._apply_hops(sch)
 
         for nid in list(self._note_items):
             if nid not in sch.notes:

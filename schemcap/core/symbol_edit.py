@@ -122,7 +122,16 @@ def bounds(g: Graphic) -> tuple[float, float, float, float]:
         x, y = g["at"]
         w, h = g["size"]
         return x, y, x + w, y + h
-    if t in ("circle", "arc"):
+    if t == "arc":
+        # The ends, and each of 3, 12, 9 and 6 o'clock that the arc passes through.
+        (cx, cy), r = g["center"], g["r"]
+        first, span = (g["start"], g["span"]) if g["span"] >= 0 else (g["start"] + g["span"], -g["span"])
+        pts = [*arc_endpoints(g)]
+        for deg, dx, dy in ((0, r, 0), (90, 0, -r), (180, -r, 0), (270, 0, r)):
+            if (deg - first) % 360 <= span:
+                pts.append((cx + dx, cy + dy))
+        return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
+    if t == "circle":
         cx, cy = g["center"]
         r = g["r"]
         return cx - r, cy - r, cx + r, cy + r

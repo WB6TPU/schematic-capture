@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -31,6 +32,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QFileDialog,
     QFormLayout,
     QGraphicsScene,
     QGraphicsView,
@@ -52,8 +54,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core import dxf
 from ..core import symbol_edit as se
 from ..core.geometry import GRID
+from .dxf_import import DxfImportDialog
 from .render import (
     BACKGROUND,
     GRID_COLOR,
@@ -455,6 +459,7 @@ class SymbolEditor(QDialog):
     """Edit one symbol. ``saved`` is emitted with the written file's path."""
 
     saved = Signal(str)
+    _dxf_folder = ""   # where the last DXF file came from, kept while the app runs
 
     def __init__(self, data: dict[str, Any], *, folder: Path, existing_ids: set[str],
                  categories: list[str], locked_id: bool = False, parent=None):
@@ -527,6 +532,11 @@ class SymbolEditor(QDialog):
         buttons.accepted.connect(self.save)
         buttons.rejected.connect(self.reject)
         self.save_button = buttons.button(QDialogButtonBox.Save)
+        self.import_button = buttons.addButton("Import DXF…", QDialogButtonBox.ActionRole)
+        self.import_button.setAutoDefault(False)
+        self.import_button.setShortcut(QKeySequence("Ctrl+I"))
+        self.import_button.setToolTip("Bring in artwork drawn in another tool (Ctrl+I)")
+        self.import_button.clicked.connect(lambda: self.import_dxf())
 
         left = QWidget()
         ll = QVBoxLayout(left)
@@ -1031,6 +1041,62 @@ class SymbolEditor(QDialog):
         for p in self.data.get("pins", []):
             rect = rect.united(QRectF(p["at"][0] - 5, p["at"][1] - 5, 10, 10))
         self.canvas.fitInView(rect.adjusted(-25, -25, 25, 25), Qt.KeepAspectRatio)
+
+    # -- importing artwork ----------------------------------------------------------------------------
+    def import_dxf(self, path: Path | None = None) -> bool:
+        """Add the artwork of a DXF file to the symbol, asking for the file and the scale."""
+        if path is None:
+            name, _ = QFileDialog.getOpenFileName(self, "Import DXF", self._dxf_folder,
+                                                  "DXF drawings (*.dxf *.DXF);;All files (*)")
+            if not name:
+                return False
+            path = Path(name)
+            SymbolEditor._dxf_folder = str(path.parent)
+        try:
+            drawing = dxf.read_dxf(path.read_bytes())
+            if not drawing.shapes:
+                raise dxf.DxfError("There is no artwork to import in this file.")
+            dlg = DxfImportDialog(drawing, path.name, self)
+        except (OSError, dxf.DxfError) as exc:
+            QMessageBox.warning(self, "Import DXF", f"Could not import {path.name}:\n\n{exc}")
+            return False
+        if not dlg.exec():
+            return False
+        self.add_artwork(dlg.art.graphics, dlg.pins(), path.stem)
+        return True
+
+    def add_artwork(self, graphics: list[dict[str, Any]], pins: list[tuple[int, int]], name: str = "") -> None:
+        """Add graphics and pins as one undoable step and select them, ready to move."""
+        blank = not self.data.get("graphics") and not self.data.get("pins")
+        first = len(self.data.get("graphics", []))
+        added: set[tuple[str, int]] = {("g", first + i) for i in range(len(graphics))}
+
+        def fn():
+            self.data.setdefault("graphics", []).extend(copy.deepcopy(graphics))
+            for x, y in pins:
+                idx = se.add_pin(self.data, x, y)
+                if idx is not None:
+                    added.add(("p", idx))
+            # With a lead out of each side, a label on the right would sit on the wire.
+            if blank and len(pins) == 2 and pins[0][1] == pins[1][1]:
+                self.data["labelAt"] = list(se.LABEL_SIDES["above"])
+            # A new symbol still under its placeholder name takes the file's name.
+            if blank and name and self.data.get("name") == se.blank_symbol()["name"]:
+                self.data["name"] = name
+                self.data["id"] = self._free_id(name) or self.data["id"]
+        self.set_tool(SELECT)
+        self._edit(fn)
+        self._load_forms()
+        self.canvas.selection = added
+        self._selection_changed()
+        self.fit()
+
+    def _free_id(self, name: str) -> str:
+        base = re.sub(r"[^a-z0-9_\-]+", "_", name.lower()).strip("_")
+        sid, n = base, 2
+        while base and sid in self.existing_ids:
+            sid, n = f"{base}_{n}", n + 1
+        return sid
 
     # -- saving ---------------------------------------------------------------------------------------
     def target_path(self) -> Path:

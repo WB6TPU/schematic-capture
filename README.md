@@ -159,6 +159,16 @@ netlist line. The editor checks the symbol as you go (pins on the grid, every
 `{nN}` matching a pin, every `{key}` matching a property) and saves it to your
 symbol folder; the library reloads straight away.
 
+**Importing DXF artwork.** *Import DXF…* (Ctrl+I) in the symbol editor brings in
+a symbol drawn in another tool. A preview shows the artwork at a suggested scale
+(a 0.1 inch pin pitch becomes one grid step) with pins at the ends of its leads;
+change the scale or rotation, or leave the pins out, then import. The shapes
+arrive selected and are ordinary symbol graphics: move, reshape, fill or delete
+them, fill in the SPICE template, and save. Lines, arcs, circles, polylines,
+solid fills, text and blocks are read from ASCII DXF files; ellipses, splines and
+curved polylines are converted. Attributes, dimensions and pattern fills are left
+out, and the preview says so. For a binary DXF or a DWG, export an ASCII DXF first.
+
 Symbols in your folders override built-in ones with the same id. The file
 format is in [docs/symbol-format.md](docs/symbol-format.md).
 

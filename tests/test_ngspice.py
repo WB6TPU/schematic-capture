@@ -55,9 +55,9 @@ def test_rc_lowpass_corner(lib, tmp_path):
     "resistor", "capacitor", "capacitor_pol", "inductor", "potentiometer", "transformer",
     "vdc", "idc", "vsin", "vpulse", "vpwl", "vcvs", "vccs", "cccs", "ccvs",
     "diode", "diode_bridge", "zener", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf",
-    "opamp", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode", "scr", "diac", "triac",
-    "inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff",
-    *[f"{g}{n}" for g in ("and", "nand", "or", "nor", "xor", "xnor") for n in (2, 3, 4)],
+    "opamp", "opamp_diff", "switch", "rfport", "tline", "stub_open", "stub_short", "crystal", "varactor", "pin_diode", "scr", "diac", "triac",
+    "inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_buffer_diff", "schmitt_inverter", "dff", "srff",
+    "jkff", *[f"{g}{n}" for g in ("and", "nand", "or", "nor", "xor", "xnor") for n in (2, 3, 4)],
 ]))
 def test_every_spice_symbol_simulates(lib, sid, tmp_path):
     sch = Schematic(title=sid)
@@ -143,6 +143,33 @@ def test_differential_output_inverter(lib, tmp_path):
     vals = {k: float(v) for k, v in re.findall(r"^(o_hi|o_lo|c_hi|c_lo)\s*=\s*([-+0-9.e]+)", out, re.M)}
     assert vals["o_hi"] < 2.5 and vals["o_lo"] > 2.5
     assert vals["c_hi"] > 2.5 and vals["c_lo"] < 2.5
+
+def test_differential_schmitt_buffer(lib, tmp_path):
+    """out follows in with hysteresis, ~out is its inverse."""
+    out = run(_logic_netlist(lib, "schmitt_buffer_diff", {1: "PWL(0 0 10u 5 20u 0)"},
+                             ".tran 10n 20u\n.control\nrun\n"
+                             "meas tran o_up find v(P2) at=5u\nmeas tran o_dn find v(P2) at=15u\n"
+                             "meas tran c_up find v(P3) at=5u\nmeas tran c_dn find v(P3) at=15u\n.endc"), tmp_path)
+    vals = _meas(out, ["o_up", "o_dn", "c_up", "c_dn"])
+    # 2.5 V on the way up has not crossed the upper threshold yet; on the way down it has not crossed the lower
+    assert vals["o_up"] < 2.5 and vals["o_dn"] > 2.5
+    assert vals["c_up"] > 2.5 and vals["c_dn"] < 2.5
+
+
+def test_differential_opamp_closed_loop(lib, tmp_path):
+    """Inverting FDA with 1k/2k on each side: gain -2 differentially, outputs centred on vocm (set to 1.5 V)."""
+    text = _logic_netlist(lib, "opamp_diff", {}, "").replace(".end\n", "")
+    text = re.sub(r"^R[1-4] P[1-4] 0 1Meg\n", "", text, flags=re.M)
+    text = re.sub(r"^(V\S+cm \S+ 0) 0$", r"\1 1.5", text, flags=re.M)  # vocm = 1.5 V
+    text += ("Va A 0 DC 0.6\nVb B 0 DC 0.4\n"
+             "Ri1 A P2 1k\nRf1 P2 P3 2k\nRi2 B P1 1k\nRf2 P1 P4 2k\n"
+             ".op\n.control\nrun\nlet vd = v(P3) - v(P4)\nlet vc = (v(P3) + v(P4)) / 2\n"
+             "print vd vc\n.endc\n.end\n")
+    out = run(text, tmp_path)
+    vals = {k: float(v) for k, v in re.findall(r"^(vd|vc)\s*=\s*([-+0-9.e]+)", out, re.M)}
+    assert vals["vd"] == pytest.approx(-0.4, abs=1e-3)
+    assert vals["vc"] == pytest.approx(1.5, abs=1e-3)
+
 
 def test_diode_bridge_rectifies(lib, tmp_path):
     """Either polarity on the AC pins gives a positive DC+ to DC- voltage."""

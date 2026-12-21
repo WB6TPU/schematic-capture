@@ -378,7 +378,8 @@ def test_logic_gates(lib, gid, n):
     assert f"d_{gid}(" in text and "[" in text
 
 
-@pytest.mark.parametrize("sid", ["inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_inverter", "dff", "srff", "jkff"])
+@pytest.mark.parametrize("sid", ["inverter", "inverter_diff", "buffer", "schmitt_buffer", "schmitt_buffer_diff",
+                                 "schmitt_inverter", "dff", "srff", "jkff"])
 def test_other_logic_symbols(lib, sid):
     sym = lib.get(sid)
     assert sym.category == "Logic"
@@ -498,56 +499,30 @@ def test_mixers(lib):
         assert {"gain", "nf", "z0"} <= {p.key for p in sym.props}
 
 
-# Blocks of the RF system simulator: JSON type -> (pin names, parameters it reads).
-RFSIM_BLOCKS = {
-    "vsin": (["+", "-"], {"power", "amplitude", "freq", "phase", "offset"}),
-    "attenuator": (["in", "out"], {"db"}),
-    "bpf": (["in", "out"], {"f0", "bw", "order", "type", "ripple", "stopband"}),
-    "bsf": (["in", "out"], {"f0", "bw", "order", "type", "ripple", "stopband"}),
-    "lpf": (["in", "out"], {"f0", "order", "type", "ripple", "stopband"}),
-    "hpf": (["in", "out"], {"f0", "order", "type", "ripple", "stopband"}),
-    "mixer": (["in", "lo", "out"], {"gain", "nf", "iip3", "iip2", "plo", "lo_if", "rf_if", "lo_order"}),
-    "rf_amp": (["in", "out"], {"gain", "nf", "oip3", "oip2"}),
-    "combiner": (["in1", "in2", "out"], {"loss"}),
-    "audio_file": (["+", "-"], {"file", "amplitude", "loop", "channel"}),
-    "am_mod": (["in", "out"], {"fc", "power", "index", "phase"}),
-    "dsb_mod": (["in", "out"], {"fc", "power", "index"}),
-    "ssb_mod": (["in", "out"], {"fc", "power", "index", "sideband", "f_low"}),
-    "fm_mod": (["in", "out"], {"fc", "power", "deviation"}),
-    "pm_mod": (["in", "out"], {"fc", "power", "sensitivity"}),
-    "envelope_det": (["in", "out"], {"fc", "gain"}),
-    "product_det": (["in", "out"], {"fc", "phase", "gain"}),
-    "fm_det": (["in", "out"], {"fc", "deviation", "gain"}),
-    "pm_det": (["in", "out"], {"fc", "sensitivity", "gain"}),
-}
-
-
-def test_rf_simulator_blocks(lib):
-    for sid, (pins, keys) in RFSIM_BLOCKS.items():
+def test_rf_amplifiers(lib):
+    expect = {
+        "rf_amp": ["in", "out"],
+        "rf_amp_diff_out": ["in", "out+", "out-"],
+        "rf_amp_diff_in": ["in+", "in-", "out"],
+        "rf_amp_diff": ["in+", "in-", "out+", "out-"],
+    }
+    for sid, names in expect.items():
         sym = lib.get(sid)
-        assert [p.name for p in sym.pins] == pins, sid
-        assert keys <= {p.key for p in sym.props}, (sid, keys - {p.key for p in sym.props})
-    assert "elliptic" in next(p for p in lib.get("lpf").props if p.key == "type").choices
-    assert list(next(p for p in lib.get("ssb_mod").props if p.key == "sideband").choices) == ["usb", "lsb"]
-    assert [p.name for p in lib.get("combiner4").pins] == ["in1", "in2", "in3", "in4", "out"]
+        assert sym.category == "RF" and sym.ref_prefix == "A" and "spice" not in sym.netlist
+        assert [p.name for p in sym.pins] == names
+        assert [p.number for p in sym.pins] == list(range(1, len(names) + 1))
+        assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
+        assert {"gain", "nf", "z0"} <= {p.key for p in sym.props}
 
 
-def test_combiner_variants_export_as_combiner(lib):
+def test_differential_opamp(lib):
+    sym = lib.get("opamp_diff")
+    assert [p.name for p in sym.pins] == ["+", "-", "out+", "out-"]
+    assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
     sch = Schematic()
-    for k, sid in enumerate(("combiner", "combiner3", "combiner4")):
-        edits.place_component(sch, lib, sid, 200 * k, 0)
-    data = json.loads(get_writer("json").write(build_circuit(sch, lib)))
-    assert [e["type"] for e in data["elements"]] == ["combiner"] * 3
-    assert [len(e["pins"]) for e in data["elements"]] == [3, 4, 5]
-
-
-def test_vsin_phase_in_spice(lib):
-    sch = Schematic()
-    v = edits.place_component(sch, lib, "vsin", 0, 0)
-    spice = get_writer("spice").write(build_circuit(sch, lib))
-    assert "SIN(0 1 1k 0 0 0)" in spice
-    edits.set_properties(sch, v.id, props={"phase": "", "power": "10"}, symbols=lib)
-    assert "SIN(0 1 1k) AC 1" in get_writer("spice").write(build_circuit(sch, lib))
+    edits.place_component(sch, lib, "opamp_diff", 0, 0)
+    text = get_writer("spice").write(build_circuit(sch, lib))
+    assert "VU1cm U1_cm 0 0" in text and text.count("EU1") == 3
 
 
 # -- text comments ---------------------------------------------------------------

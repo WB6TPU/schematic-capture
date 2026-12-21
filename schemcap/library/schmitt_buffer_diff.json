@@ -1,0 +1,176 @@
+{
+  "id": "schmitt_buffer_diff",
+  "name": "Schmitt buffer, differential output",
+  "category": "Logic",
+  "refPrefix": "U",
+  "description": "Schmitt trigger with complementary outputs from a single-ended input: out follows in, ~out (bubble) is its inverse. Simulates in ngspice (XSPICE hyst): the output switches as the input rises past about in_high + hysteresis and falls back below about in_low - hysteresis.",
+  "labelAt": [
+    0,
+    -30
+  ],
+  "graphics": [
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "poly",
+      "points": [
+        [
+          -20,
+          -20
+        ],
+        [
+          -20,
+          20
+        ],
+        [
+          20,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -17,
+          4
+        ],
+        [
+          -9,
+          4
+        ],
+        [
+          -9,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -13,
+          4
+        ],
+        [
+          -13,
+          -4
+        ],
+        [
+          -5,
+          -4
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          -10
+        ],
+        [
+          40,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "center": [
+        6.7,
+        10
+      ],
+      "r": 3,
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          9.7,
+          10
+        ],
+        [
+          40,
+          10
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        -10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "~out",
+      "at": [
+        40,
+        10
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "vlo",
+      "label": "Input low (hyst in_low)",
+      "default": "2.2",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vhi",
+      "label": "Input high (hyst in_high)",
+      "default": "2.6",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "hyst",
+      "label": "Hysteresis",
+      "default": "0.5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "vdd",
+      "label": "Output high level",
+      "default": "5",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    }
+  ],
+  "netlist": {
+    "spice": "A{refdes} {n1} {n2} {refdes}_h\n.model {refdes}_h hyst(in_low={vlo} in_high={vhi} hyst={hyst} out_lower_limit=0 out_upper_limit={vdd} input_domain=0.01 fraction=TRUE)\nA{refdes}b {n1} {n3} {refdes}_hb\n.model {refdes}_hb hyst(in_low={vlo} in_high={vhi} hyst={hyst} out_lower_limit={vdd} out_upper_limit=0 input_domain=0.01 fraction=TRUE)"
+  }
+}

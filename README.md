@@ -70,7 +70,10 @@ Shortcuts for common parts: G ground, L net label, Shift+R resistor, C capacitor
   makes a T-junction (a dot is drawn).
 - A pin connects when a wire ends on it, or when it touches another pin.
 - Wires that only cross, or pass over a pin, do not connect. Unconnected pins
-  show a small red circle.
+  show a small red circle. View > Wire Crossings chooses how such crossings
+  are drawn: as a plain crossing (the default), or with a small half-circle hop
+  on the vertical or on the horizontal wire. The choice is remembered and also
+  applies to exported images.
 - Ground symbols are net `0`. Net labels and power symbols with the same name
   are connected.
 

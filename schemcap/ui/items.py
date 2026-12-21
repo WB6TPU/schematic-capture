@@ -168,20 +168,65 @@ class ComponentItem(QGraphicsItem):
                     painter.drawEllipse(QPointF(x, y), 2.5, 2.5)
 
 
+#: How crossing wires that do not connect are drawn (a user preference).
+CROSSING_PLAIN = "plain"            # the wires simply cross
+CROSSING_HOP_VERTICAL = "hop-vertical"      # the vertical wire hops over, bulging right
+CROSSING_HOP_HORIZONTAL = "hop-horizontal"  # the horizontal wire hops over, bulging up
+CROSSING_STYLES = (CROSSING_PLAIN, CROSSING_HOP_VERTICAL, CROSSING_HOP_HORIZONTAL)
+
+
 class WireItem(QGraphicsLineItem):
     kind = "wire"
+    #: Radius of a hop drawn where this wire jumps over another (scene units; the grid is 10).
+    HOP_RADIUS = 5.0
 
     def __init__(self, wire: Wire):
         super().__init__()
         self.setFlag(QGraphicsItem.ItemIsSelectable, True)
         self.highlight = False
+        self.hops: list[tuple[int, int]] = []
         self.update_from(wire)
+
+    def set_hops(self, points) -> None:
+        """Points along this wire where it hops over a crossing wire."""
+        points = sorted(points)
+        if points != self.hops:
+            self.prepareGeometryChange()
+            self.hops = points
+            self.update()
+
+    def drawn_path(self) -> QPainterPath:
+        """The wire as drawn: a straight line, with a half-circle hop at each hop point.
+
+        A vertical wire hops to the right, a horizontal wire hops upwards.
+        """
+        line = self.line()
+        path = QPainterPath()
+        if not self.hops:
+            path.moveTo(line.p1())
+            path.lineTo(line.p2())
+            return path
+        r = self.HOP_RADIUS
+        vertical = line.x1() == line.x2()
+        a, b = sorted((line.p1(), line.p2()), key=lambda p: (p.y(), p.x()) if vertical else (p.x(), p.y()))
+        path.moveTo(a)
+        for x, y in self.hops:
+            box = QRectF(x - r, y - r, 2 * r, 2 * r)
+            if vertical:
+                path.lineTo(x, y - r)
+                path.arcTo(box, 90, -180)  # top, through the right side, to the bottom
+            else:
+                path.lineTo(x - r, y)
+                path.arcTo(box, 180, -180)  # left, over the top, to the right
+        path.lineTo(b)
+        return path
 
     @property
     def wire_id(self) -> str:
         return self.wire.id
 
     def update_from(self, wire: Wire) -> None:
+        self.prepareGeometryChange()
         self.wire = wire
         self.setLine(QLineF(wire.x1, wire.y1, wire.x2, wire.y2))
 
@@ -199,14 +244,21 @@ class WireItem(QGraphicsLineItem):
         return stroker.createStroke(path)
 
     def boundingRect(self) -> QRectF:
-        return self.shape().boundingRect()
+        rect = self.shape().boundingRect()
+        if self.hops:
+            rect = rect.united(self.drawn_path().boundingRect().adjusted(-2, -2, 2, 2))
+        return rect
 
     def paint(self, painter: QPainter, option, widget=None) -> None:
         color = SELECT_COLOR if self.isSelected() else (HIGHLIGHT_COLOR if self.highlight else WIRE_COLOR)
         pen = QPen(color, LINE_WIDTH + (0.8 if self.highlight else 0))
         pen.setCapStyle(Qt.RoundCap)
         painter.setPen(pen)
-        painter.drawLine(self.line())
+        if self.hops:
+            painter.setBrush(Qt.NoBrush)
+            painter.drawPath(self.drawn_path())
+        else:
+            painter.drawLine(self.line())
 
 
 def note_font(size: int) -> QFont:

@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl
 from PySide6.QtGui import (
     QAction,
+    QActionGroup,
     QCloseEvent,
     QColor,
     QDesktopServices,
@@ -47,7 +48,16 @@ from ..core.symbol_edit import blank_symbol
 from ..core.symbols import SymbolError, SymbolLibrary, is_builtin_file, write_editable_copy
 from ..core.writers import TemplateError, writers
 from . import userlib
-from .items import ComponentItem, JunctionItem, NoteItem, WireItem
+from .items import (
+    CROSSING_HOP_HORIZONTAL,
+    CROSSING_HOP_VERTICAL,
+    CROSSING_PLAIN,
+    CROSSING_STYLES,
+    ComponentItem,
+    JunctionItem,
+    NoteItem,
+    WireItem,
+)
 from .notes import NoteDialog
 from .palette import SID_ROLE, SymbolPalette
 from .properties import PropertyDialog, PropertyPanel
@@ -59,6 +69,7 @@ APP_NAME = "Schematic Capture"
 FILE_FILTER = f"Schematics (*{fileio.EXTENSION});;All files (*)"
 AUTOSAVE_MS = 30_000
 MAX_RECENT = 8
+CROSSING_KEY = "view/wireCrossings"
 
 
 def recovery_path() -> Path:
@@ -151,6 +162,7 @@ class MainWindow(QMainWindow):
         self.issues_dock.hide()
 
         self._build_actions()
+        self.set_crossing_style(str(self.settings.value(CROSSING_KEY, CROSSING_PLAIN)), remember=False)
         self.scene.selectionIdsChanged.connect(self._selection_changed)
         self.scene.editRequested.connect(self._edit_component)
         self.scene.noteRequested.connect(self._add_note_at)
@@ -267,6 +279,21 @@ class MainWindow(QMainWindow):
         m = mb.addMenu("&View")
         m.addActions([self.act_zoom_in, self.act_zoom_out, self.act_fit])
         m.addSeparator()
+        crossings = m.addMenu("Wire &Crossings")
+        group = QActionGroup(self)
+        self.crossing_actions: dict[str, QAction] = {}
+        for style, text, tip in (
+            (CROSSING_PLAIN, "&Plain Crossing", "Wires that cross without connecting simply cross"),
+            (CROSSING_HOP_VERTICAL, "Hop on &Vertical Wire",
+             "The vertical wire jumps over the horizontal one with a small half circle"),
+            (CROSSING_HOP_HORIZONTAL, "Hop on &Horizontal Wire",
+             "The horizontal wire jumps over the vertical one with a small half circle"),
+        ):
+            act = self._action(text, lambda _=False, s=style: self.set_crossing_style(s), None, tip, checkable=True)
+            group.addAction(act)
+            crossings.addAction(act)
+            self.crossing_actions[style] = act
+        m.addSeparator()
         for dock in self.findChildren(QDockWidget):
             m.addAction(dock.toggleViewAction())
 
@@ -309,6 +336,15 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         tb.addActions([self.act_fit, self.act_check, self.act_show_netlist])
         self._update_recent_menu()
+
+    def set_crossing_style(self, style: str, *, remember: bool = True) -> None:
+        """Choose how unconnected wire crossings are drawn, on screen and in exported images."""
+        if style not in CROSSING_STYLES:
+            style = CROSSING_PLAIN
+        self.scene.set_crossing_style(style)
+        self.crossing_actions[style].setChecked(True)
+        if remember:
+            self.settings.setValue(CROSSING_KEY, style)
 
     # -- state updates ---------------------------------------------------------------------
     def _doc_changed(self) -> None:

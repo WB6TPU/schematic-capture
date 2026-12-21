@@ -256,6 +256,40 @@ def _has_wire_at(p: Point, wires) -> bool:
     return any(point_on_segment(p, w.a, w.b) for w in wires)
 
 
+@dataclass(frozen=True)
+class Crossing:
+    """Two wires that cross without connecting: ``horizontal`` passes ``vertical`` at ``point``."""
+
+    point: Point
+    horizontal: str  # wire id
+    vertical: str    # wire id
+
+
+def wire_crossings(wires) -> list[Crossing]:
+    """Points where a horizontal and a vertical wire cross without connecting.
+
+    The point must lie strictly inside both wires, and no wire may end there
+    (a wire end there would join them, and gets a junction dot instead).
+    Used to draw hops over crossings; it has no electrical meaning.
+    """
+    wires = list(wires)
+    horiz = [w for w in wires if w.y1 == w.y2 and w.x1 != w.x2]
+    vert = [w for w in wires if w.x1 == w.x2 and w.y1 != w.y2]
+    if not horiz or not vert:
+        return []
+    ends = {p for w in wires for p in (w.a, w.b)}
+    out = []
+    for h in horiz:
+        hx0, hx1 = sorted((h.x1, h.x2))
+        for v in vert:
+            vy0, vy1 = sorted((v.y1, v.y2))
+            p = (v.x1, h.y1)
+            if hx0 < p[0] < hx1 and vy0 < p[1] < vy1 and p not in ends:
+                out.append(Crossing(p, h.id, v.id))
+    out.sort(key=lambda c: (c.point[1], c.point[0], c.horizontal, c.vertical))
+    return out
+
+
 def build_circuit(sch: Schematic, symbols: SymbolSource, conn: Connectivity | None = None) -> Circuit:
     conn = conn or extract(sch, symbols)
     elements: list[Element] = []

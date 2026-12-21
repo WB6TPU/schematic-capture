@@ -29,7 +29,8 @@ template.
 ```
 
 - `type` is the symbol id (see `schemcap/library/*.json` for each type's pins
-  and properties).
+  and properties), unless the symbol sets `netlist.type`; then it is that value.
+  For example `combiner3` and `combiner4` export as `combiner`.
 - Property values are strings exactly as typed. Use
   `schemcap.core.values.parse_value` to turn "4.7k" or "2.2Meg" into floats.
 - Net `0` is ground. Labelled nets keep their label; others are `N001`, `N002`…

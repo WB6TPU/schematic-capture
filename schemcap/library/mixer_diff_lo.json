@@ -250,6 +250,19 @@
       "numeric": true
     },
     {
+      "key": "iip2",
+      "label": "Input IP2",
+      "default": "50",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "lo_order",
+      "label": "Highest LO harmonic modelled",
+      "default": "3",
+      "numeric": true
+    },
+    {
       "key": "lo_rf",
       "label": "LO-RF isolation",
       "default": "40",

@@ -88,7 +88,7 @@ class Element:
     def to_dict(self) -> dict[str, Any]:
         return {
             "refdes": self.refdes,
-            "type": self.symbol_id,
+            "type": self.netlist.get("type") or self.symbol_id,
             "pins": [{"number": n, "name": nm, "net": net} for n, nm, net in self.pins],
             "props": dict(self.props),
         }

@@ -1,0 +1,113 @@
+{
+  "id": "combiner",
+  "name": "Combiner, 2-input",
+  "category": "RF",
+  "refPrefix": "CB",
+  "description": "Sums its 2 inputs, each reduced by the loss. Exports as type \"combiner\". For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        0
+      ],
+      "text": "Σ",
+      "size": 14,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in1",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in2",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "loss",
+      "label": "Loss per input",
+      "default": "0",
+      "unit": "dB",
+      "numeric": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "type": "combiner"
+  }
+}

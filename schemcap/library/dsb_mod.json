@@ -1,0 +1,117 @@
+{
+  "id": "dsb_mod",
+  "name": "DSB modulator",
+  "category": "Modulation",
+  "refPrefix": "X",
+  "description": "Double sideband, suppressed carrier: A · index · m. For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        -6
+      ],
+      "text": "DSB",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        8
+      ],
+      "text": "MOD",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "fc",
+      "label": "Carrier frequency",
+      "default": "1Meg",
+      "unit": "Hz",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "power",
+      "label": "Carrier power",
+      "default": "0",
+      "unit": "dBm",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "index",
+      "label": "Modulation index",
+      "default": "1",
+      "numeric": true,
+      "required": true,
+      "show": true
+    }
+  ],
+  "netlist": {}
+}

@@ -1,0 +1,155 @@
+{
+  "id": "combiner4",
+  "name": "Combiner, 4-input",
+  "category": "RF",
+  "refPrefix": "CB",
+  "description": "Sums its 4 inputs, each reduced by the loss. Exports as type \"combiner\". For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -40
+      ],
+      "size": [
+        40,
+        80
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        0
+      ],
+      "text": "Σ",
+      "size": 14,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -30
+        ],
+        [
+          -20,
+          -30
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -10
+        ],
+        [
+          -20,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          10
+        ],
+        [
+          -20,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          30
+        ],
+        [
+          -20,
+          30
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in1",
+      "at": [
+        -40,
+        -30
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in2",
+      "at": [
+        -40,
+        -10
+      ]
+    },
+    {
+      "number": 3,
+      "name": "in3",
+      "at": [
+        -40,
+        10
+      ]
+    },
+    {
+      "number": 4,
+      "name": "in4",
+      "at": [
+        -40,
+        30
+      ]
+    },
+    {
+      "number": 5,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "loss",
+      "label": "Loss per input",
+      "default": "0",
+      "unit": "dB",
+      "numeric": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "type": "combiner"
+  }
+}

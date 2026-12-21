@@ -3,7 +3,7 @@
   "name": "Attenuator",
   "category": "RF",
   "refPrefix": "AT",
-  "description": "Matched resistive attenuator. For the custom solver.",
+  "description": "Matched resistive attenuator (noise figure equals the loss). Two-port referenced to ground. For the RF system simulator (no SPICE line).",
   "labelAt": [
     0,
     -22
@@ -56,25 +56,12 @@
           0
         ]
       ]
-    },
-    {
-      "type": "line",
-      "points": [
-        [
-          0,
-          14
-        ],
-        [
-          0,
-          30
-        ]
-      ]
     }
   ],
   "pins": [
     {
       "number": 1,
-      "name": "1",
+      "name": "in",
       "at": [
         -40,
         0
@@ -82,18 +69,10 @@
     },
     {
       "number": 2,
-      "name": "2",
+      "name": "out",
       "at": [
         40,
         0
-      ]
-    },
-    {
-      "number": 3,
-      "name": "gnd",
-      "at": [
-        0,
-        30
       ]
     }
   ],

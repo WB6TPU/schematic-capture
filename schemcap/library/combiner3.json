@@ -1,0 +1,134 @@
+{
+  "id": "combiner3",
+  "name": "Combiner, 3-input",
+  "category": "RF",
+  "refPrefix": "CB",
+  "description": "Sums its 3 inputs, each reduced by the loss. Exports as type \"combiner\". For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -30
+      ],
+      "size": [
+        40,
+        60
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        0
+      ],
+      "text": "Σ",
+      "size": 14,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          -20
+        ],
+        [
+          -20,
+          -20
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          20
+        ],
+        [
+          -20,
+          20
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in1",
+      "at": [
+        -40,
+        -20
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in2",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "in3",
+      "at": [
+        -40,
+        20
+      ]
+    },
+    {
+      "number": 4,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "loss",
+      "label": "Loss per input",
+      "default": "0",
+      "unit": "dB",
+      "numeric": true,
+      "show": true
+    }
+  ],
+  "netlist": {
+    "type": "combiner"
+  }
+}

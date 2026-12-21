@@ -338,13 +338,21 @@
       "choices": [
         "Butterworth",
         "Chebyshev",
-        "Bessel"
+        "Bessel",
+        "elliptic"
       ]
     },
     {
       "key": "ripple",
-      "label": "Passband ripple (Chebyshev)",
+      "label": "Passband ripple (Chebyshev, elliptic)",
       "default": "0.5",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "stopband",
+      "label": "Stopband attenuation (elliptic)",
+      "default": "40",
       "unit": "dB",
       "numeric": true
     },

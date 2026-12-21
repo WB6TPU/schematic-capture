@@ -82,7 +82,7 @@ SYMBOLS: list[dict] = []
 
 
 def sym(id, name, category, ref, graphics, pins, props=(), spice=None, label_at=(14, -10), kind=None, desc="", tag="",
-        pinless=False):
+        pinless=False, sim_type=None):
     d = {"id": id, "name": name, "category": category, "refPrefix": ref}
     if kind:
         d["kind"] = kind
@@ -97,6 +97,8 @@ def sym(id, name, category, ref, graphics, pins, props=(), spice=None, label_at=
     d["pins"] = pins
     d["props"] = list(props)
     d["netlist"] = {"spice": spice} if spice is not None else {}
+    if sim_type:
+        d["netlist"]["type"] = sim_type
     SYMBOLS.append(d)
 
 
@@ -208,10 +210,14 @@ sym("idc", "Current source, DC", "Sources", "I",
 sine = L(*[(x, -7 * math.sin(math.pi * x / 12)) for x in range(-12, 13, 2)])
 sym("vsin", "Voltage source, sine", "Sources", "V", [*src_body(), sine, *small_plus()], SRC_PINS,
     [prop("offset", "DC offset", "0", "V", numeric=True, required=True),
-     prop("amplitude", "Amplitude", "1", "V", numeric=True, required=True, show=True),
+     prop("amplitude", "Amplitude (peak)", "1", "V", numeric=True, required=True, show=True),
+     prop("power", "Power (RF simulator; overrides amplitude)", "", "dBm", numeric=True),
      prop("freq", "Frequency", "1k", "Hz", numeric=True, required=True, show=True),
+     prop("phase", "Phase", "0", "deg", numeric=True),
      prop("ac", "AC magnitude", "1", "V", numeric=True)],
-    "{refdes} {n1} {n2} SIN({offset} {amplitude} {freq})[ AC {ac}]", label_at=(24, -10))
+    "{refdes} {n1} {n2} SIN({offset} {amplitude} {freq}[ 0 0 {phase}])[ AC {ac}]", label_at=(24, -10),
+    desc="Sine (CW) source. The RF system simulator uses power in dBm when it is set and the peak amplitude"
+         " otherwise; SPICE always uses the amplitude. As a message source, set the amplitude in volts.")
 
 sym("vpulse", "Voltage source, pulse", "Sources", "V",
     [*src_body(), L((-12, 6), (-6, 6), (-6, -6), (4, -6), (4, 6), (12, 6)), *small_plus()], SRC_PINS,
@@ -559,16 +565,16 @@ sym("balun", "Balun", "RF", "T", xfmr_body(core=True), XFMR_PINS,
 
 
 def block(text):
-    return [R(-20, -14, 40, 28), T(0, 0, text, 9), L((-40, 0), (-20, 0)), L((20, 0), (40, 0)), L((0, 14), (0, 30))]
+    return [R(-20, -14, 40, 28), T(0, 0, text, 9), L((-40, 0), (-20, 0)), L((20, 0), (40, 0))]
 
 
-TWO_PORT = [pin(1, "1", -40, 0), pin(2, "2", 40, 0), pin(3, "gnd", 0, 30)]
-
-sym("attenuator", "Attenuator", "RF", "AT", block("ATT"), TWO_PORT,
+sym("attenuator", "Attenuator", "RF", "AT", block("ATT"), [pin(1, "in", -40, 0), pin(2, "out", 40, 0)],
     [prop("db", "Attenuation", "6", "dB", numeric=True, required=True, show=True),
      prop("z0", "Impedance", "50", "Ω", numeric=True, required=True),
      prop("topology", "Topology", "pi", choices=["pi", "T"])],
-    None, label_at=(0, -22), desc="Matched resistive attenuator. For the custom solver.")
+    None, label_at=(0, -22),
+    desc="Matched resistive attenuator (noise figure equals the loss). Two-port referenced to ground."
+         " For the RF system simulator (no SPICE line).")
 
 sym("coupler", "Directional coupler", "RF", "DC",
     [R(-20, -20, 40, 40), L((-20, -10), (20, -10)), L((-12, 8), (12, 8)),
@@ -622,11 +628,17 @@ def mixer(id, name, diff_ports, desc):
         pins += pp
     for n, p in enumerate(pins, 1):
         p["number"] = n
+        if not diff_ports:
+            # The RF system simulator names a block's input "in" and output
+            # "out", and the LO "lo". The drawing keeps the RF/LO/IF labels.
+            p["name"] = {"RF": "in", "LO": "lo", "IF": "out"}[p["name"]]
     sym(id, name, "RF", "MX", g, pins,
         [prop("gain", "Conversion gain", "-6", "dB", numeric=True, required=True, show=True),
          prop("nf", "Noise figure (SSB)", "6", "dB", numeric=True, required=True),
          prop("plo", "LO drive level", "7", "dBm", numeric=True),
          prop("iip3", "Input IP3", "15", "dBm", numeric=True),
+         prop("iip2", "Input IP2", "50", "dBm", numeric=True),
+         prop("lo_order", "Highest LO harmonic modelled", "3", numeric=True),
          prop("lo_rf", "LO-RF isolation", "40", "dB", numeric=True),
          prop("lo_if", "LO-IF isolation", "35", "dB", numeric=True),
          prop("rf_if", "RF-IF isolation", "30", "dB", numeric=True),
@@ -706,8 +718,9 @@ def filter_props(f0_label, band):
     if band:
         ps.append(prop("bw", "Bandwidth", "100Meg", "Hz", numeric=True, required=True, show=True))
     ps += [prop("order", "Filter order", "3", numeric=True, required=True),
-           prop("type", "Response", "Butterworth", choices=["Butterworth", "Chebyshev", "Bessel"]),
-           prop("ripple", "Passband ripple (Chebyshev)", "0.5", "dB", numeric=True),
+           prop("type", "Response", "Butterworth", choices=["Butterworth", "Chebyshev", "Bessel", "elliptic"]),
+           prop("ripple", "Passband ripple (Chebyshev, elliptic)", "0.5", "dB", numeric=True),
+           prop("stopband", "Stopband attenuation (elliptic)", "40", "dB", numeric=True),
            prop("z0", "Reference impedance", "50", "Ω", numeric=True, required=True)]
     return ps
 
@@ -832,6 +845,104 @@ sys("sys_dqpsk_enc", "DQPSK encoder",
     [pin(1, "b1", -30, -10), pin(2, "b2", -30, 10), pin(3, "I", 30, -10), pin(4, "Q", 30, 10)],
     [],
     "Maps bit pairs (b1, b2) to differentially encoded I and Q symbols.")
+
+# -- RF system simulator blocks ------------------------------------------------------
+# Blocks for the RF system simulator (no SPICE line). The exported JSON "type"
+# is the symbol id unless the symbol sets netlist.type, so the combiner
+# variants all export as "combiner". Inputs are "in", outputs "out".
+RFSIM_DESC = " For the RF system simulator (no SPICE line)."
+IO_PINS = [pin(1, "in", -40, 0), pin(2, "out", 40, 0)]
+
+sym("rf_amp", "RF amplifier", "RF", "A",
+    [P((-20, -20), (-20, 20), (20, 0), fill=False), L((-40, 0), (-20, 0)), L((20, 0), (40, 0))],
+    IO_PINS,
+    [prop("gain", "Gain", "20", "dB", numeric=True, required=True, show=True),
+     prop("nf", "Noise figure", "3", "dB", numeric=True, required=True),
+     prop("oip3", "Output IP3", "30", "dBm", numeric=True),
+     prop("oip2", "Output IP2", "50", "dBm", numeric=True)],
+    None, label_at=(0, -28),
+    desc="Amplifier with gain, noise figure and a polynomial nonlinearity set by OIP3 and OIP2." + RFSIM_DESC)
+
+
+def combiner(n: int) -> None:
+    half = 10 * n
+    ys = [-10 * (n - 1) + 20 * k for k in range(n)]
+    g = [R(-20, -half, 40, 2 * half), T(0, 0, "Σ", 14), L((20, 0), (40, 0))]
+    g += [L((-40, y), (-20, y)) for y in ys]
+    pins = [pin(k + 1, f"in{k + 1}", -40, y) for k, y in enumerate(ys)] + [pin(n + 1, "out", 40, 0)]
+    sym("combiner" if n == 2 else f"combiner{n}", f"Combiner, {n}-input", "RF", "CB", g, pins,
+        [prop("loss", "Loss per input", "0", "dB", numeric=True, show=True)],
+        None, label_at=(0, -28), sim_type="combiner",
+        desc=f"Sums its {n} inputs, each reduced by the loss. Exports as type \"combiner\"." + RFSIM_DESC)
+
+
+for _n in (2, 3, 4):
+    combiner(_n)
+
+sym("audio_file", "Audio file source", "Sources", "V",
+    [*src_body(), R(-9, -4, 5, 8), P((-4, -4), (4, -10), (4, 10), (-4, 4), fill=False), *small_plus()],
+    SRC_PINS,
+    [prop("file", "WAV file (relative to the schematic)", "message.wav", required=True, show=True),
+     prop("amplitude", "Amplitude at full scale (peak)", "1", "V", numeric=True, required=True),
+     prop("loop", "Loop playback", "false", choices=["false", "true"]),
+     prop("channel", "Channel (0 = first)", "0", numeric=True)],
+    None, label_at=(24, -10), desc="Message source that plays a WAV file." + RFSIM_DESC)
+
+
+def mod_block(id, name, top, bottom, props, desc):
+    g = [R(-20, -20, 40, 40), T(0, -6, top, 9), T(0, 8, bottom, 7), L((-40, 0), (-20, 0)), L((20, 0), (40, 0))]
+    sym(id, name, "Modulation", "X", g, IO_PINS, props, None, label_at=(0, -28), desc=desc + RFSIM_DESC)
+
+
+def fc_prop(label="Carrier frequency"):
+    return prop("fc", label, "1Meg", "Hz", numeric=True, required=True, show=True)
+
+
+def power_prop():
+    return prop("power", "Carrier power", "0", "dBm", numeric=True, required=True)
+
+
+def phase_prop(label="Carrier phase"):
+    return prop("phase", label, "0", "deg", numeric=True)
+
+
+def index_prop(default):
+    return prop("index", "Modulation index", default, numeric=True, required=True, show=True)
+
+
+def gain_prop():
+    return prop("gain", "Output gain", "1", numeric=True)
+
+
+mod_block("am_mod", "AM modulator", "AM", "MOD", [fc_prop(), power_prop(), index_prop("0.5"), phase_prop()],
+          "Full-carrier AM: A (1 + index · m), m is the message at the input.")
+mod_block("dsb_mod", "DSB modulator", "DSB", "MOD", [fc_prop(), power_prop(), index_prop("1")],
+          "Double sideband, suppressed carrier: A · index · m.")
+mod_block("ssb_mod", "SSB modulator", "SSB", "MOD",
+          [fc_prop(), power_prop(), index_prop("1"),
+           prop("sideband", "Sideband", "usb", required=True, show=True, choices=["usb", "lsb"]),
+           prop("f_low", "Lowest message frequency", "300", "Hz", numeric=True)],
+          "Phasing SSB modulator.")
+mod_block("fm_mod", "FM modulator", "FM", "MOD",
+          [fc_prop(), power_prop(), prop("deviation", "Deviation", "5k", "Hz/V", numeric=True, required=True, show=True)],
+          "Frequency modulator; deviation is in Hz per volt of message.")
+mod_block("pm_mod", "PM modulator", "PM", "MOD",
+          [fc_prop(), power_prop(),
+           prop("sensitivity", "Sensitivity", "1", "rad/V", numeric=True, required=True, show=True)],
+          "Phase modulator; sensitivity is in radians per volt of message.")
+mod_block("envelope_det", "Envelope detector", "ENV", "DET", [fc_prop(), gain_prop()],
+          "Output is the magnitude of the envelope about fc; keeps DC.")
+mod_block("product_det", "Product detector", "PROD", "DET",
+          [fc_prop("BFO frequency"), phase_prop("BFO phase"), gain_prop()],
+          "Coherent detector, Re{envelope · e^(−j·phase)}; a BFO offset from the carrier shifts the pitch.")
+mod_block("fm_det", "FM detector", "FM", "DET",
+          [fc_prop(), prop("deviation", "Deviation", "5k", "Hz/V", numeric=True, required=True, show=True),
+           gain_prop()],
+          "Frequency discriminator; deviation is in Hz per output volt.")
+mod_block("pm_det", "PM detector", "PM", "DET",
+          [fc_prop(), prop("sensitivity", "Sensitivity", "1", "rad/V", numeric=True, required=True, show=True),
+           gain_prop()],
+          "Phase detector; sensitivity is in radians per output volt.")
 
 # -- microstrip (substrate-based, for the custom solver) ----------------------------
 # Strips are drawn filled like the microstrip line above. Every part names the

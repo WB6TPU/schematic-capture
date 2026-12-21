@@ -7,7 +7,7 @@ from schemcap.core import edits, fileio
 from schemcap.core.document import Document
 from schemcap.core.geometry import orient, orientation_matrix, point_on_segment, snap
 from schemcap.core.model import Schematic
-from schemcap.core.netlist import build_circuit, check, extract
+from schemcap.core.netlist import build_circuit, check, extract, wire_crossings
 from schemcap.core.refdes import annotate, next_refdes
 from schemcap.core.values import parse_value
 from schemcap.core.writers import get_writer, render_template
@@ -99,7 +99,7 @@ def test_rc_lowpass_spice(lib):
     assert lines[0] == "* RC low-pass"
     assert "C1 OUT 0 100n" in lines
     assert "R1 OUT IN 1k" in lines
-    assert "V1 IN 0 SIN(0 1 1k) AC 1" in lines
+    assert "V1 IN 0 SIN(0 1 1k 0 0 0) AC 1" in lines
     assert lines[-2:] == [".ac dec 20 10 1Meg", ".end"]
 
 
@@ -485,7 +485,7 @@ def test_system_blocks(lib):
 
 def test_mixers(lib):
     expect = {
-        "mixer": ["RF", "LO", "IF"],
+        "mixer": ["in", "lo", "out"],
         "mixer_diff": ["RF+", "RF-", "LO+", "LO-", "IF+", "IF-"],
         "mixer_diff_lo": ["RF", "LO+", "LO-", "IF"],
         "mixer_diff_if": ["RF", "LO", "IF+", "IF-"],
@@ -564,3 +564,17 @@ def test_note_undo(lib):
     assert doc.schematic.notes[note.id].text == "hello"
     doc.undo()
     assert not doc.schematic.notes
+
+
+def test_wire_crossings_only_where_wires_do_not_connect():
+    sch = Schematic()
+    edits.add_wire_path(sch, [(0, 0), (100, 0)])
+    edits.add_wire_path(sch, [(50, -50), (50, 50)])   # crosses: a hop
+    edits.add_wire_path(sch, [(80, 0), (80, 40)])     # T-junction: joins, no hop
+    edits.add_wire_path(sch, [(100, -30), (100, 30)])  # meets the end of the first wire: no hop
+    edits.add_wire_path(sch, [(-20, 20), (120, 20)])  # crosses the vertical wires at x=50, 80 and 100
+    found = wire_crossings(sch.wires.values())
+    assert [c.point for c in found] == [(50, 0), (50, 20), (80, 20), (100, 20)]
+    c = found[0]
+    assert sch.wires[c.horizontal].y1 == sch.wires[c.horizontal].y2 == 0
+    assert sch.wires[c.vertical].x1 == sch.wires[c.vertical].x2 == 50

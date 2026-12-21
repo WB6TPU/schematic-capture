@@ -417,3 +417,37 @@ def test_text_comment_is_exported(win, tmp_path):
     out = tmp_path / "n.svg"
     assert win.render_image(str(out), "svg")
     assert "Only text" in out.read_text(encoding="utf-8")
+
+
+def test_wire_crossing_style_draws_hops(win, tmp_path):
+    from schemcap.core import edits
+    from schemcap.ui.items import CROSSING_HOP_HORIZONTAL, CROSSING_HOP_VERTICAL, CROSSING_PLAIN
+
+    def both(s):
+        edits.add_wire_path(s, [(0, 0), (100, 0)])
+        edits.add_wire_path(s, [(50, -50), (50, 50)])
+
+    win.doc.edit("Wires", both)
+    items = win.scene._wire_items.values()
+    horiz = next(i for i in items if i.wire.y1 == i.wire.y2)
+    vert = next(i for i in items if i.wire.x1 == i.wire.x2)
+    try:
+        win.crossing_actions[CROSSING_PLAIN].trigger()
+        assert horiz.hops == [] and vert.hops == []
+
+        win.crossing_actions[CROSSING_HOP_VERTICAL].trigger()
+        assert vert.hops == [(50, 0)] and horiz.hops == []
+        r = vert.drawn_path().boundingRect()
+        assert r.right() == pytest.approx(50 + vert.HOP_RADIUS)  # bulges to the right
+        assert win.settings.value("view/wireCrossings") == CROSSING_HOP_VERTICAL
+        assert win.render_image(str(tmp_path / "hop.png"), "png")
+
+        win.crossing_actions[CROSSING_HOP_HORIZONTAL].trigger()
+        assert horiz.hops == [(50, 0)] and vert.hops == []
+        assert horiz.drawn_path().boundingRect().top() == pytest.approx(-horiz.HOP_RADIUS)  # bulges upwards
+
+        # a wire ending at the crossing joins the wires: the hop goes and a dot is drawn
+        win.doc.edit("Join", lambda s: edits.add_wire_path(s, [(50, 0), (50, 30)]))
+        assert all(i.hops == [] for i in win.scene._wire_items.values())
+    finally:
+        win.set_crossing_style(CROSSING_PLAIN)

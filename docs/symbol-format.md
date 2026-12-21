@@ -50,6 +50,7 @@ with `--library`). The file name does not matter; `id` must be unique.
 | `pinless` | Optional, `true` for an element with no pins at all, such as a substrate definition that other parts refer to by name. Without it a symbol needs at least one pin. |
 | `props` | Editable properties, below |
 | `netlist.spice` | SPICE template, or omit for parts only the JSON writer handles |
+| `netlist.type` | Optional `type` written to the JSON circuit instead of `id`, so several symbols (such as the 2-, 3- and 4-input combiners) can stand for one simulator block |
 
 ## Graphics primitives
 

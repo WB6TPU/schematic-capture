@@ -135,7 +135,7 @@
   "pins": [
     {
       "number": 1,
-      "name": "RF",
+      "name": "in",
       "at": [
         -40,
         0
@@ -143,7 +143,7 @@
     },
     {
       "number": 2,
-      "name": "LO",
+      "name": "lo",
       "at": [
         0,
         40
@@ -151,7 +151,7 @@
     },
     {
       "number": 3,
-      "name": "IF",
+      "name": "out",
       "at": [
         40,
         0
@@ -188,6 +188,19 @@
       "label": "Input IP3",
       "default": "15",
       "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "iip2",
+      "label": "Input IP2",
+      "default": "50",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
+      "key": "lo_order",
+      "label": "Highest LO harmonic modelled",
+      "default": "3",
       "numeric": true
     },
     {

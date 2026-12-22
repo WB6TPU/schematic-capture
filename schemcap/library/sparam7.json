@@ -287,6 +287,13 @@
       "unit": "Ω",
       "numeric": true,
       "required": true
+    },
+    {
+      "key": "nf",
+      "label": "Noise figure (blank = from the file)",
+      "default": "",
+      "unit": "dB",
+      "numeric": true
     }
   ],
   "netlist": {}

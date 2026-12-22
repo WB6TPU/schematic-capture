@@ -1126,7 +1126,8 @@ def sparam_block(n: int) -> None:
     pins.append(pin(n + 1, "gnd", 0, gnd_y))
     sym(f"sparam{n}", f"S-parameter {n}-port", "S-Parameters", "SP", g, pins,
         [prop("file", f"Touchstone file (.s{n}p)", "", required=True, show=True),
-         prop("z0", "Reference impedance", "50", "Ω", numeric=True, required=True)],
+         prop("z0", "Reference impedance", "50", "Ω", numeric=True, required=True),
+         *([prop("nf", "Noise figure (blank = from the file)", "", "dB", numeric=True)] if n > 1 else [])],
         None, label_at=(0, -22),
         desc=f"Data-defined {n}-port from a Touchstone .s{n}p file; pin {n + 1} is the common "
              "reference. For the custom solver (no SPICE line).")
@@ -1134,6 +1135,34 @@ def sparam_block(n: int) -> None:
 
 for _n in range(1, 9):
     sparam_block(_n)
+
+# -- subsystems (hierarchical diagrams for the RF simulator) --------------------------
+def subsystem(sid, name, pins, desc):
+    """A double-outlined box that stands for another schematic. ``pins``: (name, side, y)."""
+    g = [R(-30, -20, 60, 40), R(-27, -17, 54, 34)]
+    out = []
+    for k, (label, side, y) in enumerate(pins, start=1):
+        if side == "b":
+            g += [L((0, 20), (0, 40)), T(0, 11, label, 7)]
+            out.append(pin(k, label, 0, 40))
+            continue
+        sgn = -1 if side == "l" else 1
+        g += [L((sgn * 50, y), (sgn * 30, y)), T(sgn * 24, y, label, 7, side)]
+        out.append(pin(k, label, sgn * 50, y))
+    sym(sid, name, "Subsystems", "U", g, out,
+        [prop("file", "Schematic (.schx)", "", required=True, show=True),
+         prop("params", "Parameter changes, e.g. A1.gain=20")],
+        None, label_at=(0, -28),
+        desc=desc + " Stands for another schematic: each pin joins the net with the same label inside it. "
+             "Used by the RF simulator (no SPICE line).")
+
+
+subsystem("subsys", "Subsystem", [("in", "l", 0), ("out", "r", 0)], "One input, one output.")
+subsystem("subsys_lo", "Subsystem with LO", [("in", "l", 0), ("lo", "b", 0), ("out", "r", 0)],
+          "Input, local oscillator and output, for a converter or front end.")
+subsystem("subsys_out2", "Subsystem, two outputs", [("in", "l", 0), ("out1", "r", -10), ("out2", "r", 10)],
+          "One input, two outputs.")
+subsystem("subsys_src", "Subsystem, source", [("out", "r", 0)], "One output, for a transmitter or oscillator.")
 
 # -- logic (ngspice XSPICE digital models) --------------------------------------
 # Each part converts its analog inputs to digital with an adc_bridge, runs an

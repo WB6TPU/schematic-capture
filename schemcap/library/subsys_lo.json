@@ -1,0 +1,147 @@
+{
+  "id": "subsys_lo",
+  "name": "Subsystem with LO",
+  "category": "Subsystems",
+  "refPrefix": "U",
+  "description": "Input, local oscillator and output, for a converter or front end. Stands for another schematic: each pin joins the net with the same label inside it. Used by the RF simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -30,
+        -20
+      ],
+      "size": [
+        60,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "rect",
+      "at": [
+        -27,
+        -17
+      ],
+      "size": [
+        54,
+        34
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -50,
+          0
+        ],
+        [
+          -30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        -24,
+        0
+      ],
+      "text": "in",
+      "size": 7,
+      "anchor": "l"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        11
+      ],
+      "text": "lo",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          50,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        24,
+        0
+      ],
+      "text": "out",
+      "size": 7,
+      "anchor": "r"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -50,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "lo",
+      "at": [
+        0,
+        40
+      ]
+    },
+    {
+      "number": 3,
+      "name": "out",
+      "at": [
+        50,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "file",
+      "label": "Schematic (.schx)",
+      "default": "",
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "params",
+      "label": "Parameter changes, e.g. A1.gain=20",
+      "default": ""
+    }
+  ],
+  "netlist": {}
+}

@@ -451,3 +451,74 @@ def test_wire_crossing_style_draws_hops(win, tmp_path):
         assert all(i.hops == [] for i in win.scene._wire_items.values())
     finally:
         win.set_crossing_style(CROSSING_PLAIN)
+
+
+class _FakeProc:
+    def __init__(self):
+        self.running = True
+
+    def poll(self):
+        return None if self.running else 0
+
+
+def test_simulate_writes_json_and_starts_the_viewer_once(win, tmp_path, monkeypatch):
+    from schemcap.ui import simulate as sim
+
+    started = []
+    monkeypatch.setattr(win, "_checks_ok_for_export", lambda: True)
+    monkeypatch.setattr(sim, "has_viewer", lambda python: True)
+    monkeypatch.setattr(sim, "start_viewer", lambda python, path: started.append((python, path)) or _FakeProc())
+    win.scene.start_place("resistor")
+    click(win, (0, 0))
+    win.act_escape.trigger()
+    schx = tmp_path / "rx.schx"
+    assert win._save_to(str(schx))
+
+    assert win.simulate()
+    out = tmp_path / "rx.json"
+    data = json.loads(out.read_text())
+    assert data["format"] == "schemcap-circuit" and data["elements"][0]["refdes"] == "R1"
+    assert started == [(sim.simulator_python(win.settings), out)]
+
+    assert win.simulate()  # viewer still open: the file is rewritten, the viewer re-runs by itself
+    assert len(started) == 1
+    win._sim_proc.running = False
+    assert win.simulate()  # viewer was closed: start it again
+    assert len(started) == 2
+
+
+def test_simulate_without_rfsim_asks_for_a_python(win, monkeypatch):
+    from schemcap.ui import main_window
+    from schemcap.ui import simulate as sim
+
+    started, asked = [], []
+    monkeypatch.setattr(win, "_checks_ok_for_export", lambda: True)
+    monkeypatch.setattr(sim, "has_viewer", lambda python: False)
+    monkeypatch.setattr(sim, "start_viewer", lambda python, path: started.append(path))
+    monkeypatch.setattr(main_window.QMessageBox, "question",
+                        lambda *a, **k: asked.append(a[2]) or main_window.QMessageBox.No)
+    assert not win.simulate()
+    assert started == [] and "pip install" in asked[0]
+
+
+def test_simulation_paths_and_command(tmp_path):
+    from schemcap.ui import simulate as sim
+
+    assert sim.simulation_path(str(tmp_path / "a.schx"), "/tmp") == tmp_path / "a.json"
+    assert sim.simulation_path(None, str(tmp_path)) == tmp_path / "schemcap_simulate" / "untitled.json"
+    cmd = sim.viewer_command("/usr/bin/python3", tmp_path / "a.json")
+    assert cmd[:3] == ["/usr/bin/python3", "-m", "rfsim.viewer"] and cmd[3].endswith("a.json")
+
+
+def test_has_viewer_checks_another_python_in_a_subprocess(monkeypatch, tmp_path):
+    from schemcap.ui import simulate as sim
+
+    calls = []
+
+    class Done:
+        returncode = 0
+
+    monkeypatch.setattr(sim.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or Done())
+    other = tmp_path / "venv" / "python"  # a different venv, even if it links to the same base interpreter
+    assert sim.has_viewer(str(other))
+    assert calls and calls[0][0] == str(other) and "rfsim.viewer" in calls[0][-1]

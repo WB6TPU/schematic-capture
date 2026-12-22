@@ -248,6 +248,10 @@ class MainWindow(QMainWindow):
 
         self.act_check = a("Run &Checks", self.run_checks, "F7")
         self.act_show_netlist = a("Show &Netlist…", self.show_netlist, "F8")
+        self.act_simulate = a("&Simulate", self.simulate, "F9",
+                              "Write the JSON circuit and show the results in the RF simulator's viewer")
+        self.act_sim_python = a("Simulator &Python…", self.choose_simulator_python, None,
+                                "Choose the Python that has the RF simulator (rfsim) installed")
         self.export_actions = []
         for w in writers():
             self.export_actions.append(a(f"Export {w.name}…", lambda _=False, wid=w.id: self.export_netlist(wid)))
@@ -302,6 +306,9 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addActions(self.export_actions)
 
+        m = mb.addMenu("Si&mulate")
+        m.addActions([self.act_simulate, self.act_sim_python])
+
         self.act_sym_new = a("&New Symbol…", self.new_symbol, None, "Draw a new symbol in the symbol editor")
         self.act_sym_editor = a("&Edit Symbol…", self.edit_symbol, None,
                                 "Open a symbol in the symbol editor (built-in symbols are saved as a new copy)")
@@ -334,7 +341,7 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         tb.addActions([self.act_select, self.act_wire, self.act_note, self.act_rotate, self.act_mirror, self.act_delete])
         tb.addSeparator()
-        tb.addActions([self.act_fit, self.act_check, self.act_show_netlist])
+        tb.addActions([self.act_fit, self.act_check, self.act_show_netlist, self.act_simulate])
         self._update_recent_menu()
 
     def set_crossing_style(self, style: str, *, remember: bool = True) -> None:
@@ -758,6 +765,67 @@ class MainWindow(QMainWindow):
             return
         self.statusBar().showMessage(f"Wrote {path}", 5000)
 
+    def simulate(self) -> bool:
+        """Write the JSON circuit and open (or refresh) the rfsim viewer on it."""
+        from . import simulate as sim
+
+        if not self._checks_ok_for_export():
+            return False
+        text = self._netlist_text("json")
+        if text is None:
+            return False
+        temp = QStandardPaths.writableLocation(QStandardPaths.TempLocation)
+        path = sim.simulation_path(self.doc.path, temp)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        except OSError as exc:
+            QMessageBox.critical(self, APP_NAME, f"Could not write {path}:\n\n{exc}")
+            return False
+        proc = getattr(self, "_sim_proc", None)
+        if proc is not None and proc.poll() is None and getattr(self, "_sim_path", None) == path:
+            self.statusBar().showMessage(f"Wrote {path}; the open viewer re-runs the simulation", 5000)
+            return True
+        python = sim.simulator_python(self.settings)
+        if not sim.has_viewer(python):
+            btn = QMessageBox.question(
+                self, APP_NAME,
+                f"The RF simulator's viewer was not found for\n{python}\n\n"
+                "Install it into that Python with\n"
+                "    pip install \"rfsim[viewer] @ git+https://github.com/raya1000/rf-system-simulator\"\n"
+                "or choose a Python that already has it (for example the simulator's .venv).\n\n"
+                "Choose a Python now?",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+            if btn != QMessageBox.Yes or not self.choose_simulator_python():
+                return False
+            python = sim.simulator_python(self.settings)
+        try:
+            self._sim_proc = sim.start_viewer(python, path)
+        except OSError as exc:
+            QMessageBox.critical(self, APP_NAME, f"Could not start the simulator:\n\n{exc}")
+            return False
+        self._sim_path = path
+        self.statusBar().showMessage(f"Wrote {path}; opening the simulator viewer", 5000)
+        return True
+
+    def choose_simulator_python(self) -> bool:
+        """Pick the Python interpreter that has rfsim[viewer] installed."""
+        from . import simulate as sim
+
+        current = sim.simulator_python(self.settings)
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Python with the RF simulator installed", str(Path(current).parent),
+            "Python (python*.exe python python3*);;All files (*)")
+        if not path:
+            return False
+        if not sim.has_viewer(path):
+            QMessageBox.warning(self, APP_NAME, f"{path} cannot import rfsim.viewer. "
+                                "Install rfsim[viewer] into it first.")
+            return False
+        self.settings.setValue(sim.SETTING_PYTHON, path)
+        self.statusBar().showMessage(f"Simulator Python: {path}", 5000)
+        return True
+
     def show_netlist(self) -> None:
         dlg = QDialog(self)
         dlg.setWindowTitle("Netlist preview")
@@ -850,7 +918,7 @@ class MainWindow(QMainWindow):
             "Ctrl+C / Ctrl+V / Ctrl+D  copy / paste / duplicate\n"
             "Double-click a part to edit its properties\n"
             "Mouse wheel zoom, middle-drag pan, F fit all\n"
-            "F7 run checks, F8 show netlist"))
+            "F7 run checks, F8 show netlist, F9 simulate (RF system viewer)"))
 
     def show_about(self) -> None:
         QMessageBox.about(self, APP_NAME, (

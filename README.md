@@ -61,6 +61,7 @@ package under `schemcap/` stays the code to edit.
 | Check the circuit | F7 (Netlist > Run Checks) |
 | Preview netlists | F8 |
 | Export | File > Export SPICE netlist / JSON circuit / SVG / PDF / PNG |
+| Simulate an RF system | F9 (Simulate > Simulate): writes the JSON circuit and opens the [RF system simulator](https://github.com/raya1000/rf-system-simulator) viewer |
 
 Shortcuts for common parts: G ground, L net label, Shift+R resistor, C capacitor.
 
@@ -107,6 +108,26 @@ lib = load_builtin_library()
 sch, _ = fileio.load("circuit.schx", lib)
 circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 ```
+
+### Simulate (RF system simulator)
+
+Simulate > Simulate (F9) runs the checks, writes the JSON circuit next to the
+schematic (`circuit.schx` gives `circuit.json`; an unsaved schematic goes to a
+temp folder), and opens the RF system simulator's viewer on it in a separate
+window: block diagram with clickable nets, time and spectrum plots, the RF
+budget, and constellation and eye diagrams. Pressing F9 again rewrites the
+file, and the open viewer re-runs by itself.
+
+The simulator is a separate package that schemcap starts as its own program,
+so schemcap works without it. Install it into a Python of your choice:
+
+```bash
+pip install "rfsim[viewer] @ git+https://github.com/raya1000/rf-system-simulator"
+```
+
+If it is not in the Python that runs schemcap, Simulate asks for the Python
+that has it (for example the simulator's `.venv\Scripts\python.exe`); change
+it later with Simulate > Simulator Python.
 
 ## Symbol library
 

@@ -1,0 +1,141 @@
+{
+  "id": "dig_demod",
+  "name": "Digital demodulator",
+  "category": "Modulation",
+  "refPrefix": "X",
+  "description": "Measurement receiver. Blank scheme properties are copied from the digital modulator upstream. For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        -6
+      ],
+      "text": "DIG",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        8
+      ],
+      "text": "DEMOD",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "fc",
+      "label": "Carrier frequency (blank = strongest carrier)",
+      "default": "",
+      "unit": "Hz",
+      "numeric": true
+    },
+    {
+      "key": "scheme",
+      "label": "Modulation scheme",
+      "default": ""
+    },
+    {
+      "key": "symbol_rate",
+      "label": "Symbol rate",
+      "default": "",
+      "unit": "sym/s",
+      "numeric": true
+    },
+    {
+      "key": "pulse",
+      "label": "Pulse shape",
+      "default": ""
+    },
+    {
+      "key": "alpha",
+      "label": "Roll-off factor",
+      "default": "",
+      "numeric": true
+    },
+    {
+      "key": "span",
+      "label": "Pulse filter span",
+      "default": "",
+      "unit": "symbols",
+      "numeric": true
+    },
+    {
+      "key": "bt",
+      "label": "Bandwidth-time product BT",
+      "default": "",
+      "numeric": true
+    },
+    {
+      "key": "h",
+      "label": "FSK modulation index h",
+      "default": "",
+      "numeric": true
+    }
+  ],
+  "netlist": {}
+}

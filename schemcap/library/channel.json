@@ -1,0 +1,341 @@
+{
+  "id": "channel",
+  "name": "Propagation channel",
+  "category": "Modulation",
+  "refPrefix": "X",
+  "description": "Propagation channel with loss, noise, offsets, multipath and fading. Set Eb/N0 with the bit rate, or C/N0, to add noise. For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -12,
+          10
+        ],
+        [
+          -12,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -17,
+          -10
+        ],
+        [
+          -12,
+          -3
+        ],
+        [
+          -7,
+          -10
+        ],
+        [
+          -17,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          7,
+          -10
+        ],
+        [
+          12,
+          -3
+        ],
+        [
+          17,
+          -10
+        ],
+        [
+          7,
+          -10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -5,
+          0
+        ],
+        [
+          -4.58,
+          -1.5
+        ],
+        [
+          -4.17,
+          -2.6
+        ],
+        [
+          -3.75,
+          -3
+        ],
+        [
+          -3.33,
+          -2.6
+        ],
+        [
+          -2.92,
+          -1.5
+        ],
+        [
+          -2.5,
+          0
+        ],
+        [
+          -2.08,
+          1.5
+        ],
+        [
+          -1.67,
+          2.6
+        ],
+        [
+          -1.25,
+          3
+        ],
+        [
+          -0.83,
+          2.6
+        ],
+        [
+          -0.42,
+          1.5
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.42,
+          -1.5
+        ],
+        [
+          0.83,
+          -2.6
+        ],
+        [
+          1.25,
+          -3
+        ],
+        [
+          1.67,
+          -2.6
+        ],
+        [
+          2.08,
+          -1.5
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          2.92,
+          1.5
+        ],
+        [
+          3.33,
+          2.6
+        ],
+        [
+          3.75,
+          3
+        ],
+        [
+          4.17,
+          2.6
+        ],
+        [
+          4.58,
+          1.5
+        ],
+        [
+          5,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ],
+        [
+          -20,
+          10
+        ],
+        [
+          -12,
+          10
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          12,
+          10
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "loss",
+      "label": "Path loss",
+      "default": "0",
+      "unit": "dB",
+      "numeric": true,
+      "show": true
+    },
+    {
+      "key": "ebn0",
+      "label": "Eb/N0 (needs the bit rate)",
+      "default": "",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "bit_rate",
+      "label": "Bit rate (for Eb/N0)",
+      "default": "",
+      "unit": "bit/s",
+      "numeric": true
+    },
+    {
+      "key": "cn0",
+      "label": "C/N0 (instead of Eb/N0)",
+      "default": "",
+      "unit": "dB-Hz",
+      "numeric": true
+    },
+    {
+      "key": "freq_offset",
+      "label": "Frequency offset",
+      "default": "0",
+      "unit": "Hz",
+      "numeric": true
+    },
+    {
+      "key": "phase",
+      "label": "Phase shift",
+      "default": "0",
+      "unit": "deg",
+      "numeric": true
+    },
+    {
+      "key": "delay",
+      "label": "Delay",
+      "default": "0",
+      "unit": "s",
+      "numeric": true
+    },
+    {
+      "key": "paths",
+      "label": "Multipath components",
+      "default": ""
+    },
+    {
+      "key": "fading",
+      "label": "Fading",
+      "default": "none",
+      "required": true,
+      "show": true,
+      "choices": [
+        "none",
+        "rayleigh",
+        "rician"
+      ]
+    },
+    {
+      "key": "doppler",
+      "label": "Doppler frequency",
+      "default": "",
+      "unit": "Hz",
+      "numeric": true
+    },
+    {
+      "key": "k_factor",
+      "label": "Rician K-factor",
+      "default": "",
+      "numeric": true
+    }
+  ],
+  "netlist": {}
+}

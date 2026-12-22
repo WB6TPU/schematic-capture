@@ -110,7 +110,7 @@ circuit = build_circuit(sch, lib)        # elements, nets, props, directives
 
 ## Symbol library
 
-125 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+133 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors (including a diode bridge, SCR, diac and triac), an ideal op-amp, switch, ground,
 power and net labels, 13 RF parts, 5 mixers (single-ended, fully differential, or differential on
 one of RF, LO or IF), S-parameter blocks for 1 to 8 ports
@@ -121,7 +121,10 @@ bitstream generator, math operation, delay, frequency shift, attenuator, slicer,
 functional block and DQPSK encoder. System blocks have no SPICE line.
 For the RF system simulator there is also an RF amplifier, combiners with 2, 3 or 4 inputs
 (all exported as type `combiner`), an audio file source, and AM, DSB, SSB, FM and PM
-modulators and envelope, product, FM and PM detectors (under Modulation). To add a symbol, drop a JSON file in
+modulators and envelope, product, FM and PM detectors (under Modulation).
+For digital modulation there is a digital modulator (`dig_mod`), a digital demodulator (`dig_demod`)
+and a propagation channel (`channel`); a property left blank is exported as an empty string and
+means "not set". To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
 
 The **Logic** heading has AND, NAND, OR, NOR, XOR and XNOR gates in 2-, 3- and

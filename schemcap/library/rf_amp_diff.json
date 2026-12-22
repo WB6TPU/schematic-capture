@@ -187,6 +187,13 @@
       "numeric": true
     },
     {
+      "key": "oip2",
+      "label": "Output IP2",
+      "default": "50",
+      "unit": "dBm",
+      "numeric": true
+    },
+    {
       "key": "isolation",
       "label": "Reverse isolation",
       "default": "30",

@@ -512,7 +512,31 @@ def test_rf_amplifiers(lib):
         assert [p.name for p in sym.pins] == names
         assert [p.number for p in sym.pins] == list(range(1, len(names) + 1))
         assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
-        assert {"gain", "nf", "z0"} <= {p.key for p in sym.props}
+        assert {"gain", "nf", "oip3", "oip2", "z0"} <= {p.key for p in sym.props}
+
+
+def test_digital_modulation_blocks(lib):
+    scheme = ["scheme", "symbol_rate", "pulse", "alpha", "span", "bt", "h"]
+    expect = {
+        "dig_mod": (["out"], ["fc", "power", *scheme, "data", "data_seed", "phase"]),
+        "dig_demod": (["in", "out"], ["fc", *scheme]),
+        "channel": (["in", "out"], ["loss", "ebn0", "bit_rate", "cn0", "freq_offset", "phase", "delay", "paths",
+                                    "fading", "doppler", "k_factor"]),
+    }
+    sch = Schematic()
+    for k, (sid, (pins, keys)) in enumerate(expect.items()):
+        sym = lib.get(sid)
+        assert sym.category == "Modulation" and "spice" not in sym.netlist
+        assert [p.name for p in sym.pins] == pins
+        assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
+        assert [p.key for p in sym.props] == keys
+        edits.place_component(sch, lib, sid, 80 * k, 0)  # pins touch: mod -> channel -> demod chain
+    assert next(p for p in lib.get("channel").props if p.key == "fading").choices == ("none", "rayleigh", "rician")
+    # nothing on the demodulator is set until the user sets it
+    assert all(p.default == "" and not p.required for p in lib.get("dig_demod").props)
+    els = {e["type"]: e for e in json.loads(get_writer("json").write(build_circuit(sch, lib)))["elements"]}
+    assert set(els) == set(expect)
+    assert els["dig_demod"]["props"]["scheme"] == ""
 
 
 def test_differential_opamp(lib):

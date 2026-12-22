@@ -681,6 +681,7 @@ def rf_amp(id, name, diff_in, diff_out, desc):
          prop("nf", "Noise figure", "3", "dB", numeric=True, required=True),
          prop("op1db", "Output P1dB", "15", "dBm", numeric=True),
          prop("oip3", "Output IP3", "25", "dBm", numeric=True),
+         prop("oip2", "Output IP2", "50", "dBm", numeric=True),
          prop("isolation", "Reverse isolation", "30", "dB", numeric=True),
          prop("z0", "Port impedance", "50", "Ω", numeric=True, required=True)],
         None, label_at=(0, -32),
@@ -853,16 +854,6 @@ sys("sys_dqpsk_enc", "DQPSK encoder",
 RFSIM_DESC = " For the RF system simulator (no SPICE line)."
 IO_PINS = [pin(1, "in", -40, 0), pin(2, "out", 40, 0)]
 
-sym("rf_amp", "RF amplifier", "RF", "A",
-    [P((-20, -20), (-20, 20), (20, 0), fill=False), L((-40, 0), (-20, 0)), L((20, 0), (40, 0))],
-    IO_PINS,
-    [prop("gain", "Gain", "20", "dB", numeric=True, required=True, show=True),
-     prop("nf", "Noise figure", "3", "dB", numeric=True, required=True),
-     prop("oip3", "Output IP3", "30", "dBm", numeric=True),
-     prop("oip2", "Output IP2", "50", "dBm", numeric=True)],
-    None, label_at=(0, -28),
-    desc="Amplifier with gain, noise figure and a polynomial nonlinearity set by OIP3 and OIP2." + RFSIM_DESC)
-
 
 def combiner(n: int) -> None:
     half = 10 * n
@@ -943,6 +934,56 @@ mod_block("pm_det", "PM detector", "PM", "DET",
           [fc_prop(), prop("sensitivity", "Sensitivity", "1", "rad/V", numeric=True, required=True, show=True),
            gain_prop()],
           "Phase detector; sensitivity is in radians per output volt.")
+
+# Digital modulation. A blank property means "not set": the simulator uses its own
+# default, or for dig_demod the value of the dig_mod upstream. Names the simulator
+# defines (scheme, pulse, data, paths) are free text, not fixed choices.
+def scheme_props(scheme, symbol_rate, show=False):
+    given = bool(scheme)
+    return [prop("scheme", "Modulation scheme", scheme, required=given, show=show),
+            prop("symbol_rate", "Symbol rate", symbol_rate, "sym/s", numeric=True, required=given, show=show),
+            prop("pulse", "Pulse shape"),
+            prop("alpha", "Roll-off factor", numeric=True),
+            prop("span", "Pulse filter span", "", "symbols", numeric=True),
+            prop("bt", "Bandwidth-time product BT", numeric=True),
+            prop("h", "FSK modulation index h", numeric=True)]
+
+
+sym("dig_mod", "Digital modulator", "Modulation", "X",
+    [R(-20, -20, 40, 40), T(0, -6, "DIG", 9), T(0, 8, "MOD", 7), L((20, 0), (40, 0))],
+    [pin(1, "out", 40, 0)],
+    [fc_prop(), prop("power", "Average power", "0", "dBm", numeric=True, required=True),
+     *scheme_props("qpsk", "100k", show=True),
+     prop("data", "Data"), prop("data_seed", "Data random seed", numeric=True), phase_prop()],
+    None, label_at=(0, -28),
+    desc="Digitally modulated carrier with built-in data. Blank properties use the simulator's defaults." + RFSIM_DESC)
+mod_block("dig_demod", "Digital demodulator", "DIG", "DEMOD",
+          [prop("fc", "Carrier frequency (blank = strongest carrier)", "", "Hz", numeric=True), *scheme_props("", "")],
+          "Measurement receiver. Blank scheme properties are copied from the digital modulator upstream.")
+
+
+def antenna(x):
+    return [L((x, 10), (x, -10)), L((x - 5, -10), (x, -3), (x + 5, -10), (x - 5, -10))]
+
+
+sym("channel", "Propagation channel", "Modulation", "X",
+    [R(-20, -20, 40, 40), *antenna(-12), *antenna(12), wave(lambda t: -3 * math.sin(4 * math.pi * t), -5, 5),
+     L((-40, 0), (-20, 0), (-20, 10), (-12, 10)), L((12, 10), (20, 10), (20, 0), (40, 0))],
+    IO_PINS,
+    [prop("loss", "Path loss", "0", "dB", numeric=True, show=True),
+     prop("ebn0", "Eb/N0 (needs the bit rate)", "", "dB", numeric=True),
+     prop("bit_rate", "Bit rate (for Eb/N0)", "", "bit/s", numeric=True),
+     prop("cn0", "C/N0 (instead of Eb/N0)", "", "dB-Hz", numeric=True),
+     prop("freq_offset", "Frequency offset", "0", "Hz", numeric=True),
+     phase_prop("Phase shift"),
+     prop("delay", "Delay", "0", "s", numeric=True),
+     prop("paths", "Multipath components"),
+     prop("fading", "Fading", "none", required=True, show=True, choices=["none", "rayleigh", "rician"]),
+     prop("doppler", "Doppler frequency", "", "Hz", numeric=True),
+     prop("k_factor", "Rician K-factor", numeric=True)],
+    None, label_at=(0, -28),
+    desc="Propagation channel with loss, noise, offsets, multipath and fading. "
+         "Set Eb/N0 with the bit rate, or C/N0, to add noise." + RFSIM_DESC)
 
 # -- microstrip (substrate-based, for the custom solver) ----------------------------
 # Strips are drawn filled like the microstrip line above. Every part names the

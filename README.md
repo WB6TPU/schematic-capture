@@ -126,6 +126,12 @@ for one copy, for example `A1.gain=20 X1.f0=10.7Meg`. Simulate also writes the
 JSON of every saved sub-schematic. For other pin names, make a custom symbol
 that has a `file` property.
 
+**Changing values in the simulator.** Clicking a block in the simulator's
+window shows its parameters, and "Save to schematic" there writes changed values
+to the `.schx` file. The open schematic takes them over at once as one undoable
+step, and unsaved work here is kept. If the file changed in any other way,
+schemcap asks before reloading it.
+
 The simulator is a separate package that schemcap starts as its own program,
 so schemcap works without it. Install it into a Python of your choice:
 

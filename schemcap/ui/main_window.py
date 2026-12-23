@@ -776,6 +776,8 @@ class MainWindow(QMainWindow):
             return False
         temp = QStandardPaths.writableLocation(QStandardPaths.TempLocation)
         path = sim.simulation_path(self.doc.path, temp)
+        if not self._export_subsystems():
+            return False
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
@@ -806,6 +808,23 @@ class MainWindow(QMainWindow):
             return False
         self._sim_path = path
         self.statusBar().showMessage(f"Wrote {path}; opening the simulator viewer", 5000)
+        return True
+
+    def _export_subsystems(self) -> bool:
+        """Write the JSON of every schematic used as a subsystem block."""
+        from ..core.subsystems import SubsystemError, export_subsystems, schematic_paths
+
+        circuit = build_circuit(self.doc.schematic, self.library)
+        folder = Path(self.doc.path).parent if self.doc.path else Path()
+        if not self.doc.path and schematic_paths(circuit, folder):
+            QMessageBox.warning(self, APP_NAME, "Save this schematic first: its subsystem files are "
+                                "looked up in the folder it is saved in.")
+            return False
+        try:
+            export_subsystems(circuit, folder, self.library, self.doc.path)
+        except (SubsystemError, OSError) as exc:
+            QMessageBox.critical(self, APP_NAME, f"Could not export a subsystem.\n\n{exc}")
+            return False
         return True
 
     def choose_simulator_python(self) -> bool:

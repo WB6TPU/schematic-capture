@@ -487,6 +487,31 @@ def test_simulate_writes_json_and_starts_the_viewer_once(win, tmp_path, monkeypa
     assert len(started) == 2
 
 
+def test_simulate_exports_subsystems_and_needs_a_saved_schematic(win, tmp_path, monkeypatch):
+    from schemcap.ui import main_window
+    from schemcap.ui import simulate as sim
+
+    from .test_subsystems import AMP, chain
+
+    said = []
+    monkeypatch.setattr(win, "_checks_ok_for_export", lambda: True)
+    monkeypatch.setattr(sim, "has_viewer", lambda python: True)
+    monkeypatch.setattr(sim, "start_viewer", lambda python, path: _FakeProc())
+    monkeypatch.setattr(main_window.QMessageBox, "warning", lambda *a, **k: said.append(a[2]))
+    monkeypatch.setattr(main_window.QMessageBox, "critical", lambda *a, **k: said.append(a[2]))
+    win.scene.start_place("subsys")
+    click(win, (0, 0))
+    win.act_escape.trigger()
+    ref = next(iter(win.doc.schematic.components))
+    win.doc.edit("set file", lambda s: s.components[ref].props.update(file="strip.schx"))
+    assert not win.simulate() and "Save this schematic first" in said[-1]
+    assert win._save_to(str(tmp_path / "rx.schx"))
+    assert not win.simulate() and "not found" in said[-1]
+    chain(win.library, tmp_path / "strip.schx", AMP)
+    assert win.simulate()
+    assert json.loads((tmp_path / "strip.json").read_text())["elements"][0]["refdes"] == "A1"
+
+
 def test_simulate_without_rfsim_asks_for_a_python(win, monkeypatch):
     from schemcap.ui import main_window
     from schemcap.ui import simulate as sim

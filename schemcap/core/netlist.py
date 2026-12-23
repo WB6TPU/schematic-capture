@@ -324,6 +324,9 @@ def build_circuit(sch: Schematic, symbols: SymbolSource, conn: Connectivity | No
     )
 
 
+NO_GROUND = "No ground symbol: SPICE and most solvers need a node 0."
+
+
 def check(sch: Schematic, symbols: SymbolSource, conn: Connectivity | None = None) -> list[Issue]:
     """Electrical rule checks run before netlist export."""
     conn = conn or extract(sch, symbols)
@@ -370,5 +373,5 @@ def check(sch: Schematic, symbols: SymbolSource, conn: Connectivity | None = Non
             issues.append(Issue("warning", f"Net {net.name} has several names: {', '.join(sorted(net.label_names))}."))
 
     if not any(n.is_ground for n in conn.nets):
-        issues.append(Issue("error", "No ground symbol: SPICE and most solvers need a node 0."))
+        issues.append(Issue("error", NO_GROUND))
     return issues

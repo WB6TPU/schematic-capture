@@ -118,6 +118,14 @@ window: block diagram with clickable nets, time and spectrum plots, the RF
 budget, and constellation and eye diagrams. Pressing F9 again rewrites the
 file, and the open viewer re-runs by itself.
 
+**Subsystems.** The blocks under Subsystems stand for another schematic, so a
+front end or an IF strip can be drawn once and used several times. Set `file` to
+the schematic (`if_strip.schx`, relative to this one), and inside it put net
+labels that match the block's pins: `in`, `out`, `lo`. `params` changes values
+for one copy, for example `A1.gain=20 X1.f0=10.7Meg`. Simulate also writes the
+JSON of every saved sub-schematic. For other pin names, make a custom symbol
+that has a `file` property.
+
 The simulator is a separate package that schemcap starts as its own program,
 so schemcap works without it. Install it into a Python of your choice:
 
@@ -131,7 +139,7 @@ it later with Simulate > Simulator Python.
 
 ## Symbol library
 
-133 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+137 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors (including a diode bridge, SCR, diac and triac), an ideal op-amp, switch, ground,
 power and net labels, 13 RF parts, 5 mixers (single-ended, fully differential, or differential on
 one of RF, LO or IF), S-parameter blocks for 1 to 8 ports

@@ -539,6 +539,21 @@ def test_digital_modulation_blocks(lib):
     assert els["dig_demod"]["props"]["scheme"] == ""
 
 
+def test_loop_blocks(lib):
+    expect = {
+        "pll": ["fc", "bw", "damping", "detector", "n", "r", "power", "phase", "kvco", "range", "pn", "pn_offset"],
+        "agc": ["level", "attack", "decay", "hang", "max_gain", "min_gain", "nf", "slope"],
+    }
+    for sid, keys in expect.items():
+        sym = lib.get(sid)
+        assert sym.category == "Modulation" and "spice" not in sym.netlist
+        assert [p.name for p in sym.pins] == ["in", "out", "ctrl"]
+        assert all(p.x % 10 == 0 and p.y % 10 == 0 for p in sym.pins)
+        assert [p.key for p in sym.props] == keys
+    detector = next(p for p in lib.get("pll").props if p.key == "detector")
+    assert detector.default == "pfd" and detector.choices == ("pfd", "mixer", "bpsk", "qpsk")
+
+
 def test_differential_opamp(lib):
     sym = lib.get("opamp_diff")
     assert [p.name for p in sym.pins] == ["+", "-", "out+", "out-"]

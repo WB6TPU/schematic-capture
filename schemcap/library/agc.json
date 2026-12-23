@@ -1,0 +1,176 @@
+{
+  "id": "agc",
+  "name": "Automatic gain control",
+  "category": "Modulation",
+  "refPrefix": "X",
+  "description": "Variable-gain amplifier that holds its output at a level; ctrl is the gain in dB times the slope. For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        -6
+      ],
+      "text": "AGC",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        13
+      ],
+      "text": "ctrl",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "name": "ctrl",
+      "at": [
+        0,
+        40
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "level",
+      "label": "Output level",
+      "default": "-10",
+      "unit": "dBm",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "attack",
+      "label": "Attack time constant",
+      "default": "1m",
+      "unit": "s",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "decay",
+      "label": "Decay time constant",
+      "default": "50m",
+      "unit": "s",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "hang",
+      "label": "Hang time",
+      "default": "0",
+      "unit": "s",
+      "numeric": true
+    },
+    {
+      "key": "max_gain",
+      "label": "Maximum gain",
+      "default": "60",
+      "unit": "dB",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "min_gain",
+      "label": "Minimum gain",
+      "default": "-20",
+      "unit": "dB",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "nf",
+      "label": "Noise figure",
+      "default": "0",
+      "unit": "dB",
+      "numeric": true
+    },
+    {
+      "key": "slope",
+      "label": "Control voltage slope",
+      "default": "0.1",
+      "unit": "V/dB",
+      "numeric": true
+    }
+  ],
+  "netlist": {}
+}

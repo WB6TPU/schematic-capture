@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl
+from PySide6.QtCore import QFileSystemWatcher, QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
@@ -41,6 +41,7 @@ from PySide6.QtWidgets import (
 from .. import __version__
 from ..core import fileio
 from ..core.document import Document
+from ..core.external import value_changes
 from ..core.model import Schematic
 from ..core.netlist import build_circuit, check
 from ..core.refdes import annotate
@@ -173,6 +174,12 @@ class MainWindow(QMainWindow):
         self.scene.set_mode(SELECT)
         self.act_edit_note.setEnabled(False)
 
+        # another program (the RF simulator's window) may save new values to the open file
+        self._disk_text: str | None = None
+        self._file_watch = QFileSystemWatcher(self)
+        self._file_watch.fileChanged.connect(lambda _: self._file_check.start())
+        self._file_check = QTimer(self, interval=300, singleShot=True)
+        self._file_check.timeout.connect(self._check_file_on_disk)
         self._autosave = QTimer(self, interval=AUTOSAVE_MS)
         self._autosave.timeout.connect(self._write_recovery)
         self._autosave.start()
@@ -438,6 +445,7 @@ class MainWindow(QMainWindow):
     def new_file(self) -> None:
         if self._confirm_discard():
             self.doc.replace(Schematic())
+            self._watch_file()
             self.issues.clear()
 
     def open_file(self) -> None:
@@ -455,6 +463,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, APP_NAME, f"Could not open {path}:\n\n{exc}")
             return False
         self.doc.replace(sch, path=path)
+        self._watch_file()
         self.palette.rebuild()
         self._remember(path)
         self.issues.clear()
@@ -466,6 +475,7 @@ class MainWindow(QMainWindow):
     def save_file(self) -> bool:
         if not self.doc.path:
             return self.save_file_as()
+        self._check_file_on_disk()  # do not overwrite values the simulator has just saved
         return self._save_to(self.doc.path)
 
     def save_file_as(self) -> bool:
@@ -484,10 +494,63 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, APP_NAME, f"Could not save {path}:\n\n{exc}")
             return False
         self.doc.mark_saved(path)
+        self._watch_file()
         self._remember(path)
         self.statusBar().showMessage(f"Saved {path}", 4000)
         self._clear_recovery()
         return True
+
+    # -- changes made by other programs ------------------------------------------------------
+    def _watch_file(self) -> None:
+        """Remember the open file's text and watch it for changes by other programs."""
+        if self._file_watch.files():
+            self._file_watch.removePaths(self._file_watch.files())
+        self._disk_text = None
+        if self.doc.path:
+            try:
+                self._disk_text = Path(self.doc.path).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                return
+            self._file_watch.addPath(self.doc.path)
+
+    def _check_file_on_disk(self) -> None:
+        """Take over values another program saved to the open file, as one undoable step."""
+        path = self.doc.path
+        if not path or self._disk_text is None or not Path(path).exists():
+            return
+        if path not in self._file_watch.files():  # the file was replaced: watch the new one
+            self._file_watch.addPath(path)
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+            if text == self._disk_text:
+                return
+            changes = value_changes(self._disk_text, text)
+        except (OSError, ValueError, KeyError, TypeError):
+            return  # half written or not a schematic: leave the open one alone
+        self._disk_text = text
+        name = Path(path).name
+        if changes is None:
+            lost = " Your unsaved changes here will be lost." if self.doc.dirty else ""
+            btn = QMessageBox.question(self, APP_NAME, f"{name} was changed by another program. Reload it?{lost}",
+                                       QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if btn == QMessageBox.Yes:
+                self.open_path(path)
+            return
+        was_clean = not self.doc.dirty
+
+        def apply(sch: Schematic) -> list[str]:
+            done = []
+            for cid, props in changes.items():
+                if cid in sch.components:
+                    sch.components[cid].props.update(props)
+                    done += [f"{sch.components[cid].refdes} {k} = {v}" for k, v in props.items()]
+            return done
+
+        done = self.doc.edit("Values from the simulator", apply)
+        if was_clean:
+            self.doc.mark_saved()
+        if done:
+            self.statusBar().showMessage(f"Updated from {name}: {', '.join(done)}", 8000)
 
     def _remember(self, path: str) -> None:
         recent = [p for p in (self.settings.value("recent", []) or []) if p != path]
@@ -769,6 +832,7 @@ class MainWindow(QMainWindow):
         """Write the JSON circuit and open (or refresh) the rfsim viewer on it."""
         from . import simulate as sim
 
+        self._check_file_on_disk()
         if not self._checks_ok_for_export():
             return False
         text = self._netlist_text("json")

@@ -512,6 +512,72 @@ def test_simulate_exports_subsystems_and_needs_a_saved_schematic(win, tmp_path, 
     assert json.loads((tmp_path / "strip.json").read_text())["elements"][0]["refdes"] == "A1"
 
 
+def _edit_on_disk(path, change):
+    """Rewrite the file the way the simulator's window does."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    change(data)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def test_values_saved_by_the_simulator_are_taken_over(win, qtbot, tmp_path):
+    win.scene.start_place("resistor")
+    click(win, (0, 0))
+    click(win, (100, 0))
+    win.act_escape.trigger()
+    path = tmp_path / "rx.schx"
+    assert win._save_to(str(path))
+    r1, r2 = win.doc.schematic.components.values()
+
+    def value(comp):
+        return win.doc.schematic.components[comp.id].props["value"]
+
+    def set_r1(text):
+        return lambda d: next(c for c in d["components"] if c["id"] == r1.id)["props"].update(value=text)
+
+    _edit_on_disk(path, set_r1("2k"))
+    qtbot.waitUntil(lambda: value(r1) == "2k", timeout=5000)  # noticed without any action here
+    assert not win.doc.dirty and "R1 value = 2k" in win.statusBar().currentMessage()
+
+    win.doc.edit("edit", lambda s: s.components[r2.id].props.update(value="33"))
+    _edit_on_disk(path, set_r1("3k"))  # the file was replaced once already: still watched
+    qtbot.waitUntil(lambda: value(r1) == "3k", timeout=5000)
+    assert value(r2) == "33" and win.doc.dirty  # unsaved work here is kept
+    win.doc.undo()
+    assert value(r1) == "2k" and value(r2) == "33"
+
+    _edit_on_disk(path, set_r1("4k"))
+    assert win.save_file()  # saving at once must not lose the new value
+    assert value(r1) == "4k"
+    props = {c["refdes"]: c["props"]["value"] for c in json.loads(path.read_text())["components"]}
+    assert props == {"R1": "4k", "R2": "33"}
+
+
+def test_other_changes_on_disk_ask_before_reloading(win, tmp_path, monkeypatch):
+    from schemcap.ui import main_window
+
+    win.scene.start_place("resistor")
+    click(win, (0, 0))
+    win.act_escape.trigger()
+    path = tmp_path / "rx.schx"
+    assert win._save_to(str(path))
+    asked, answer = [], [main_window.QMessageBox.No]
+    monkeypatch.setattr(main_window.QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or answer[0])
+    _edit_on_disk(path, lambda d: d.update(title="Other"))
+    win._check_file_on_disk()
+    assert "Reload" in asked[0] and win.doc.schematic.title != "Other"
+    win._check_file_on_disk()
+    assert len(asked) == 1  # asked once per change
+    answer[0] = main_window.QMessageBox.Yes
+    _edit_on_disk(path, lambda d: d.update(title="Third"))
+    win._check_file_on_disk()
+    assert win.doc.schematic.title == "Third"
+    path.write_text("{ half a file")
+    win._check_file_on_disk()
+    assert win.doc.schematic.title == "Third" and len(asked) == 2
+
+
 def test_simulate_without_rfsim_asks_for_a_python(win, monkeypatch):
     from schemcap.ui import main_window
     from schemcap.ui import simulate as sim

@@ -985,6 +985,42 @@ sym("channel", "Propagation channel", "Modulation", "X",
     desc="Propagation channel with loss, noise, offsets, multipath and fading. "
          "Set Eb/N0 with the bit rate, or C/N0, to add noise." + RFSIM_DESC)
 
+
+# Feedback loops: signal in on the left, output on the right, control voltage at the bottom.
+def loop_block(id, name, text, props, desc):
+    sym(id, name, "Modulation", "X",
+        [R(-20, -20, 40, 40), T(0, -6, text, 9), T(0, 13, "ctrl", 7),
+         L((-40, 0), (-20, 0)), L((20, 0), (40, 0)), L((0, 20), (0, 40))],
+        [*IO_PINS, pin(3, "ctrl", 0, 40)], props, None, label_at=(0, -28), desc=desc + RFSIM_DESC)
+
+
+loop_block("pll", "Phase-locked loop", "PLL",
+           [prop("fc", "Nominal input frequency (blank = strongest carrier)", "", "Hz", numeric=True, show=True),
+            prop("bw", "Loop noise bandwidth", "100", "Hz", numeric=True, required=True, show=True),
+            prop("damping", "Damping factor", "0.707", numeric=True),
+            prop("detector", "Phase detector", "pfd", required=True, show=True,
+                 choices=["pfd", "mixer", "bpsk", "qpsk"]),
+            prop("n", "Feedback divider N", "1", numeric=True),
+            prop("r", "Reference divider R", "1", numeric=True),
+            prop("power", "Output power", "7", "dBm", numeric=True, required=True),
+            phase_prop("Output phase"),
+            prop("kvco", "VCO sensitivity (scales ctrl)", "1k", "Hz/V", numeric=True),
+            prop("range", "VCO tuning range, plus or minus (blank = no limit)", "", "Hz", numeric=True),
+            prop("pn", "VCO phase noise (blank = none)", "", "dBc/Hz", numeric=True),
+            prop("pn_offset", "Phase noise offset", "10k", "Hz", numeric=True)],
+           "Phase-locked loop: out is the VCO at fc · N / R, ctrl its tuning voltage. "
+           "The bpsk and qpsk detectors recover a suppressed carrier (Costas loop).")
+loop_block("agc", "Automatic gain control", "AGC",
+           [prop("level", "Output level", "-10", "dBm", numeric=True, required=True, show=True),
+            prop("attack", "Attack time constant", "1m", "s", numeric=True, required=True),
+            prop("decay", "Decay time constant", "50m", "s", numeric=True, required=True, show=True),
+            prop("hang", "Hang time", "0", "s", numeric=True),
+            prop("max_gain", "Maximum gain", "60", "dB", numeric=True, required=True),
+            prop("min_gain", "Minimum gain", "-20", "dB", numeric=True, required=True),
+            prop("nf", "Noise figure", "0", "dB", numeric=True),
+            prop("slope", "Control voltage slope", "0.1", "V/dB", numeric=True)],
+           "Variable-gain amplifier that holds its output at a level; ctrl is the gain in dB times the slope.")
+
 # -- microstrip (substrate-based, for the custom solver) ----------------------------
 # Strips are drawn filled like the microstrip line above. Every part names the
 # substrate it sits on through its "subst" property, which defaults to the

@@ -38,7 +38,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import __version__
+from .. import __date__, __version__
 from ..core import fileio
 from ..core.document import Document
 from ..core.external import value_changes
@@ -1005,6 +1005,9 @@ class MainWindow(QMainWindow):
             "F7 run checks, F8 show netlist, F9 simulate (RF system viewer)"))
 
     def show_about(self) -> None:
-        QMessageBox.about(self, APP_NAME, (
-            f"<b>{APP_NAME}</b> {__version__}<br>Schematic capture front end with SPICE and JSON netlist output."
-            "<br><br>Licensed under the GNU General Public License v3."))
+        QMessageBox.about(self, f"About {APP_NAME}", (
+            f"<b>{APP_NAME} (schemcap)</b><br>Revision {__version__}<br>Revision date: {__date__}"
+            "<br><br>Schematic capture front end with SPICE and JSON netlist output."
+            "<br><br>Developed by Ray Anderson WB6TPU with assistance from Claude.ai"
+            "<br>Copyright (C) 2026 Raymond E. Anderson"
+            "<br>Licensed under the GNU General Public License v3 or later."))

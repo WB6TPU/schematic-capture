@@ -132,16 +132,24 @@ to the `.schx` file. The open schematic takes them over at once as one undoable
 step, and unsaved work here is kept. If the file changed in any other way,
 schemcap asks before reloading it.
 
-The simulator is a separate package that schemcap starts as its own program,
-so schemcap works without it. Install it into a Python of your choice:
+The simulator is a separate program, so schemcap works without it. There are
+two ways to get it:
 
-```bash
-pip install "rfsim[viewer] @ git+https://github.com/raya1000/rf-system-simulator"
-```
+- **One file:** download
+  [`rfsim_app.py`](https://github.com/raya1000/rf-system-simulator/blob/main/dist/rfsim_app.py)
+  into the same folder as `schemcap_app.py`, and install its libraries into the
+  Python that runs schemcap: `pip install numpy scipy matplotlib pyqtgraph`.
+- **Installed package**, in a Python of your choice:
 
-If it is not in the Python that runs schemcap, Simulate asks for the Python
-that has it (for example the simulator's `.venv\Scripts\python.exe`); change
-it later with Simulate > Simulator Python.
+  ```bash
+  pip install "rfsim[viewer] @ git+https://github.com/raya1000/rf-system-simulator"
+  ```
+
+An installed package in the Python that runs schemcap is used first, then the
+file. If neither is there, Simulate asks for the location: `rfsim_app.py` in
+another folder, or a Python that has the package (for example the simulator's
+`.venv\Scripts\python.exe`). Change it later with Simulate > Simulator
+Location; a location chosen there always wins.
 
 ## Symbol library
 

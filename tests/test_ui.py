@@ -613,3 +613,58 @@ def test_has_viewer_checks_another_python_in_a_subprocess(monkeypatch, tmp_path)
     other = tmp_path / "venv" / "python"  # a different venv, even if it links to the same base interpreter
     assert sim.has_viewer(str(other))
     assert calls and calls[0][0] == str(other) and "rfsim.viewer" in calls[0][-1]
+
+
+class _Settings(dict):
+    def value(self, key, default=None):
+        return self.get(key, default)
+
+
+def _fake_simulator(path, code=0, mark="RFSIM_SINGLE_FILE = 1\n"):
+    path.write_text(f"{mark}import sys\nprint('install numpy', file=sys.stderr)\nsys.exit({code})\n")
+    return str(path)
+
+
+def test_simulator_choice_prefers_chosen_then_installed_then_single_file(monkeypatch, tmp_path):
+    import sys
+
+    from schemcap.ui import simulate as sim
+
+    installed = []
+    monkeypatch.setattr(sim, "has_viewer", lambda python: bool(installed))
+    monkeypatch.setattr(sim, "app_folder", lambda: tmp_path)
+    assert sim.simulator_python(_Settings()) == sys.executable
+    app = _fake_simulator(tmp_path / "rfsim_app.py")
+    assert sim.simulator_python(_Settings()) == app
+    installed.append(True)
+    assert sim.simulator_python(_Settings()) == sys.executable
+    other = _fake_simulator(tmp_path / "other.py")
+    assert sim.simulator_python(_Settings({sim.SETTING_PYTHON: other})) == other
+
+
+def test_single_file_simulator_is_checked_before_use(tmp_path):
+    import sys
+
+    from schemcap.ui import simulate as sim
+
+    app = _fake_simulator(tmp_path / "rfsim_app.py")
+    assert sim.has_viewer(app)
+    assert sim.viewer_command(app, tmp_path / "a.json") == [sys.executable, app, "view",
+                                                            str((tmp_path / "a.json").resolve())]
+    assert "install numpy" in sim.single_file_problem(_fake_simulator(tmp_path / "b.py", code=1))
+    assert "not the RF simulator" in sim.single_file_problem(_fake_simulator(tmp_path / "c.py", mark=""))
+    assert not sim.has_viewer(str(tmp_path / "missing.py"))
+
+
+def test_simulate_shows_what_the_single_file_simulator_lacks(win, monkeypatch, tmp_path):
+    from schemcap.ui import main_window
+    from schemcap.ui import simulate as sim
+
+    asked = []
+    app = _fake_simulator(tmp_path / "rfsim_app.py", code=1)
+    monkeypatch.setattr(win, "_checks_ok_for_export", lambda: True)
+    monkeypatch.setattr(sim, "simulator_python", lambda settings: app)
+    monkeypatch.setattr(main_window.QMessageBox, "question",
+                        lambda *a, **k: asked.append(a[2]) or main_window.QMessageBox.No)
+    assert not win.simulate()
+    assert "install numpy" in asked[0]

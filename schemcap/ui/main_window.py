@@ -257,8 +257,8 @@ class MainWindow(QMainWindow):
         self.act_show_netlist = a("Show &Netlist…", self.show_netlist, "F8")
         self.act_simulate = a("&Simulate", self.simulate, "F9",
                               "Write the JSON circuit and show the results in the RF simulator's viewer")
-        self.act_sim_python = a("Simulator &Python…", self.choose_simulator_python, None,
-                                "Choose the Python that has the RF simulator (rfsim) installed")
+        self.act_sim_python = a("Simulator &Location…", self.choose_simulator_python, None,
+                                "Choose rfsim_app.py, or the Python that has the RF simulator (rfsim) installed")
         self.export_actions = []
         for w in writers():
             self.export_actions.append(a(f"Export {w.name}…", lambda _=False, wid=w.id: self.export_netlist(wid)))
@@ -854,14 +854,15 @@ class MainWindow(QMainWindow):
             return True
         python = sim.simulator_python(self.settings)
         if not sim.has_viewer(python):
-            btn = QMessageBox.question(
-                self, APP_NAME,
-                f"The RF simulator's viewer was not found for\n{python}\n\n"
-                "Install it into that Python with\n"
-                "    pip install \"rfsim[viewer] @ git+https://github.com/raya1000/rf-system-simulator\"\n"
-                "or choose a Python that already has it (for example the simulator's .venv).\n\n"
-                "Choose a Python now?",
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+            if sim.is_single_file(python):
+                why = f"{sim.single_file_problem(python)}\n\nChoose another simulator now?"
+            else:
+                why = (f"The RF simulator's viewer was not found for\n{python}\n\n"
+                       f"Put {sim.SINGLE_FILE} in the folder of schemcap_app.py, or install the simulator "
+                       "into that Python with\n"
+                       "    pip install \"rfsim[viewer] @ git+https://github.com/raya1000/rf-system-simulator\"\n\n"
+                       f"Choose {sim.SINGLE_FILE}, or a Python that already has the simulator, now?")
+            btn = QMessageBox.question(self, APP_NAME, why, QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
             if btn != QMessageBox.Yes or not self.choose_simulator_python():
                 return False
             python = sim.simulator_python(self.settings)
@@ -892,21 +893,21 @@ class MainWindow(QMainWindow):
         return True
 
     def choose_simulator_python(self) -> bool:
-        """Pick the Python interpreter that has rfsim[viewer] installed."""
+        """Pick rfsim_app.py, or the Python interpreter that has rfsim[viewer] installed."""
         from . import simulate as sim
 
         current = sim.simulator_python(self.settings)
         path, _ = QFileDialog.getOpenFileName(
-            self, "Python with the RF simulator installed", str(Path(current).parent),
-            "Python (python*.exe python python3*);;All files (*)")
+            self, "rfsim_app.py, or a Python with the RF simulator installed", str(Path(current).parent),
+            "RF simulator (rfsim_app*.py python*.exe python python3*);;All files (*)")
         if not path:
             return False
         if not sim.has_viewer(path):
-            QMessageBox.warning(self, APP_NAME, f"{path} cannot import rfsim.viewer. "
-                                "Install rfsim[viewer] into it first.")
+            QMessageBox.warning(self, APP_NAME, sim.single_file_problem(path) if sim.is_single_file(path) else
+                                f"{path} cannot import rfsim.viewer. Install rfsim[viewer] into it first.")
             return False
         self.settings.setValue(sim.SETTING_PYTHON, path)
-        self.statusBar().showMessage(f"Simulator Python: {path}", 5000)
+        self.statusBar().showMessage(f"Simulator: {path}", 5000)
         return True
 
     def show_netlist(self) -> None:

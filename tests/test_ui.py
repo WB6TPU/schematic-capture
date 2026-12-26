@@ -668,3 +668,14 @@ def test_simulate_shows_what_the_single_file_simulator_lacks(win, monkeypatch, t
                         lambda *a, **k: asked.append(a[2]) or main_window.QMessageBox.No)
     assert not win.simulate()
     assert "install numpy" in asked[0]
+
+
+def test_about_shows_the_revision_and_its_date(win, monkeypatch):
+    import schemcap
+    from schemcap.ui import main_window
+    shown = []
+    monkeypatch.setattr(main_window.QMessageBox, "about", lambda _parent, title, text: shown.append(text))
+    help_menu = next(a.menu() for a in win.menuBar().actions() if a.text() == "&Help")
+    next(a for a in help_menu.actions() if a.text() == "&About").trigger()
+    assert len(shown) == 1
+    assert f"Revision {schemcap.__version__}" in shown[0] and schemcap.__date__ in shown[0]

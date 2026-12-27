@@ -9,6 +9,7 @@ from schemcap.core.geometry import orient, orientation_matrix, point_on_segment,
 from schemcap.core.model import Schematic
 from schemcap.core.netlist import build_circuit, check, extract, wire_crossings
 from schemcap.core.refdes import annotate, next_refdes
+from schemcap.core.symbols import SymbolDef, SymbolLibrary, only_adds_options
 from schemcap.core.values import parse_value
 from schemcap.core.writers import get_writer, render_template
 
@@ -397,6 +398,69 @@ def _changed_library(sid="resistor"):
     return lib2
 
 
+def test_saved_parts_get_new_choices_and_blank_properties(lib, tmp_path):
+    """Schematics saved before the digital blocks had drop-down lists get them on opening."""
+    sch = Schematic()
+    comp = edits.place_component(sch, lib, "dig_demod", 0, 0)
+    comp.props.pop("data")
+    comp.props["scheme"] = "8psk"
+    doc = fileio.to_document(sch, lib)
+    old = copy.deepcopy(doc["symbols"]["dig_demod"])
+    old["props"] = [{k: v for k, v in p.items() if k != "choices"} for p in old["props"] if p["key"] != "data"]
+    old["props"][1]["label"] = "Modulation scheme"
+    for saved in ({"dig_demod": old}, {"dig_demod@12345678": {**old, "id": "dig_demod@12345678", "baseId": "dig_demod"}}):
+        doc["symbols"] = saved
+        doc["components"][0]["symbol"] = next(iter(saved))
+        loaded, warnings = fileio.loads(json.dumps(doc), lib)
+        (part,) = loaded.components.values()
+        assert part.symbol_id == "dig_demod" and part.props["scheme"] == "8psk" and not warnings
+    # a changed default could change results, so then the file's copy stays
+    doc["symbols"]["dig_demod@12345678"]["props"][0]["default"] = "10Meg"
+    loaded, warnings = fileio.loads(json.dumps(doc), lib)
+    assert next(iter(loaded.components.values())).symbol_id.startswith("dig_demod@") and warnings
+
+
+def test_modulator_data_pin_is_needed_only_for_external_data(lib):
+    sch = Schematic()
+    mod = edits.place_component(sch, lib, "dig_mod", 0, 0)
+    edits.place_component(sch, lib, "dig_demod", 80, 0)  # touches the output
+
+    def open_pins():
+        return [i.message for i in check(sch, lib) if i.message.startswith(f"{mod.refdes} pin")]
+
+    assert (mod.id, 2) in extract(sch, lib).unconnected_pins and not open_pins()
+    mod.props["data"] = "external"
+    assert open_pins() == [f"{mod.refdes} pin in is not connected."]
+
+
+def test_saved_modulator_gets_the_data_pin_and_keeps_its_net_names(lib):
+    """Schematics from before the external data input: same nets, no warning, new choice."""
+    sch = Schematic()
+    edits.place_component(sch, lib, "dig_mod", 0, 0)
+    edits.place_component(sch, lib, "dig_demod", 80, 0)
+    doc = fileio.to_document(sch, lib)
+    old = copy.deepcopy(doc["symbols"]["dig_mod"])
+    old["pins"] = old["pins"][:1]
+    old["graphics"] = [g for g in old["graphics"] if g.get("points", [[0]])[0][0] != -40]
+    old["props"] = [p for p in old["props"] if p["key"] not in ("threshold", "data_delay")]
+    assert len(old["graphics"]) == len(doc["symbols"]["dig_mod"]["graphics"]) - 1
+    doc["symbols"]["dig_mod"] = old
+    before = SymbolLibrary()
+    for sym in lib:
+        before.add(SymbolDef.from_dict(old) if sym.id == "dig_mod" else sym)
+    was = {e.refdes: e.pins for e in build_circuit(sch, before).elements}
+
+    loaded, warnings = fileio.loads(json.dumps(doc), lib)
+    assert not warnings and {c.symbol_id for c in loaded.components.values()} == {"dig_mod", "dig_demod"}
+    now = {e.refdes: e.pins for e in build_circuit(loaded, lib).elements}
+    for ref, pins in was.items():
+        assert now[ref][:len(pins)] == pins
+    # a new pin that is always needed is a different part: the file's copy stays
+    always = copy.deepcopy(lib.get("dig_mod").to_dict())
+    always["pins"][1].pop("neededWhen")
+    assert only_adds_options(old, lib.get("dig_mod").to_dict()) and not only_adds_options(old, always)
+
+
 def test_schematic_keeps_its_saved_symbol(lib, tmp_path):
     sch = Schematic()
     edits.place_component(sch, lib, "resistor", 0, 0)
@@ -518,8 +582,8 @@ def test_rf_amplifiers(lib):
 def test_digital_modulation_blocks(lib):
     scheme = ["scheme", "symbol_rate", "pulse", "alpha", "span", "bt", "h"]
     expect = {
-        "dig_mod": (["out"], ["fc", "power", *scheme, "data", "data_seed", "phase"]),
-        "dig_demod": (["in", "out"], ["fc", *scheme]),
+        "dig_mod": (["out", "in"], ["fc", "power", *scheme, "data", "data_seed", "threshold", "data_delay", "phase"]),
+        "dig_demod": (["in", "out"], ["fc", *scheme, "data"]),
         "channel": (["in", "out"], ["loss", "ebn0", "bit_rate", "cn0", "freq_offset", "phase", "delay", "paths",
                                     "fading", "doppler", "k_factor"]),
     }
@@ -532,6 +596,11 @@ def test_digital_modulation_blocks(lib):
         assert [p.key for p in sym.props] == keys
         edits.place_component(sch, lib, sid, 80 * k, 0)  # pins touch: mod -> channel -> demod chain
     assert next(p for p in lib.get("channel").props if p.key == "fading").choices == ("none", "rayleigh", "rician")
+    for sid in ("dig_mod", "dig_demod"):  # the names rfsim accepts
+        choices = {p.key: p.choices for p in lib.get(sid).props}
+        assert choices["scheme"] == ("bpsk", "qpsk", "8psk", "16qam", "64qam", "ook", "2fsk", "4fsk", "msk", "gmsk", "gfsk")
+        assert choices["data"] == ("prbs7", "prbs9", "prbs11", "prbs15", "prbs20", "prbs23", "prbs31", "random",
+                                   *(["external"] if sid == "dig_mod" else []))
     # nothing on the demodulator is set until the user sets it
     assert all(p.default == "" and not p.required for p in lib.get("dig_demod").props)
     els = {e["type"]: e for e in json.loads(get_writer("json").write(build_circuit(sch, lib)))["elements"]}

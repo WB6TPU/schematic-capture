@@ -95,7 +95,7 @@ class SchematicScene(QGraphicsScene):
     def render_schematic(self, sch: Schematic) -> None:
         conn = extract(sch, self.lib)
         open_pins: dict[str, set[int]] = {}
-        for cid, pin in conn.unconnected_pins:
+        for cid, pin in conn.missing_pins(sch, self.lib):
             open_pins.setdefault(cid, set()).add(pin)
         self._wire_net = {}
         for i, net in enumerate(conn.nets):

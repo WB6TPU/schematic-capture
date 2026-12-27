@@ -185,6 +185,52 @@ def test_property_panel_choice_field(win):
     assert comps(win)[0].props["state"] == "open"
 
 
+def test_digital_blocks_offer_schemes_and_data_patterns(win):
+    for sid, x in (("dig_mod", 0), ("dig_demod", 200)):
+        win.scene.start_place(sid)
+        click(win, (x, 0))
+        win.act_escape.trigger()
+    mod, demod = comps(win)
+    items = lambda box: [box.itemText(i) for i in range(box.count())]  # noqa: E731
+
+    win.scene.select_ids([mod.id])
+    scheme, data = win.props._fields["scheme"], win.props._fields["data"]
+    assert scheme.currentText() == "qpsk" and "" not in items(scheme) and "gmsk" in items(scheme)
+    assert items(data)[:2] == ["", "prbs7"] and items(data)[-1] == "external"
+    scheme.setCurrentText("16qam")
+    data.setCurrentText("prbs9")
+    assert (mod.props["scheme"], mod.props["data"]) == ("16qam", "prbs9")
+    win.act_undo.trigger()
+    assert data.currentText() == "" and comps(win)[0].props["data"] == ""
+
+    win.scene.select_ids([demod.id])
+    scheme = win.props._fields["scheme"]
+    assert scheme.currentText() == "" and "data" in win.props._fields
+    scheme.setCurrentText("8psk")
+    scheme.setCurrentText("")  # back to "same as modulator"
+    assert comps(win)[1].props["scheme"] == ""
+
+
+def test_choice_field_shows_values_outside_its_list_and_mixed_parts(win):
+    for x in (0, 200):
+        win.scene.start_place("dig_mod")
+        click(win, (x, 0))
+        win.act_escape.trigger()
+    a, b = (c.id for c in comps(win))
+    win.scene.select_ids([a])
+    win.doc.edit("typed in another program", lambda s: s.components[a].props.update(scheme="QPSK"))
+    box = win.props._fields["scheme"]
+    count = box.count()
+    assert box.currentText() == "QPSK"
+    box.setCurrentText("bpsk")
+    assert box.currentText() == "bpsk" and box.count() == count - 1  # the extra entry is gone
+    win.scene.select_ids([a, b])
+    box = win.props._fields["scheme"]
+    assert box.currentIndex() == -1 and box.placeholderText() == "(mixed)"
+    box.setCurrentText("bpsk")
+    assert [c.props["scheme"] for c in comps(win)] == ["bpsk", "bpsk"]
+
+
 def test_property_panel_show_checkbox(win):
     win.scene.start_place("bpf")
     click(win, (0, 0))

@@ -172,7 +172,9 @@ modulators and envelope, product, FM and PM detectors (under Modulation).
 There are also a phase-locked loop (`pll`) and an automatic gain control (`agc`), each with a control voltage pin.
 For digital modulation there is a digital modulator (`dig_mod`), a digital demodulator (`dig_demod`)
 and a propagation channel (`channel`); a property left blank is exported as an empty string and
-means "not set". To add a symbol, drop a JSON file in
+means "not set". Their modulation scheme and data pattern are drop-down lists.
+Set the modulator's data pattern to `external` to take the data from its input pin; with a built-in
+pattern that pin can stay open. To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
 
 The **Logic** heading has AND, NAND, OR, NOR, XOR and XNOR gates in 2-, 3- and
@@ -228,7 +230,10 @@ of each symbol it uses. If a symbol has changed in the library since the file
 was saved, the schematic keeps its saved version and says so when opened; parts
 you place afterwards use the library's current version. The same holds inside
 an open schematic when you reload symbols. Netlists still report the original
-symbol id.
+symbol id. The exception is a change that only adds options, such as new
+labels, drop-down lists, properties that start blank or a pin that is only used with a new
+setting: placed parts get it when the file is opened, since they work as before
+until you use it.
 
 ## Project layout
 

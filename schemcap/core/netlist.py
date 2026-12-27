@@ -143,6 +143,14 @@ class Connectivity:
     junctions: list[Point]
     unconnected_pins: set[tuple[str, int]]
 
+    def missing_pins(self, sch: Schematic, symbols: SymbolSource) -> set[tuple[str, int]]:
+        """Unconnected pins that the part needs with its present properties."""
+        def needed(comp_id: str, number: int) -> bool:
+            comp = sch.components[comp_id]
+            sym = symbols.get(comp.symbol_id)
+            return sym.pin(number).needed({**sym.default_props(), **comp.props})
+        return {(c, n) for c, n in self.unconnected_pins if needed(c, n)}
+
 
 def extract(sch: Schematic, symbols: SymbolSource) -> Connectivity:
     """Group every touching pin and wire into nets and name them."""
@@ -174,6 +182,7 @@ def extract(sch: Schematic, symbols: SymbolSource) -> Connectivity:
                     bump(end, 2)
 
     pin_refs: list[tuple[PinRef, str]] = []  # (pin, symbol kind)
+    optional: set[tuple[str, int]] = set()  # pins that are only needed for some property values
     labels: dict[str, list[tuple[str, int]]] = {}
     has_ground = False
     for comp in sch.components.values():
@@ -184,6 +193,8 @@ def extract(sch: Schematic, symbols: SymbolSource) -> Connectivity:
             uf.union(key, ("pt", pos))
             bump(pos, dot=sym.is_element)
             pin_refs.append((PinRef(comp.id, comp.refdes, pdef.number, pdef.name, pos), sym.kind))
+            if pdef.needed_when:
+                optional.add((comp.id, pdef.number))
         if sym.kind == "ground":
             has_ground = True
             uf.union(("pin", comp.id, sym.pins[0].number), ("name", GROUND))
@@ -226,7 +237,12 @@ def extract(sch: Schematic, symbols: SymbolSource) -> Connectivity:
             net.name = sorted(net.label_names)[0]
         else:
             unnamed.append(net)
-    unnamed.sort(key=lambda n: min(((p[1], p[0]) for p in n.points), default=(0, 0)))
+    # An optional pin left open comes last, so adding one to a symbol does not renumber
+    # the nets of schematics (and results or sweeps that refer to them) made before.
+    def open_option(n: Net) -> bool:
+        return not n.wire_ids and len(n.pins) == 1 and (n.pins[0].component_id, n.pins[0].pin) in optional
+
+    unnamed.sort(key=lambda n: (open_option(n), min(((p[1], p[0]) for p in n.points), default=(0, 0))))
     taken = {n.name for n in nets if n.name}
     counter = 0
     for net in unnamed:
@@ -356,7 +372,7 @@ def check(sch: Schematic, symbols: SymbolSource, conn: Connectivity | None = Non
                     Issue("error", f"{comp.refdes}: {pdef.label} '{val}' is not a number.", (comp.x, comp.y), (comp.id,))
                 )
 
-    for comp_id, pin in sorted(conn.unconnected_pins):
+    for comp_id, pin in sorted(conn.missing_pins(sch, symbols)):
         comp = comps[comp_id]
         sym = symbols.get(comp.symbol_id)
         label = comp.refdes or sym.name

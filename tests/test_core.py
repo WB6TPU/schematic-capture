@@ -608,6 +608,34 @@ def test_digital_modulation_blocks(lib):
     assert els["dig_demod"]["props"]["scheme"] == ""
 
 
+def test_data_encoder(lib):
+    sym = lib.get("data_enc")
+    assert sym.category == "Modulation" and "spice" not in sym.netlist
+    props = {p.key: p for p in sym.props}
+    assert list(props) == ["code", "bit_rate", "line", "first_bit", "high", "low", "data", "data_seed", "threshold",
+                           "data_delay"]
+    # the names rfsim accepts
+    line_codes = ("nrz-l", "nrz-i", "manchester", "diff-manchester", "bipolar")
+    assert props["code"].choices == (*line_codes, "4b5b", "8b10b") and props["line"].choices == line_codes
+    assert props["first_bit"].choices == ("msb", "lsb")
+    assert props["data"].choices == next(p for p in lib.get("dig_mod").props if p.key == "data").choices
+
+    sch = Schematic()
+    enc = edits.place_component(sch, lib, "data_enc", 0, 0)
+    mod = edits.place_component(sch, lib, "dig_mod", 80, 0)  # its input touches the encoder's output
+    mod.props["data"] = "external"
+
+    def messages():
+        return [i.message for i in check(sch, lib) if i.message.startswith(f"{enc.refdes} ")]
+
+    assert not messages()  # built-in data: the input may stay open
+    els = json.loads(get_writer("json").write(build_circuit(sch, lib)))["elements"]
+    nets = {(e["refdes"], p["name"]): p["net"] for e in els for p in e["pins"]}
+    assert nets[enc.refdes, "out"] == nets[mod.refdes, "in"]
+    enc.props["data"] = "external"
+    assert messages() == [f"{enc.refdes} pin in is not connected."]
+
+
 def test_loop_blocks(lib):
     expect = {
         "pll": ["fc", "bw", "damping", "detector", "n", "r", "power", "phase", "kvco", "range", "pn", "pn_offset"],

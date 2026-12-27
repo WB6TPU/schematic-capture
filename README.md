@@ -174,7 +174,9 @@ For digital modulation there is a digital modulator (`dig_mod`), a digital demod
 and a propagation channel (`channel`); a property left blank is exported as an empty string and
 means "not set". Their modulation scheme and data pattern are drop-down lists.
 Set the modulator's data pattern to `external` to take the data from its input pin; with a built-in
-pattern that pin can stay open. To add a symbol, drop a JSON file in
+pattern that pin can stay open. The data encoder (`data_enc`) works the same way: it codes the data as NRZ-L,
+NRZ-I, Manchester, differential Manchester, bipolar, 4B/5B or 8B/10B, and its output can feed the
+modulator's data input. To add a symbol, drop a JSON file in
 that folder; see [docs/symbol-format.md](docs/symbol-format.md).
 
 The **Logic** heading has AND, NAND, OR, NOR, XOR and XNOR gates in 2-, 3- and

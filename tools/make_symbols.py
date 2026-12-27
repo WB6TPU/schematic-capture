@@ -941,9 +941,19 @@ mod_block("pm_det", "PM detector", "PM", "DET",
 # Digital modulation. A blank property means "not set": the simulator uses its own
 # default, or for dig_demod the value of the dig_mod upstream. SCHEMES and
 # DATA_PATTERNS list what the simulator accepts (rfsim/digital.py); pulse and paths
-# are free text.
+# are free text. The encoder's codes are in rfsim/linecode.py.
 SCHEMES = ["bpsk", "qpsk", "8psk", "16qam", "64qam", "ook", "2fsk", "4fsk", "msk", "gmsk", "gfsk"]
 DATA_PATTERNS = ["prbs7", "prbs9", "prbs11", "prbs15", "prbs20", "prbs23", "prbs31", "random"]
+
+LINE_CODES = ["nrz-l", "nrz-i", "manchester", "diff-manchester", "bipolar"]
+
+
+def data_props():
+    """Settings of a block whose data are built in or come from its input pin."""
+    return [prop("data", "Data pattern (blank = prbs15, external = input pin)", choices=[*DATA_PATTERNS, "external"]),
+            prop("data_seed", "Data random seed", numeric=True),
+            prop("threshold", "Data threshold (blank = 0.5)", "", "V", numeric=True),
+            prop("data_delay", "Data delay (blank = 0)", "", "s", numeric=True)]
 
 
 def scheme_props(scheme, symbol_rate, show=False):
@@ -963,10 +973,7 @@ sym("dig_mod", "Digital modulator", "Modulation", "X",
     [pin(1, "out", 40, 0), pin(2, "in", -40, 0, needed_when={"data": "external"})],
     [fc_prop(), prop("power", "Average power", "0", "dBm", numeric=True, required=True),
      *scheme_props("qpsk", "100k", show=True),
-     prop("data", "Data pattern (blank = prbs15, external = input pin)", choices=[*DATA_PATTERNS, "external"]),
-     prop("data_seed", "Data random seed", numeric=True),
-     prop("threshold", "Data threshold (blank = 0.5)", "", "V", numeric=True),
-     prop("data_delay", "Data delay (blank = 0)", "", "s", numeric=True), phase_prop()],
+     *data_props(), phase_prop()],
     None, label_at=(0, -28),
     desc="Digitally modulated carrier. The data are a built-in pattern, or come from the input pin when the "
          "data pattern is external; otherwise the pin can stay open. Blank properties use the simulator's defaults." + RFSIM_DESC)
@@ -974,6 +981,21 @@ mod_block("dig_demod", "Digital demodulator", "DIG", "DEMOD",
           [prop("fc", "Carrier frequency (blank = strongest carrier)", "", "Hz", numeric=True), *scheme_props("", ""),
            prop("data", "Data pattern (blank = same as modulator)", choices=DATA_PATTERNS)],
           "Measurement receiver. Blank scheme properties are copied from the digital modulator upstream.")
+
+sym("data_enc", "Data encoder", "Modulation", "X",
+    [R(-20, -20, 40, 40), T(0, -6, "DATA", 9), T(0, 8, "ENC", 7), L((-40, 0), (-20, 0)), L((20, 0), (40, 0))],
+    [pin(1, "out", 40, 0), pin(2, "in", -40, 0, needed_when={"data": "external"})],
+    [prop("code", "Coding", "nrz-l", required=True, show=True, choices=[*LINE_CODES, "4b5b", "8b10b"]),
+     prop("bit_rate", "Data bit rate", "100k", "bit/s", numeric=True, required=True, show=True),
+     prop("line", "4B/5B, 8B/10B: line code (blank = usual one)", choices=LINE_CODES),
+     prop("first_bit", "4B/5B, 8B/10B: first bit of a group (blank = usual)", choices=["msb", "lsb"]),
+     prop("high", "High level", "1", "V", numeric=True, required=True),
+     prop("low", "Low level (not used by bipolar)", "-1", "V", numeric=True, required=True),
+     *data_props()],
+    None, label_at=(0, -28),
+    desc="Codes data for a line: NRZ-L, NRZ-I, Manchester, differential Manchester, bipolar (AMI), 4B/5B or 8B/10B. "
+         "The data are a built-in pattern, or come from the input pin when the data pattern is external; "
+         "otherwise the pin can stay open." + RFSIM_DESC)
 
 
 def antenna(x):

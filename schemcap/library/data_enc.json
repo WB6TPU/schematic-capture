@@ -1,0 +1,193 @@
+{
+  "id": "data_enc",
+  "name": "Data encoder",
+  "category": "Modulation",
+  "refPrefix": "X",
+  "description": "Codes data for a line: NRZ-L, NRZ-I, Manchester, differential Manchester, bipolar (AMI), 4B/5B or 8B/10B. The data are a built-in pattern, or come from the input pin when the data pattern is external; otherwise the pin can stay open. For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        -6
+      ],
+      "text": "DATA",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        8
+      ],
+      "text": "ENC",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ],
+      "neededWhen": {
+        "data": "external"
+      }
+    }
+  ],
+  "props": [
+    {
+      "key": "code",
+      "label": "Coding",
+      "default": "nrz-l",
+      "required": true,
+      "show": true,
+      "choices": [
+        "nrz-l",
+        "nrz-i",
+        "manchester",
+        "diff-manchester",
+        "bipolar",
+        "4b5b",
+        "8b10b"
+      ]
+    },
+    {
+      "key": "bit_rate",
+      "label": "Data bit rate",
+      "default": "100k",
+      "unit": "bit/s",
+      "numeric": true,
+      "required": true,
+      "show": true
+    },
+    {
+      "key": "line",
+      "label": "4B/5B, 8B/10B: line code (blank = usual one)",
+      "default": "",
+      "choices": [
+        "nrz-l",
+        "nrz-i",
+        "manchester",
+        "diff-manchester",
+        "bipolar"
+      ]
+    },
+    {
+      "key": "first_bit",
+      "label": "4B/5B, 8B/10B: first bit of a group (blank = usual)",
+      "default": "",
+      "choices": [
+        "msb",
+        "lsb"
+      ]
+    },
+    {
+      "key": "high",
+      "label": "High level",
+      "default": "1",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "low",
+      "label": "Low level (not used by bipolar)",
+      "default": "-1",
+      "unit": "V",
+      "numeric": true,
+      "required": true
+    },
+    {
+      "key": "data",
+      "label": "Data pattern (blank = prbs15, external = input pin)",
+      "default": "",
+      "choices": [
+        "prbs7",
+        "prbs9",
+        "prbs11",
+        "prbs15",
+        "prbs20",
+        "prbs23",
+        "prbs31",
+        "random",
+        "external"
+      ]
+    },
+    {
+      "key": "data_seed",
+      "label": "Data random seed",
+      "default": "",
+      "numeric": true
+    },
+    {
+      "key": "threshold",
+      "label": "Data threshold (blank = 0.5)",
+      "default": "",
+      "unit": "V",
+      "numeric": true
+    },
+    {
+      "key": "data_delay",
+      "label": "Data delay (blank = 0)",
+      "default": "",
+      "unit": "s",
+      "numeric": true
+    }
+  ],
+  "netlist": {}
+}

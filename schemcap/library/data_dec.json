@@ -1,0 +1,151 @@
+{
+  "id": "data_dec",
+  "name": "Data decoder",
+  "category": "Modulation",
+  "refPrefix": "X",
+  "description": "Recovers the data from a data encoder's signal, direct or through a digital modulator and demodulator. Blank properties are copied from the data encoder upstream. For the RF system simulator (no SPICE line).",
+  "labelAt": [
+    0,
+    -28
+  ],
+  "graphics": [
+    {
+      "type": "rect",
+      "at": [
+        -20,
+        -20
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "fill": false
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        -6
+      ],
+      "text": "DATA",
+      "size": 9,
+      "anchor": "c"
+    },
+    {
+      "type": "text",
+      "at": [
+        0,
+        8
+      ],
+      "text": "DEC",
+      "size": 7,
+      "anchor": "c"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          20,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "name": "out",
+      "at": [
+        40,
+        0
+      ]
+    }
+  ],
+  "props": [
+    {
+      "key": "code",
+      "label": "Coding (blank = same as encoder)",
+      "default": "",
+      "show": true,
+      "choices": [
+        "nrz-l",
+        "nrz-i",
+        "manchester",
+        "diff-manchester",
+        "bipolar",
+        "4b5b",
+        "8b10b"
+      ]
+    },
+    {
+      "key": "bit_rate",
+      "label": "Data bit rate (blank = same as encoder)",
+      "default": "",
+      "unit": "bit/s",
+      "numeric": true
+    },
+    {
+      "key": "line",
+      "label": "4B/5B, 8B/10B: line code (blank = same as encoder)",
+      "default": "",
+      "choices": [
+        "nrz-l",
+        "nrz-i",
+        "manchester",
+        "diff-manchester",
+        "bipolar"
+      ]
+    },
+    {
+      "key": "first_bit",
+      "label": "4B/5B, 8B/10B: first bit of a group (blank = same)",
+      "default": "",
+      "choices": [
+        "msb",
+        "lsb"
+      ]
+    },
+    {
+      "key": "polarity",
+      "label": "Polarity (blank = same as encoder)",
+      "default": "",
+      "choices": [
+        "normal",
+        "inverted"
+      ]
+    },
+    {
+      "key": "threshold",
+      "label": "Decision threshold (blank = automatic)",
+      "default": "",
+      "unit": "V",
+      "numeric": true
+    }
+  ],
+  "netlist": {}
+}

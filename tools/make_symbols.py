@@ -997,6 +997,16 @@ sym("data_enc", "Data encoder", "Modulation", "X",
          "The data are a built-in pattern, or come from the input pin when the data pattern is external; "
          "otherwise the pin can stay open." + RFSIM_DESC)
 
+mod_block("data_dec", "Data decoder", "DATA", "DEC",
+          [prop("code", "Coding (blank = same as encoder)", show=True, choices=[*LINE_CODES, "4b5b", "8b10b"]),
+           prop("bit_rate", "Data bit rate (blank = same as encoder)", "", "bit/s", numeric=True),
+           prop("line", "4B/5B, 8B/10B: line code (blank = same as encoder)", choices=LINE_CODES),
+           prop("first_bit", "4B/5B, 8B/10B: first bit of a group (blank = same)", choices=["msb", "lsb"]),
+           prop("polarity", "Polarity (blank = same as encoder)", choices=["normal", "inverted"]),
+           prop("threshold", "Decision threshold (blank = automatic)", "", "V", numeric=True)],
+          "Recovers the data from a data encoder's signal, direct or through a digital modulator and demodulator. "
+          "Blank properties are copied from the data encoder upstream.")
+
 
 def antenna(x):
     return [L((x, 10), (x, -10)), L((x - 5, -10), (x, -3), (x + 5, -10), (x - 5, -10))]

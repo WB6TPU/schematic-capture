@@ -636,6 +636,15 @@ def test_data_encoder(lib):
     assert messages() == [f"{enc.refdes} pin in is not connected."]
 
 
+def test_data_decoder_follows_the_encoder(lib):
+    enc, dec = ({p.key: p for p in lib.get(sid).props} for sid in ("data_enc", "data_dec"))
+    assert list(dec) == ["code", "bit_rate", "line", "first_bit", "polarity", "threshold"]
+    assert all(p.default == "" and not p.required for p in dec.values())  # blank = as the encoder
+    assert all(dec[key].choices == enc[key].choices for key in ("code", "line", "first_bit"))
+    assert dec["polarity"].choices == ("normal", "inverted")
+    assert [p.name for p in lib.get("data_dec").pins] == ["in", "out"] and "spice" not in lib.get("data_dec").netlist
+
+
 def test_loop_blocks(lib):
     expect = {
         "pll": ["fc", "bw", "damping", "detector", "n", "r", "power", "phase", "kvco", "range", "pn", "pn_offset"],

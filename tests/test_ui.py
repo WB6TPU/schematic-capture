@@ -196,7 +196,7 @@ def test_digital_blocks_offer_schemes_and_data_patterns(win):
     win.scene.select_ids([mod.id])
     scheme, data = win.props._fields["scheme"], win.props._fields["data"]
     assert scheme.currentText() == "qpsk" and "" not in items(scheme) and "gmsk" in items(scheme)
-    assert items(data)[:2] == ["", "prbs7"] and items(data)[-1] == "random"
+    assert items(data)[:2] == ["", "prbs7"] and items(data)[-1] == "external"
     scheme.setCurrentText("16qam")
     data.setCurrentText("prbs9")
     assert (mod.props["scheme"], mod.props["data"]) == ("16qam", "prbs9")

@@ -28,6 +28,11 @@ class PinDef:
     name: str
     x: int
     y: int
+    needed_when: tuple[tuple[str, str], ...] = ()  # property values that put the pin to use; () = always
+
+    def needed(self, props: dict[str, str]) -> bool:
+        """Whether the pin must be connected on a part with these properties."""
+        return all(props.get(key, "").strip().lower() == value.lower() for key, value in self.needed_when)
 
 
 @dataclass(frozen=True)
@@ -111,7 +116,10 @@ class SymbolDef:
             if num in seen:
                 raise SymbolError(f"{source}: duplicate pin number {num}")
             seen.add(num)
-            pins.append(PinDef(num, str(p.get("name", num)), x, y))
+            needed = p.get("neededWhen", {})
+            if not isinstance(needed, dict):
+                raise SymbolError(f"{source}: pin {num}: neededWhen must map properties to values")
+            pins.append(PinDef(num, str(p.get("name", num)), x, y, tuple((k, str(v)) for k, v in needed.items())))
         pinless = bool(d.get("pinless", False))
         if pinless and kind != "element":
             raise SymbolError(f"{source}: only an element symbol can be pinless")
@@ -161,19 +169,27 @@ class SymbolDef:
         return self.raw
 
 
-def only_eases_editing(old: dict[str, Any], new: dict[str, Any]) -> bool:
-    """True when ``new`` draws, connects and netlists a placed part exactly as ``old`` does.
+def only_adds_options(old: dict[str, Any], new: dict[str, Any]) -> bool:
+    """True when a placed part can move from ``old`` to ``new`` and work exactly as before.
 
-    It may differ in the description, in property labels and choices, and in
-    extra properties that are blank until the user sets them.
+    ``new`` may differ in the description, in property labels and choices, and in
+    extra properties that are blank until the user sets them. It may also have extra
+    pins that are only needed for a property value the user has yet to choose
+    (``neededWhen``), with the graphics for them.
     """
     def fixed(d: dict[str, Any]) -> dict[str, Any]:
-        return {k: v for k, v in d.items() if k not in ("id", "baseId", "description", "props")}
+        return {k: v for k, v in d.items() if k not in ("id", "baseId", "description", "props", "pins", "graphics")}
 
     def core(p: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in p.items() if k not in ("label", "choices")}
 
     if fixed(old) != fixed(new):
+        return False
+    old_pins, new_pins = old.get("pins", []), new.get("pins", [])
+    if any(p not in new_pins for p in old_pins) or any(not p.get("neededWhen") for p in new_pins if p not in old_pins):
+        return False
+    old_art, new_art = old.get("graphics", []), new.get("graphics", [])
+    if old_art != new_art and (len(old_pins) == len(new_pins) or any(g not in new_art for g in old_art)):
         return False
     before = {p["key"]: core(p) for p in old.get("props", [])}
     after = {p["key"]: core(p) for p in new.get("props", [])}

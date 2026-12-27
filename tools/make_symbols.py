@@ -59,8 +59,11 @@ def lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def pin(n, name, x, y):
-    return {"number": n, "name": name, "at": [x, y]}
+def pin(n, name, x, y, needed_when=None):
+    d = {"number": n, "name": name, "at": [x, y]}
+    if needed_when:
+        d["neededWhen"] = needed_when
+    return d
 
 
 def prop(key, label, default="", unit="", numeric=False, required=False, show=False, choices=None):
@@ -956,14 +959,17 @@ def scheme_props(scheme, symbol_rate, show=False):
 
 
 sym("dig_mod", "Digital modulator", "Modulation", "X",
-    [R(-20, -20, 40, 40), T(0, -6, "DIG", 9), T(0, 8, "MOD", 7), L((20, 0), (40, 0))],
-    [pin(1, "out", 40, 0)],
+    [R(-20, -20, 40, 40), T(0, -6, "DIG", 9), T(0, 8, "MOD", 7), L((-40, 0), (-20, 0)), L((20, 0), (40, 0))],
+    [pin(1, "out", 40, 0), pin(2, "in", -40, 0, needed_when={"data": "external"})],
     [fc_prop(), prop("power", "Average power", "0", "dBm", numeric=True, required=True),
      *scheme_props("qpsk", "100k", show=True),
-     prop("data", "Data pattern (blank = prbs15)", choices=DATA_PATTERNS),
-     prop("data_seed", "Data random seed", numeric=True), phase_prop()],
+     prop("data", "Data pattern (blank = prbs15, external = input pin)", choices=[*DATA_PATTERNS, "external"]),
+     prop("data_seed", "Data random seed", numeric=True),
+     prop("threshold", "External data: 1 above (blank = 0.5)", "", "V", numeric=True),
+     prop("data_delay", "External data: start of first bit (blank = 0)", "", "s", numeric=True), phase_prop()],
     None, label_at=(0, -28),
-    desc="Digitally modulated carrier with built-in data. Blank properties use the simulator's defaults." + RFSIM_DESC)
+    desc="Digitally modulated carrier. The data are a built-in pattern, or come from the input pin when the "
+         "data pattern is external; otherwise the pin can stay open. Blank properties use the simulator's defaults." + RFSIM_DESC)
 mod_block("dig_demod", "Digital demodulator", "DIG", "DEMOD",
           [prop("fc", "Carrier frequency (blank = strongest carrier)", "", "Hz", numeric=True), *scheme_props("", ""),
            prop("data", "Data pattern (blank = same as modulator)", choices=DATA_PATTERNS)],

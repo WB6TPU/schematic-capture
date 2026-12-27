@@ -3,7 +3,7 @@
   "name": "Digital modulator",
   "category": "Modulation",
   "refPrefix": "X",
-  "description": "Digitally modulated carrier with built-in data. Blank properties use the simulator's defaults. For the RF system simulator (no SPICE line).",
+  "description": "Digitally modulated carrier. The data are a built-in pattern, or come from the input pin when the data pattern is external; otherwise the pin can stay open. Blank properties use the simulator's defaults. For the RF system simulator (no SPICE line).",
   "labelAt": [
     0,
     -28
@@ -45,6 +45,19 @@
       "type": "line",
       "points": [
         [
+          -40,
+          0
+        ],
+        [
+          -20,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "points": [
+        [
           20,
           0
         ],
@@ -63,6 +76,17 @@
         40,
         0
       ]
+    },
+    {
+      "number": 2,
+      "name": "in",
+      "at": [
+        -40,
+        0
+      ],
+      "neededWhen": {
+        "data": "external"
+      }
     }
   ],
   "props": [
@@ -144,7 +168,7 @@
     },
     {
       "key": "data",
-      "label": "Data pattern (blank = prbs15)",
+      "label": "Data pattern (blank = prbs15, external = input pin)",
       "default": "",
       "choices": [
         "prbs7",
@@ -154,13 +178,28 @@
         "prbs20",
         "prbs23",
         "prbs31",
-        "random"
+        "random",
+        "external"
       ]
     },
     {
       "key": "data_seed",
       "label": "Data random seed",
       "default": "",
+      "numeric": true
+    },
+    {
+      "key": "threshold",
+      "label": "External data: 1 above (blank = 0.5)",
+      "default": "",
+      "unit": "V",
+      "numeric": true
+    },
+    {
+      "key": "data_delay",
+      "label": "External data: start of first bit (blank = 0)",
+      "default": "",
+      "unit": "s",
       "numeric": true
     },
     {

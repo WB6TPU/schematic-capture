@@ -46,7 +46,7 @@ with `--library`). The file name does not matter; `id` must be unique.
 | `labelAt` | Which side of the drawing the refdes and shown properties go: right `[14, -10]`, left `[-14, -10]`, above `[0, -20]` or below `[0, 20]`. The editor rotates this with the part and keeps the text clear of the artwork; a side label on a part turned horizontal goes above it. |
 | `tag` | Optional short type marker shown with the labels (for example `PIN`, `BALUN`) |
 | `graphics` | Drawing primitives, below |
-| `pins` | `number` (used in templates as `{n1}`…), `name`, `at` |
+| `pins` | `number` (used in templates as `{n1}`…), `name`, `at`, and optionally `neededWhen`: property values that put the pin to use, such as `{"data": "external"}`. With other values the pin may stay open without a warning. |
 | `pinless` | Optional, `true` for an element with no pins at all, such as a substrate definition that other parts refer to by name. Without it a symbol needs at least one pin. |
 | `props` | Editable properties, below |
 | `netlist.spice` | SPICE template, or omit for parts only the JSON writer handles |

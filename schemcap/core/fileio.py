@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .model import Schematic
-from .symbols import SymbolDef, SymbolLibrary, only_eases_editing
+from .symbols import SymbolDef, SymbolLibrary, only_adds_options
 
 FORMAT = "schemcap-schematic"
 VERSION = 1
@@ -57,8 +57,8 @@ def loads(text: str, library: SymbolLibrary) -> tuple[Schematic, list[str]]:
     Symbols missing from the library are taken from the copies embedded in
     the file and added to the library for this session. Where the library's
     symbol differs from the file's copy, the schematic keeps the file's copy
-    (see :meth:`SymbolLibrary.keep_copy`), unless the difference only helps with
-    editing, such as a new drop-down list: then the part moves to the library's.
+    (see :meth:`SymbolLibrary.keep_copy`), unless the difference only adds
+    options, such as a new drop-down list: then the part moves to the library's.
     """
     try:
         doc = json.loads(text)
@@ -81,7 +81,7 @@ def loads(text: str, library: SymbolLibrary) -> tuple[Schematic, list[str]]:
     for sid, sdict in doc.get("symbols", {}).items():
         base = str(sdict.get("baseId", sid))
         if base in library and library.get(base).to_dict() != sdict \
-                and only_eases_editing(sdict, library.get(base).to_dict()):
+                and only_adds_options(sdict, library.get(base).to_dict()):
             renamed[sid] = base
         elif sid not in library and "baseId" in sdict:
             library.add(SymbolDef.from_dict(sdict, source=f"saved copy of {sdict['baseId']}"))

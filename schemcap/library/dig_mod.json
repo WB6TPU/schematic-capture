@@ -88,7 +88,20 @@
       "label": "Modulation scheme",
       "default": "qpsk",
       "required": true,
-      "show": true
+      "show": true,
+      "choices": [
+        "bpsk",
+        "qpsk",
+        "8psk",
+        "16qam",
+        "64qam",
+        "ook",
+        "2fsk",
+        "4fsk",
+        "msk",
+        "gmsk",
+        "gfsk"
+      ]
     },
     {
       "key": "symbol_rate",
@@ -131,8 +144,18 @@
     },
     {
       "key": "data",
-      "label": "Data",
-      "default": ""
+      "label": "Data pattern (blank = prbs15)",
+      "default": "",
+      "choices": [
+        "prbs7",
+        "prbs9",
+        "prbs11",
+        "prbs15",
+        "prbs20",
+        "prbs23",
+        "prbs31",
+        "random"
+      ]
     },
     {
       "key": "data_seed",

@@ -161,6 +161,28 @@ class SymbolDef:
         return self.raw
 
 
+def only_eases_editing(old: dict[str, Any], new: dict[str, Any]) -> bool:
+    """True when ``new`` draws, connects and netlists a placed part exactly as ``old`` does.
+
+    It may differ in the description, in property labels and choices, and in
+    extra properties that are blank until the user sets them.
+    """
+    def fixed(d: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in d.items() if k not in ("id", "baseId", "description", "props")}
+
+    def core(p: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in p.items() if k not in ("label", "choices")}
+
+    if fixed(old) != fixed(new):
+        return False
+    before = {p["key"]: core(p) for p in old.get("props", [])}
+    after = {p["key"]: core(p) for p in new.get("props", [])}
+    if any(after.get(key) != p for key, p in before.items()):
+        return False
+    added = [p for key, p in after.items() if key not in before]
+    return not any(p.get("default") or p.get("required") or p.get("show") for p in added)
+
+
 class SymbolLibrary:
     """All symbols available to the editor, keyed by id."""
 

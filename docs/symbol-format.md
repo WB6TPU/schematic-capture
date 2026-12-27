@@ -73,7 +73,7 @@ with `--library`). The file name does not matter; `id` must be unique.
 | `numeric` | Validated as engineering notation (4.7k, 100n, 2.2Meg) |
 | `required` | Checks report an error when empty |
 | `show` | Displayed next to the symbol on the canvas by default. Each placed part can override this with the tick box beside the property; the override is saved in the schematic as `"show": {"<key>": true/false}` on that component. |
-| `choices` | List of allowed values; shown as a drop-down |
+| `choices` | List of allowed values; shown as a drop-down. A property that is not `required` and has no default also gets a blank entry, meaning "not set" |
 
 ## SPICE templates
 

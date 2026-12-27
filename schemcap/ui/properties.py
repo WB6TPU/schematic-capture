@@ -24,6 +24,31 @@ from ..core.values import is_valid_value
 BAD = "QLineEdit { background: #ffd9d6; }"
 
 
+class ChoiceBox(QComboBox):
+    """Drop-down list of a property's choices. ``blank`` adds an empty entry for "not set"."""
+
+    def __init__(self, choices: tuple[str, ...], blank: bool, parent=None):
+        super().__init__(parent)
+        self.addItems(([""] if blank else []) + list(choices))
+        self._listed = self.count()
+
+    def show_value(self, text: str | None) -> None:
+        """Select ``text``; None means several parts that differ. A value that is not
+        among the choices (from an older or hand-written file) gets an entry of its own."""
+        index = -1 if text is None else self.findText(text, Qt.MatchFixedString | Qt.MatchCaseSensitive)
+        if text is not None and index < 0:
+            self.addItem(text)
+            index = self.count() - 1
+        self.setPlaceholderText("(mixed)" if text is None else "")
+        self.setCurrentIndex(index)
+        for i in range(self.count() - 1, self._listed - 1, -1):
+            if i != index:
+                self.removeItem(i)
+
+    def wheelEvent(self, ev) -> None:  # scrolling the panel must not change values
+        ev.ignore()
+
+
 class PropertyPanel(QWidget):
     def __init__(self, doc: Document, parent=None):
         super().__init__(parent)
@@ -121,8 +146,7 @@ class PropertyPanel(QWidget):
         for p in sym.props:
             label = p.label + (f" ({p.unit})" if p.unit else "")
             if p.choices:
-                w = QComboBox()
-                w.addItems(list(p.choices))
+                w = ChoiceBox(p.choices, blank=not p.default and not p.required)
                 w.currentTextChanged.connect(lambda text, key=p.key: self._apply(key, text))
             else:
                 w = QLineEdit()
@@ -158,7 +182,7 @@ class PropertyPanel(QWidget):
             self._refdes.setToolTip("Used by another part" if dup else "")
         for p in sym.props:
             w = self._fields.get(p.key)
-            if w is None or w.hasFocus():
+            if w is None or (w.hasFocus() and not isinstance(w, ChoiceBox)):  # do not disturb typing
                 continue
             show = self._show.get(p.key)
             if show is not None:
@@ -167,12 +191,13 @@ class PropertyPanel(QWidget):
                 show.setCheckState(Qt.PartiallyChecked if len(states) > 1 else
                                    Qt.Checked if states.pop() else Qt.Unchecked)
             values = {c.props.get(p.key, p.default) for c in comps}
-            text = values.pop() if len(values) == 1 else ""
-            if isinstance(w, QComboBox):
-                w.setCurrentText(text)
+            mixed = len(values) > 1
+            text = "" if mixed else values.pop()
+            if isinstance(w, ChoiceBox):
+                w.show_value(None if mixed else text)
             else:
                 w.setText(text)
-                if len(values) > 0:
+                if mixed:
                     w.setPlaceholderText("(mixed)")
         self._building = False
 

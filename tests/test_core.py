@@ -397,6 +397,28 @@ def _changed_library(sid="resistor"):
     return lib2
 
 
+def test_saved_parts_get_new_choices_and_blank_properties(lib, tmp_path):
+    """Schematics saved before the digital blocks had drop-down lists get them on opening."""
+    sch = Schematic()
+    comp = edits.place_component(sch, lib, "dig_demod", 0, 0)
+    comp.props.pop("data")
+    comp.props["scheme"] = "8psk"
+    doc = fileio.to_document(sch, lib)
+    old = copy.deepcopy(doc["symbols"]["dig_demod"])
+    old["props"] = [{k: v for k, v in p.items() if k != "choices"} for p in old["props"] if p["key"] != "data"]
+    old["props"][1]["label"] = "Modulation scheme"
+    for saved in ({"dig_demod": old}, {"dig_demod@12345678": {**old, "id": "dig_demod@12345678", "baseId": "dig_demod"}}):
+        doc["symbols"] = saved
+        doc["components"][0]["symbol"] = next(iter(saved))
+        loaded, warnings = fileio.loads(json.dumps(doc), lib)
+        (part,) = loaded.components.values()
+        assert part.symbol_id == "dig_demod" and part.props["scheme"] == "8psk" and not warnings
+    # a changed default could change results, so then the file's copy stays
+    doc["symbols"]["dig_demod@12345678"]["props"][0]["default"] = "10Meg"
+    loaded, warnings = fileio.loads(json.dumps(doc), lib)
+    assert next(iter(loaded.components.values())).symbol_id.startswith("dig_demod@") and warnings
+
+
 def test_schematic_keeps_its_saved_symbol(lib, tmp_path):
     sch = Schematic()
     edits.place_component(sch, lib, "resistor", 0, 0)
@@ -519,7 +541,7 @@ def test_digital_modulation_blocks(lib):
     scheme = ["scheme", "symbol_rate", "pulse", "alpha", "span", "bt", "h"]
     expect = {
         "dig_mod": (["out"], ["fc", "power", *scheme, "data", "data_seed", "phase"]),
-        "dig_demod": (["in", "out"], ["fc", *scheme]),
+        "dig_demod": (["in", "out"], ["fc", *scheme, "data"]),
         "channel": (["in", "out"], ["loss", "ebn0", "bit_rate", "cn0", "freq_offset", "phase", "delay", "paths",
                                     "fading", "doppler", "k_factor"]),
     }
@@ -532,6 +554,10 @@ def test_digital_modulation_blocks(lib):
         assert [p.key for p in sym.props] == keys
         edits.place_component(sch, lib, sid, 80 * k, 0)  # pins touch: mod -> channel -> demod chain
     assert next(p for p in lib.get("channel").props if p.key == "fading").choices == ("none", "rayleigh", "rician")
+    for sid in ("dig_mod", "dig_demod"):  # the names rfsim accepts
+        choices = {p.key: p.choices for p in lib.get(sid).props}
+        assert choices["scheme"] == ("bpsk", "qpsk", "8psk", "16qam", "64qam", "ook", "2fsk", "4fsk", "msk", "gmsk", "gfsk")
+        assert choices["data"] == ("prbs7", "prbs9", "prbs11", "prbs15", "prbs20", "prbs23", "prbs31", "random")
     # nothing on the demodulator is set until the user sets it
     assert all(p.default == "" and not p.required for p in lib.get("dig_demod").props)
     els = {e["type"]: e for e in json.loads(get_writer("json").write(build_circuit(sch, lib)))["elements"]}

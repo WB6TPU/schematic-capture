@@ -936,11 +936,17 @@ mod_block("pm_det", "PM detector", "PM", "DET",
           "Phase detector; sensitivity is in radians per output volt.")
 
 # Digital modulation. A blank property means "not set": the simulator uses its own
-# default, or for dig_demod the value of the dig_mod upstream. Names the simulator
-# defines (scheme, pulse, data, paths) are free text, not fixed choices.
+# default, or for dig_demod the value of the dig_mod upstream. SCHEMES and
+# DATA_PATTERNS list what the simulator accepts (rfsim/digital.py); pulse and paths
+# are free text.
+SCHEMES = ["bpsk", "qpsk", "8psk", "16qam", "64qam", "ook", "2fsk", "4fsk", "msk", "gmsk", "gfsk"]
+DATA_PATTERNS = ["prbs7", "prbs9", "prbs11", "prbs15", "prbs20", "prbs23", "prbs31", "random"]
+
+
 def scheme_props(scheme, symbol_rate, show=False):
     given = bool(scheme)
-    return [prop("scheme", "Modulation scheme", scheme, required=given, show=show),
+    return [prop("scheme", "Modulation scheme" + ("" if given else " (blank = same as modulator)"), scheme,
+                 required=given, show=show, choices=SCHEMES),
             prop("symbol_rate", "Symbol rate", symbol_rate, "sym/s", numeric=True, required=given, show=show),
             prop("pulse", "Pulse shape"),
             prop("alpha", "Roll-off factor", numeric=True),
@@ -954,11 +960,13 @@ sym("dig_mod", "Digital modulator", "Modulation", "X",
     [pin(1, "out", 40, 0)],
     [fc_prop(), prop("power", "Average power", "0", "dBm", numeric=True, required=True),
      *scheme_props("qpsk", "100k", show=True),
-     prop("data", "Data"), prop("data_seed", "Data random seed", numeric=True), phase_prop()],
+     prop("data", "Data pattern (blank = prbs15)", choices=DATA_PATTERNS),
+     prop("data_seed", "Data random seed", numeric=True), phase_prop()],
     None, label_at=(0, -28),
     desc="Digitally modulated carrier with built-in data. Blank properties use the simulator's defaults." + RFSIM_DESC)
 mod_block("dig_demod", "Digital demodulator", "DIG", "DEMOD",
-          [prop("fc", "Carrier frequency (blank = strongest carrier)", "", "Hz", numeric=True), *scheme_props("", "")],
+          [prop("fc", "Carrier frequency (blank = strongest carrier)", "", "Hz", numeric=True), *scheme_props("", ""),
+           prop("data", "Data pattern (blank = same as modulator)", choices=DATA_PATTERNS)],
           "Measurement receiver. Blank scheme properties are copied from the digital modulator upstream.")
 
 

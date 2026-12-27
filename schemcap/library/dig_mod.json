@@ -190,14 +190,14 @@
     },
     {
       "key": "threshold",
-      "label": "External data: 1 above (blank = 0.5)",
+      "label": "Data threshold (blank = 0.5)",
       "default": "",
       "unit": "V",
       "numeric": true
     },
     {
       "key": "data_delay",
-      "label": "External data: start of first bit (blank = 0)",
+      "label": "Data delay (blank = 0)",
       "default": "",
       "unit": "s",
       "numeric": true

@@ -965,8 +965,8 @@ sym("dig_mod", "Digital modulator", "Modulation", "X",
      *scheme_props("qpsk", "100k", show=True),
      prop("data", "Data pattern (blank = prbs15, external = input pin)", choices=[*DATA_PATTERNS, "external"]),
      prop("data_seed", "Data random seed", numeric=True),
-     prop("threshold", "External data: 1 above (blank = 0.5)", "", "V", numeric=True),
-     prop("data_delay", "External data: start of first bit (blank = 0)", "", "s", numeric=True), phase_prop()],
+     prop("threshold", "Data threshold (blank = 0.5)", "", "V", numeric=True),
+     prop("data_delay", "Data delay (blank = 0)", "", "s", numeric=True), phase_prop()],
     None, label_at=(0, -28),
     desc="Digitally modulated carrier. The data are a built-in pattern, or come from the input pin when the "
          "data pattern is external; otherwise the pin can stay open. Blank properties use the simulator's defaults." + RFSIM_DESC)

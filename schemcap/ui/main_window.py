@@ -43,10 +43,11 @@ from ..core import fileio
 from ..core.document import Document
 from ..core.external import value_changes
 from ..core.model import Schematic
+from ..core.modes import CKTSIM, GENERAL, MODES, SymbolMode
 from ..core.netlist import build_circuit, check
 from ..core.refdes import annotate
 from ..core.symbol_edit import blank_symbol
-from ..core.symbols import SymbolError, SymbolLibrary, is_builtin_file, write_editable_copy
+from ..core.symbols import SymbolError, SymbolLibrary, custom_copy, is_builtin_file, write_editable_copy
 from ..core.writers import TemplateError, writers
 from . import userlib
 from .items import (
@@ -137,6 +138,11 @@ class DirectivesPanel(QWidget):
 
 
 class MainWindow(QMainWindow):
+    # A simulator built on this window overrides these two and symbol_modes(), so that it
+    # starts in its own mode and does not share schemcap's remembered choice.
+    MODE_KEY = "symbolMode"  # settings key
+    DEFAULT_MODE = GENERAL.id
+
     def __init__(self, library: SymbolLibrary, path: str | None = None, *, offer_recovery: bool = True):
         super().__init__()
         self.library = library
@@ -147,8 +153,10 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.view)
         self.resize(1400, 900)
 
-        self.palette = SymbolPalette(library)
+        self.palette = SymbolPalette(library, modes=self.symbol_modes())
         self.palette.symbolChosen.connect(self._choose_symbol)
+        self.palette.modeChosen.connect(self.set_symbol_mode)
+        self.set_symbol_mode(str(self.settings.value(self.MODE_KEY, self.DEFAULT_MODE)), remember=False)
         self.props = PropertyPanel(self.doc)
         self.directives = DirectivesPanel(self.doc)
         self.issues = QListWidget()
@@ -351,6 +359,22 @@ class MainWindow(QMainWindow):
         tb.addActions([self.act_fit, self.act_check, self.act_show_netlist, self.act_simulate])
         self._update_recent_menu()
 
+    def symbol_modes(self) -> tuple[SymbolMode, ...]:
+        """The choices offered above the Symbols list. General must be one of them."""
+        return MODES
+
+    @property
+    def symbol_mode(self) -> SymbolMode:
+        return self.palette.mode
+
+    def set_symbol_mode(self, mode_id: str, *, remember: bool = True) -> None:
+        """Choose which simulator the Symbols list and the checks are for."""
+        modes = {m.id: m for m in self.symbol_modes()}
+        mode = modes.get(mode_id) or modes.get(self.DEFAULT_MODE, GENERAL)
+        self.palette.set_mode(mode)
+        if remember:
+            self.settings.setValue(self.MODE_KEY, mode.id)
+
     def set_crossing_style(self, style: str, *, remember: bool = True) -> None:
         """Choose how unconnected wire crossings are drawn, on screen and in exported images."""
         if style not in CROSSING_STYLES:
@@ -385,6 +409,9 @@ class MainWindow(QMainWindow):
     def _choose_symbol(self, sid: str) -> None:
         self.scene.start_place(sid)
         self.view.setFocus()
+        sym = self.library.get(sid)
+        if not self.symbol_mode.supports(sym):  # placed by its shortcut
+            self.statusBar().showMessage(f"{sym.name} is not supported by {self.symbol_mode.name}", 5000)
 
     def _edit_component(self, cid: str) -> None:
         """Double-click: open the pop-up property editor for that part."""
@@ -590,7 +617,11 @@ class MainWindow(QMainWindow):
     def _run_symbol_editor(self, editor: SymbolEditor) -> Path | None:
         if editor.exec() and editor.saved_path:
             self.reload_library()
-            self.statusBar().showMessage(f"Saved {editor.saved_path}", 10000)
+            text = f"Saved {editor.saved_path}"
+            sid = editor.data["id"]
+            if sid in self.library and not self.symbol_mode.supports(self.library.get(sid)):
+                text += f". {self.symbol_mode.name} does not support it, so it is listed under {GENERAL.name} only."
+            self.statusBar().showMessage(text, 10000)
             return editor.saved_path
         return None
 
@@ -619,7 +650,7 @@ class MainWindow(QMainWindow):
             new_id, n = f"{sym.id}_custom", 2
             while new_id in self.library:
                 new_id, n = f"{sym.id}_custom{n}", n + 1
-            data.update(id=new_id, name=f"{sym.name} (custom)", category="Custom")
+            data = custom_copy(sym, new_id)
         return self._run_symbol_editor(self._symbol_editor(data, folder))
 
     def _open_in_editor(self, path: Path) -> None:
@@ -765,7 +796,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Annotate: {len(changes or {})} parts renumbered", 4000)
 
     def run_checks(self) -> list:
-        issues = check(self.doc.schematic, self.library)
+        issues = check(self.doc.schematic, self.library, mode=self.symbol_mode)
         self.issues.clear()
         for issue in issues:
             item = QListWidgetItem(("⛔ " if issue.severity == "error" else "⚠ ") + issue.message)
@@ -832,6 +863,11 @@ class MainWindow(QMainWindow):
         """Write the JSON circuit and open (or refresh) the rfsim viewer on it."""
         from . import simulate as sim
 
+        if self.symbol_mode.id == CKTSIM.id:
+            QMessageBox.information(
+                self, APP_NAME, "The Symbols list is set to cktsim. Save this schematic, open it in cktsim, and "
+                "press F9 there.\n\nTo use the RF system simulator instead, set \"Symbols for\" to rfsim or General.")
+            return False
         self._check_file_on_disk()
         if not self._checks_ok_for_export():
             return False

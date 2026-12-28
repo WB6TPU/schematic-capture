@@ -50,6 +50,7 @@ date and revision filled in. Raise `__version__` and `__date__` in
 | Task | How |
 | --- | --- |
 | Place a part | Click it in the Symbols list (or drag it onto the canvas), then click to drop. Keeps placing until Esc. |
+| Show only the parts a simulator can use | Set "Symbols for" above the Symbols list to rfsim or cktsim; General shows everything. See [Symbol modes](#symbol-modes). |
 | Rotate / mirror | R / X, while placing or with parts selected |
 | Draw a wire | W, or click on a pin end. Click to add bends, finish on a pin or wire. Space flips the corner. |
 | Move | Drag parts or a box-selection; attached wires stretch to follow |
@@ -68,6 +69,24 @@ date and revision filled in. Raise `__version__` and `__date__` in
 | Simulate an RF system | F9 (Simulate > Simulate): writes the JSON circuit and opens the [RF system simulator](https://github.com/raya1000/rf-system-simulator) viewer |
 
 Shortcuts for common parts: G ground, L net label, Shift+R resistor, C capacitor.
+
+### Symbol modes
+
+"Symbols for", above the Symbols list, chooses what the list shows:
+
+| Mode | Lists |
+| --- | --- |
+| General | Every symbol, for documentation drawings |
+| rfsim | Parts the [RF system simulator](https://github.com/raya1000/rf-system-simulator) can run |
+| cktsim | Parts the [circuit simulator](https://github.com/raya1000/cktsim) can run |
+
+Ground, net labels and power rails are always listed. The choice is remembered.
+If a search also matches parts the mode hides, a line under the list says how
+many. Changing the mode never changes the drawing: parts already placed stay,
+and Run Checks (F7) warns about those the chosen simulator does not support.
+In cktsim mode, Simulate (F9) says to open the schematic in cktsim.
+
+The part types each simulator accepts are listed in `schemcap/core/modes.py`.
 
 ### Connection rules
 
@@ -157,7 +176,7 @@ Location; a location chosen there always wins.
 
 ## Symbol library
 
-139 US-style symbols in `schemcap/library/`, one JSON file each: passives,
+141 US-style symbols in `schemcap/library/`, one JSON file each: passives,
 sources, controlled sources, semiconductors (including a diode bridge, SCR, diac and triac), an ideal op-amp, switch, ground,
 power and net labels, 13 RF parts, 5 mixers (single-ended, fully differential, or differential on
 one of RF, LO or IF), S-parameter blocks for 1 to 8 ports
@@ -191,7 +210,8 @@ read these lines.
 
 ### Your own symbols
 
-The Library menu has a symbol editor and a few file helpers:
+The Library menu has a symbol editor and a few file helpers. A copy of a symbol simulates as
+the original part; "Simulate as" on the symbol editor's SPICE tab shows and changes that.
 
 | Menu item | What it does |
 | --- | --- |

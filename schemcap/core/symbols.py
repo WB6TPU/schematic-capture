@@ -5,6 +5,7 @@ A symbol is one JSON file. See docs/symbol-format.md for the full format.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -299,6 +300,17 @@ def is_builtin_file(path: Path) -> bool:
     return Path(path).resolve().parent == BUILTIN_LIBRARY_DIR
 
 
+def custom_copy(src: SymbolDef, new_id: str) -> dict[str, Any]:
+    """Symbol data for a user's own version of ``src``, under the Custom category.
+
+    It keeps the original's part type, so simulators treat it as the same part."""
+    data = {k: v for k, v in copy.deepcopy(src.to_dict()).items() if k != "baseId"}
+    data.update(id=new_id, name=f"{src.name} (custom)", category="Custom")
+    if src.is_element:
+        data.setdefault("netlist", {}).setdefault("type", src.base_id)
+    return data
+
+
 def write_editable_copy(lib: SymbolLibrary, sid: str, new_id: str, folder: Path) -> Path:
     """Copy symbol ``sid`` to ``folder/<new_id>.json`` as a new symbol under the
     Custom category, ready to edit in a text editor. Returns the new file."""
@@ -306,9 +318,7 @@ def write_editable_copy(lib: SymbolLibrary, sid: str, new_id: str, folder: Path)
         raise SymbolError(f"'{new_id}' is not a valid symbol id (use letters, digits, _ and -)")
     if new_id in lib:
         raise SymbolError(f"a symbol with id '{new_id}' already exists")
-    src = lib.get(sid)
-    data = {k: v for k, v in src.to_dict().items() if k != "baseId"}
-    data.update(id=new_id, name=f"{src.name} (custom)", category="Custom")
+    data = custom_copy(lib.get(sid), new_id)
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{new_id}.json"

@@ -234,3 +234,14 @@ def test_edit_builtin_from_main_window_keeps_placed_parts(qtbot, tmp_path, monke
     assert w.library.get(comp.symbol_id).graphics == before
     assert len(w.library.get("resistor_custom").graphics) == len(before) - 1
     w.doc.mark_saved()
+
+
+def test_simulate_as_field_sets_the_part_type(editor):
+    editor.f_type.setText("resistor")
+    editor.f_type.textEdited.emit("resistor")
+    assert editor.data["netlist"]["type"] == "resistor"
+    editor.undo()
+    assert "type" not in editor.data["netlist"] and editor.f_type.text() == ""
+    editor.redo()
+    editor.f_type.textEdited.emit("")
+    assert "type" not in editor.data["netlist"]

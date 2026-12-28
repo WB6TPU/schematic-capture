@@ -20,6 +20,7 @@ from typing import Any
 
 from .geometry import Point, point_on_segment
 from .model import Schematic, SymbolSource
+from .modes import GENERAL, SymbolMode
 from .refdes import duplicate_refdes
 from .values import is_valid_value
 
@@ -343,8 +344,9 @@ def build_circuit(sch: Schematic, symbols: SymbolSource, conn: Connectivity | No
 NO_GROUND = "No ground symbol: SPICE and most solvers need a node 0."
 
 
-def check(sch: Schematic, symbols: SymbolSource, conn: Connectivity | None = None) -> list[Issue]:
-    """Electrical rule checks run before netlist export."""
+def check(sch: Schematic, symbols: SymbolSource, conn: Connectivity | None = None,
+          mode: SymbolMode = GENERAL) -> list[Issue]:
+    """Electrical rule checks run before netlist export, and parts the mode's simulator cannot use."""
     conn = conn or extract(sch, symbols)
     issues: list[Issue] = []
     comps = sch.components
@@ -371,6 +373,12 @@ def check(sch: Schematic, symbols: SymbolSource, conn: Connectivity | None = Non
                 issues.append(
                     Issue("error", f"{comp.refdes}: {pdef.label} '{val}' is not a number.", (comp.x, comp.y), (comp.id,))
                 )
+
+    for comp in elements:
+        sym = symbols.get(comp.symbol_id)
+        if not mode.supports(sym, comp.props):
+            issues.append(Issue("warning", f"{comp.refdes or 'A part'} ({sym.name}) is not supported by {mode.name}.",
+                                (comp.x, comp.y), (comp.id,)))
 
     for comp_id, pin in sorted(conn.missing_pins(sch, symbols)):
         comp = comps[comp_id]

@@ -725,3 +725,97 @@ def test_about_shows_the_revision_and_its_date(win, monkeypatch):
     next(a for a in help_menu.actions() if a.text() == "&About").trigger()
     assert len(shown) == 1
     assert f"Revision {schemcap.__version__}" in shown[0] and schemcap.__date__ in shown[0]
+
+
+# -- symbol modes -----------------------------------------------------------------
+@pytest.fixture
+def mode_win(win):
+    """A window whose remembered mode is put back afterwards."""
+    saved = win.settings.value(win.MODE_KEY)
+    win.set_symbol_mode("general")
+    yield win
+    if saved is None:
+        win.settings.remove(win.MODE_KEY)
+    else:
+        win.settings.setValue(win.MODE_KEY, saved)
+
+
+def listed(win):
+    """Symbol ids and headings shown in the Symbols list."""
+    from schemcap.ui.palette import SID_ROLE
+
+    tree, ids, headings = win.palette.tree, set(), set()
+    for i in range(tree.topLevelItemCount()):
+        top = tree.topLevelItem(i)
+        if not top.isHidden():
+            headings.add(top.text(0))
+            ids |= {top.child(j).data(0, SID_ROLE) for j in range(top.childCount()) if not top.child(j).isHidden()}
+    return ids, headings
+
+
+def test_symbol_mode_filters_the_list_and_is_remembered(mode_win, lib, qtbot):
+    win = mode_win
+    everything = listed(win)[0]
+    assert len(everything) == sum(1 for s in lib if not s.is_kept_copy)
+    box = win.palette.mode_box
+    box.setCurrentIndex(box.findData("rfsim"))
+    box.activated.emit(box.currentIndex())
+    ids, headings = listed(win)
+    assert "mixer" in ids and "resistor" not in ids and "Passives" not in headings
+    win.palette.rebuild()  # as after Reload Symbols
+    assert listed(win)[0] == ids
+
+    other = MainWindow(lib, offer_recovery=False)
+    qtbot.addWidget(other)
+    assert other.symbol_mode.id == "rfsim" and other.palette.mode_box.currentText() == "rfsim"
+    other._autosave.stop()
+    win.set_symbol_mode("no such mode")
+    assert win.symbol_mode.id == "general" and listed(win)[0] == everything
+
+
+def test_search_points_to_matches_the_mode_hides(mode_win):
+    win = mode_win
+    win.set_symbol_mode("cktsim")
+    win.palette.search.setText("attenuator")
+    assert listed(win)[0] == set()
+    assert win.palette.more.isVisible() and "2 more matches" in win.palette.more.text()
+    win.palette.more.linkActivated.emit("general")
+    assert listed(win)[0] == {"attenuator", "sys_attenuator"} and not win.palette.more.isVisible()
+
+
+def test_checks_and_simulate_follow_the_mode(mode_win, monkeypatch):
+    from schemcap.ui import main_window
+    from schemcap.ui import simulate as sim
+
+    win = mode_win
+    win.set_symbol_mode("rfsim")
+    win.act_resistor.trigger()  # shortcuts still place parts the mode does not list
+    assert "not supported by rfsim" in win.statusBar().currentMessage()
+    click(win, (0, 0))
+    win.act_escape.trigger()
+    assert len(comps(win, "resistor")) == 1
+    assert any("not supported by rfsim" in i.message for i in win.run_checks())
+
+    shown, started = [], []
+    monkeypatch.setattr(main_window.QMessageBox, "information", lambda *a, **k: shown.append(a[2]))
+    monkeypatch.setattr(sim, "start_viewer", lambda *a: started.append(a))
+    win.set_symbol_mode("cktsim")
+    assert not any("not supported" in i.message for i in win.run_checks())
+    assert not win.simulate()
+    assert "open it in cktsim" in shown[0] and started == []
+
+
+def test_a_simulator_window_can_bring_its_own_modes(qtbot, lib):
+    from schemcap.core.modes import GENERAL, SymbolMode
+
+    class Window(MainWindow):
+        MODE_KEY = "test/otherSimulatorMode"
+        DEFAULT_MODE = "mine"
+
+        def symbol_modes(self):
+            return GENERAL, SymbolMode("mine", "Mine", frozenset({"resistor"}))
+
+    w = Window(lib, offer_recovery=False)
+    qtbot.addWidget(w)
+    w._autosave.stop()
+    assert w.symbol_mode.id == "mine" and "resistor" in listed(w)[0] and "npn" not in listed(w)[0]

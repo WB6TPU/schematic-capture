@@ -689,6 +689,15 @@ class SymbolEditor(QDialog):
         self.spice_preview.setFont(font)
         self.spice_preview.setMaximumHeight(110)
         lay.addWidget(self.spice_preview)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Simulate as"))
+        self.f_type = QLineEdit()
+        self.f_type.setPlaceholderText("this symbol's own id")
+        self.f_type.setToolTip("The part type rfsim and cktsim treat this symbol as, such as resistor.\n"
+                               "The pins must keep the numbers and names of that part.")
+        self.f_type.textEdited.connect(self._type_changed)
+        row.addWidget(self.f_type, 1)
+        lay.addLayout(row)
         return w
 
     # -- loading forms from data -----------------------------------------------------------
@@ -709,6 +718,9 @@ class SymbolEditor(QDialog):
         text = json.dumps(tpl, indent=2, ensure_ascii=False) if isinstance(tpl, dict) else (tpl or "")
         if self.f_spice.toPlainText() != text:
             self.f_spice.setPlainText(text)
+        part_type = d.get("netlist", {}).get("type", "")
+        if self.f_type.text().strip() != part_type:
+            self.f_type.setText(part_type)
         self._fill_pin_table()
         self._fill_prop_table()
         self._loading = False
@@ -986,6 +998,15 @@ class SymbolEditor(QDialog):
             return
         self._edit(lambda: self.data["props"].pop(r))
         self._fill_prop_table()
+
+    def _type_changed(self, text: str) -> None:
+        def fn() -> None:
+            netlist = self.data.setdefault("netlist", {})
+            netlist.pop("type", None)
+            if text.strip():
+                netlist["type"] = text.strip()
+
+        self._edit(fn)
 
     def _spice_changed(self) -> None:
         if self._loading:

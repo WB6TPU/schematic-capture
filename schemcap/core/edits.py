@@ -12,7 +12,7 @@ from typing import Any
 
 from .geometry import Point, normalize_rotation, point_on_segment
 from .model import Component, Note, Schematic, SymbolSource, Wire, clamp_note_size, new_id
-from .refdes import next_refdes
+from .refdes import match_port_number, next_refdes, rename
 
 
 # -- placing ------------------------------------------------------------------
@@ -21,8 +21,10 @@ def new_component(sch: Schematic, symbols: SymbolSource, symbol_id: str, x: int,
     """Create a component with default properties and the next free refdes."""
     sym = symbols.get(symbol_id)
     refdes = next_refdes(sch, sym.ref_prefix) if sym.is_element else ""
-    return Component(symbol_id=symbol_id, x=x, y=y, rotation=normalize_rotation(rotation),
+    comp = Component(symbol_id=symbol_id, x=x, y=y, rotation=normalize_rotation(rotation),
                      mirror=mirror, refdes=refdes, props=sym.default_props())
+    match_port_number(comp, symbols)
+    return comp
 
 
 def place_component(sch: Schematic, symbols: SymbolSource, symbol_id: str, x: int, y: int,
@@ -198,10 +200,14 @@ def set_properties(sch: Schematic, comp_id: str, *, refdes: str | None = None,
                    symbols: SymbolSource | None = None) -> None:
     """Set refdes and property values. ``shown`` maps property keys to whether
     they are drawn next to the symbol; with ``symbols`` given, an entry equal to
-    the symbol's own default is dropped so the part follows the symbol again."""
+    the symbol's own default is dropped so the part follows the symbol again, and
+    a new refdes also renumbers an RF port (see ``refdes.rename``)."""
     c = sch.components[comp_id]
     if refdes is not None:
-        c.refdes = refdes.strip()
+        if symbols:
+            rename(c, refdes.strip(), symbols)
+        else:
+            c.refdes = refdes.strip()
     if props:
         c.props.update({k: str(v) for k, v in props.items()})
     if shown:
@@ -239,6 +245,7 @@ def paste_items(sch: Schematic, symbols: SymbolSource, clip: dict[str, Any], dx:
         if sym.is_element:
             c.refdes = next_refdes(sch, sym.ref_prefix, reserved)
             reserved.add(c.refdes)
+            match_port_number(c, symbols)
         sch.add_component(c)
         new_comps.append(c.id)
     for wd in clip.get("wires", []):

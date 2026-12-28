@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication, QGraphicsScene, QGraphicsSceneMouseE
 from ..core import edits
 from ..core.document import Document
 from ..core.geometry import Point, point_on_segment, snap_point
-from ..core.model import Component, Schematic
+from ..core.model import Schematic
 from ..core.netlist import extract, wire_crossings
 from .items import (
     CROSSING_HOP_VERTICAL,
@@ -203,11 +203,8 @@ class SchematicScene(QGraphicsScene):
         self._place_rot = 0
         self._place_mirror = False
         x, y = self._last_pos
-        comp = Component(symbol_id=symbol_id, x=x, y=y)
-        sym = self.lib.get(symbol_id)
-        comp.props = sym.default_props()
-        comp.refdes = edits.new_component(self.doc.schematic, self.lib, symbol_id, 0, 0).refdes
-        self._ghost = ComponentItem(comp, sym, ghost=True)
+        comp = edits.new_component(self.doc.schematic, self.lib, symbol_id, x, y)
+        self._ghost = ComponentItem(comp, self.lib.get(symbol_id), ghost=True)
         self._ghost.setZValue(20)
         self.addItem(self._ghost)
         self.set_mode(PLACE)
@@ -389,7 +386,7 @@ class SchematicScene(QGraphicsScene):
                 f"Place {self.lib.get(sid).name}",
                 lambda s: edits.place_component(s, self.lib, sid, snapped[0], snapped[1], rot, mir),
             )
-            self._ghost.comp.refdes = edits.new_component(self.doc.schematic, self.lib, sid, 0, 0).refdes
+            self._ghost.comp = edits.new_component(self.doc.schematic, self.lib, sid, *snapped)
             self._update_ghost()
             event.accept()
             return

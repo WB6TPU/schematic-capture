@@ -154,6 +154,29 @@ def test_rubber_band_select_and_delete(win):
     assert [c.refdes for c in comps(win)] == ["R3"]
 
 
+def test_rf_port_numbers_follow_references(win):
+    s = win.scene
+
+    def ports():
+        return [(c.refdes, c.props["num"]) for c in comps(win)]
+
+    s.start_place("rfport")
+    for n in (1, 2):
+        assert (s._ghost.comp.refdes, s._ghost.comp.props["num"]) == (f"P{n}", str(n))
+        click(win, (150 * (n - 1), 0))
+    assert s._ghost.comp.props["num"] == "3"
+    win.act_escape.trigger()
+    s.select_ids([comps(win)[1].id], [])
+    s.duplicate()
+    assert ports() == [("P1", "1"), ("P2", "2"), ("P3", "3")]
+    win.props._refdes.setText("P7")
+    win.props._refdes.editingFinished.emit()
+    assert ports()[2] == ("P7", "7")
+    assert win.props._fields["num"].text() == "7"
+    win.act_undo.trigger()
+    assert ports()[2] == ("P3", "3")
+
+
 def test_property_panel_edits_value_and_refdes(win, qtbot):
     s = win.scene
     s.start_place("resistor")

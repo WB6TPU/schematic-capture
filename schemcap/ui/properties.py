@@ -246,7 +246,8 @@ class PropertyPanel(QWidget):
         cid = self.comp_ids[0]
         new = self._refdes.text().strip()
         if new and new != self.doc.schematic.components[cid].refdes:
-            self.doc.edit(f"Rename to {new}", lambda s: edits.set_properties(s, cid, refdes=new))
+            self.doc.edit(f"Rename to {new}", lambda s: edits.set_properties(
+                s, cid, refdes=new, symbols=self.doc.library))
             self._rebuild()
 
 

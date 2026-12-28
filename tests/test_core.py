@@ -243,6 +243,58 @@ def test_annotate_orders_top_to_bottom_left_to_right(lib):
     assert (b.refdes, a.refdes, c.refdes) == ("R1", "R2", "R3")
 
 
+# -- RF port numbers -----------------------------------------------------------------
+def port_numbers(sch):
+    return {c.refdes: c.props["num"] for c in sch.components.values()}
+
+
+def test_placed_and_pasted_rf_ports_are_numbered_like_their_references(lib):
+    sch = Schematic()
+    for y in (0, 200):
+        edits.place_component(sch, lib, "rfport", 0, y)
+    assert port_numbers(sch) == {"P1": "1", "P2": "2"}
+    edits.paste_items(sch, lib, edits.copy_items(sch, list(sch.components), []), 300, 0)
+    assert port_numbers(sch) == {"P1": "1", "P2": "2", "P3": "3", "P4": "4"}
+
+
+def test_renamed_rf_port_keeps_only_a_typed_number(lib):
+    sch = Schematic()
+    p = edits.place_component(sch, lib, "rfport", 0, 0)
+    edits.set_properties(sch, p.id, refdes="P7", symbols=lib)
+    assert port_numbers(sch) == {"P7": "7"}
+    edits.set_properties(sch, p.id, refdes="P8", props={"num": "3"}, symbols=lib)
+    assert port_numbers(sch) == {"P8": "3"}
+    edits.set_properties(sch, p.id, refdes="P9", symbols=lib)
+    assert port_numbers(sch) == {"P9": "3"}
+
+
+def test_annotate_renumbers_rf_ports_except_typed_numbers(lib):
+    sch = Schematic()
+    low, high, typed = (edits.place_component(sch, lib, "rfport", 0, y) for y in (400, 0, 200))
+    typed.props["num"] = "9"
+    annotate(sch, lib)
+    assert [(c.refdes, c.props["num"]) for c in (high, typed, low)] == [("P1", "1"), ("P2", "9"), ("P3", "3")]
+
+
+def test_port_numbers_only_change_on_rf_ports(lib):
+    data = copy.deepcopy(lib.get("rfport").to_dict())
+    own = SymbolLibrary()
+    own.add(SymbolDef.from_dict({**data, "id": "my_port", "netlist": {**data["netlist"], "type": "rfport"}}))
+    own.add(SymbolDef.from_dict({**data, "id": "other"}))
+    sch = Schematic()
+    numbers = [edits.place_component(sch, own, sid, 0, 0).props["num"] for sid in ("my_port", "my_port", "other")]
+    assert numbers == ["1", "2", "1"]
+
+
+def test_loading_keeps_saved_port_numbers(lib, tmp_path):
+    sch = Schematic()
+    for y in (0, 200):
+        edits.place_component(sch, lib, "rfport", 0, y).props["num"] = "1"  # as saved by 0.2.6
+    fileio.save(sch, lib, tmp_path / "ports.schx")
+    loaded, _ = fileio.load(tmp_path / "ports.schx", lib)
+    assert port_numbers(loaded) == {"P1": "1", "P2": "1"}
+
+
 # -- editing ------------------------------------------------------------------------
 def test_move_stretches_attached_wires(lib):
     sch = Schematic()

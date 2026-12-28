@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from .model import Schematic, SymbolSource
+from .model import Component, Schematic, SymbolSource
+from .modes import part_type
 
 _REF = re.compile(r"^(?P<prefix>.*?)(?P<num>\d+)$")
 
@@ -33,11 +34,28 @@ def duplicate_refdes(sch: Schematic) -> set[str]:
     return {r for r, n in counts.items() if n > 1}
 
 
+def match_port_number(comp: Component, symbols: SymbolSource) -> None:
+    """Give an RF port the number in its reference: P3 is port 3. Other parts are left alone."""
+    number = split_refdes(comp.refdes)[1]
+    if number and "num" in comp.props and part_type(symbols.get(comp.symbol_id)) == "rfport":
+        comp.props["num"] = str(number)
+
+
+def rename(comp: Component, refdes: str, symbols: SymbolSource) -> None:
+    """Change a part's refdes. An RF port's number follows, unless it already
+    differed from the old reference, which means the user typed their own."""
+    old = split_refdes(comp.refdes)[1]
+    follows = old is not None and comp.props.get("num") == str(old)
+    comp.refdes = refdes
+    if follows:
+        match_port_number(comp, symbols)
+
+
 def annotate(sch: Schematic, symbols: SymbolSource) -> dict[str, str]:
     """Renumber every element top to bottom, then left to right, per prefix.
 
     Returns a map of component id -> new refdes. Non-element symbols (ground,
-    labels) are left alone.
+    labels) are left alone. RF port numbers follow, as in :func:`rename`.
     """
     by_prefix: dict[str, list] = {}
     for comp in sch.components.values():
@@ -52,5 +70,5 @@ def annotate(sch: Schematic, symbols: SymbolSource) -> dict[str, str]:
             new = f"{prefix}{i}"
             if comp.refdes != new:
                 changes[comp.id] = new
-            comp.refdes = new
+                rename(comp, new, symbols)
     return changes

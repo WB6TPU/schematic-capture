@@ -58,6 +58,7 @@ date and revision filled in. Raise `__version__` and `__date__` in
 | Delete | Del or Backspace |
 | Undo / redo | Ctrl+Z / Ctrl+Y |
 | Copy / paste / duplicate | Ctrl+C / Ctrl+V / Ctrl+D (pasted parts get new designators) |
+| Number RF ports | The Port number matches the reference (P3 is port 3) when a port is placed, pasted, renamed or annotated. If you type a different number, renaming and Annotate keep it. |
 | Add a text comment | T (Place > Text Comment), click where the text should start, type it (several lines are fine) and pick a size. Ctrl+Enter finishes. Comments move, copy, delete and export like parts; they never reach the netlist. |
 | Change a comment | Double-click it (or Edit > Edit Text). Clearing the text deletes it. |
 | Edit properties | Double-click a part for its pop-up editor, or use the Properties panel. Tick a property to show its value on the schematic. |
